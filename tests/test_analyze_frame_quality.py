@@ -169,3 +169,10 @@ def test_missing_metadata_and_output_inside_session_are_rejected(
     other_session = tmp_path / "other" / "main-front" / "photogrammetry-v1"
     with pytest.raises(ValueError, match="outside"):
         analyze_session(other_session, other_session / "analysis")
+
+
+def test_non_object_metadata_is_rejected(tmp_path: Path) -> None:
+    session = _session(tmp_path)
+    (session / "metadata.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="object"):
+        analyze_session(session, tmp_path / "output")

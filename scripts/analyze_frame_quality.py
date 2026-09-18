@@ -93,6 +93,8 @@ def _load_frames(session_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]
     except json.JSONDecodeError as exc:
         raise ValueError(f"metadata is not valid JSON: {metadata_path}") from exc
 
+    if not isinstance(metadata, dict):
+        raise MetadataError("metadata must be an object")
     frames = metadata.get("frames")
     source = metadata.get("source")
     if not isinstance(frames, list) or not isinstance(source, dict):
