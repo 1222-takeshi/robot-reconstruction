@@ -58,6 +58,13 @@ Determine conservative static-object intervals for the two real video capture
 sessions and generate independent photogrammetry input frame sets using the
 M1-02 extraction pipeline.
 
+### M1-04 Frame quality analysis
+
+Status: DONE (#12)
+
+Measure non-destructive, lightweight quality and neighboring-frame redundancy
+metrics for the prepared front and backside photogrammetry sessions.
+
 ---
 
 ## M2 - Scaniverse baseline
