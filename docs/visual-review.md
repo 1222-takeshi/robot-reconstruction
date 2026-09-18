@@ -27,3 +27,7 @@ human inspection, then validate its frame/timestamp linkage:
 uv run --with pillow==12.3.0 python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --template results/visual-review/main-front-selection.json
 uv run --with pillow==12.3.0 python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --validate results/visual-review/main-front-selection.json
 ```
+
+After a reviewed manifest is finalized, copy its validated JSON unchanged to
+`configs/selections/<session>-v1.json`. Those tracked selection configs—not the
+ignored review artifacts—are the canonical reconstruction input definitions.
