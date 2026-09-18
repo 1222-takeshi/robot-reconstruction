@@ -1,0 +1,82 @@
+# Claude Code Instructions
+
+Read PROJECT_CONTEXT.md and TASKS.md before working.
+
+Do not read the entire repository by default.
+
+## Primary role
+
+Claude is primarily used for:
+
+- architecture and planning
+- understanding unfamiliar OSS
+- debugging difficult integration problems
+- reviewing Codex changes
+- identifying incorrect assumptions
+- comparing technical alternatives
+
+Routine implementation should normally be delegated to Codex unless explicitly
+requested.
+
+## Context efficiency
+
+Keep context small.
+
+Use targeted file reads and searches.
+
+Do not load:
+
+- raw image datasets
+- large generated meshes
+- complete build directories
+- complete reconstruction outputs
+- long logs
+
+unless specifically required.
+
+When logs are needed, inspect only relevant excerpts.
+
+## Planning
+
+For tasks affecting more than a few files:
+
+1. analyze first
+2. list proposed files to change
+3. describe the responsibility of each file
+4. identify unknowns and risks
+5. wait for implementation instruction if the request is planning-only
+
+## Review
+
+When reviewing implementation:
+
+Focus on:
+
+- correctness
+- reproducibility
+- hidden assumptions
+- GPU memory risks
+- error handling
+- experimental validity
+- missing validation
+
+Ignore purely stylistic differences unless they affect maintainability.
+
+Do not rewrite working code just to match personal preferences.
+
+## Experiments
+
+Do not claim one reconstruction method is superior without measured evidence.
+
+Separate:
+
+- observation
+- measured result
+- hypothesis
+- recommendation
+
+## Scope
+
+Work on one TASKS.md task at a time.
+
+Do not automatically continue to another milestone.

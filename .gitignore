@@ -1,0 +1,55 @@
+# Python
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Build
+build/
+dist/
+cmake-build-*/
+
+# Raw datasets
+datasets/raw/
+datasets/derived/
+datasets/masks/
+
+# Reconstruction outputs
+results/**
+!results/.gitkeep
+
+# Fusion/generated mesh files
+fusion/*.obj
+fusion/*.stl
+fusion/*.ply
+fusion/*.glb
+fusion/*.gltf
+fusion/*.mtl
+fusion/*.jpg
+fusion/*.png
+
+# Large 3D formats
+*.ply
+*.obj
+*.stl
+*.glb
+*.gltf
+
+# Logs
+*.log
+logs/
+
+# Credentials
+.env
+.env.*
+secrets.*
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
