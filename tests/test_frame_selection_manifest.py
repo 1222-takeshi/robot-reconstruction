@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -73,4 +75,38 @@ def test_validation_rejects_duplicate_keys(tmp_path: Path) -> None:
     )
     path.write_text(payload)
     with pytest.raises(ValueError, match="invalid manifest"):
+        validate(session, path)
+
+
+def test_cli_creates_and_validates_template(tmp_path: Path) -> None:
+    session = _session(tmp_path)
+    path = tmp_path / "manifest.json"
+    command = [
+        sys.executable,
+        "-m",
+        "scripts.frame_selection_manifest",
+        "--session",
+        str(session),
+    ]
+    assert (
+        subprocess.run([*command, "--template", str(path)], check=False).returncode == 0
+    )
+    assert (
+        subprocess.run([*command, "--validate", str(path)], check=False).returncode == 0
+    )
+    assert (
+        subprocess.run(
+            [*command, "--validate", str(tmp_path / "missing.json")], check=False
+        ).returncode
+        == 2
+    )
+
+
+def test_validation_rejects_non_string_decision(tmp_path: Path) -> None:
+    session = _session(tmp_path)
+    data = template(session)
+    data["frames"][0]["decision"] = []
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="decision"):
         validate(session, path)
