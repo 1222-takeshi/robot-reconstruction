@@ -1,0 +1,739 @@
+{
+  "schema_version": 1,
+  "session": "main-front",
+  "source_filename": "IMG_2077.MOV",
+  "frames": [
+    {
+      "frame": "frames/frame_000001_t000002_000000.jpg",
+      "timestamp_seconds": 2.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000002_t000002_500000.jpg",
+      "timestamp_seconds": 2.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000003_t000003_000000.jpg",
+      "timestamp_seconds": 3.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000004_t000003_500000.jpg",
+      "timestamp_seconds": 3.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000005_t000004_000000.jpg",
+      "timestamp_seconds": 4.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000006_t000004_500000.jpg",
+      "timestamp_seconds": 4.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000007_t000005_000000.jpg",
+      "timestamp_seconds": 5.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000008_t000005_500000.jpg",
+      "timestamp_seconds": 5.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000009_t000006_000000.jpg",
+      "timestamp_seconds": 6.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000010_t000006_500000.jpg",
+      "timestamp_seconds": 6.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000011_t000007_000000.jpg",
+      "timestamp_seconds": 7.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000012_t000007_500000.jpg",
+      "timestamp_seconds": 7.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000013_t000008_000000.jpg",
+      "timestamp_seconds": 8.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000014_t000008_500000.jpg",
+      "timestamp_seconds": 8.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000015_t000009_000000.jpg",
+      "timestamp_seconds": 9.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000016_t000009_500000.jpg",
+      "timestamp_seconds": 9.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000017_t000010_000000.jpg",
+      "timestamp_seconds": 10.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000018_t000010_500000.jpg",
+      "timestamp_seconds": 10.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000019_t000011_000000.jpg",
+      "timestamp_seconds": 11.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000020_t000011_500000.jpg",
+      "timestamp_seconds": 11.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000021_t000012_000000.jpg",
+      "timestamp_seconds": 12.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000022_t000012_500000.jpg",
+      "timestamp_seconds": 12.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000023_t000013_000000.jpg",
+      "timestamp_seconds": 13.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000024_t000013_500000.jpg",
+      "timestamp_seconds": 13.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000025_t000014_000000.jpg",
+      "timestamp_seconds": 14.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000026_t000014_500000.jpg",
+      "timestamp_seconds": 14.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000027_t000015_000000.jpg",
+      "timestamp_seconds": 15.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000028_t000015_500000.jpg",
+      "timestamp_seconds": 15.5,
+      "decision": "reject",
+      "reason": "severe blur; neighboring views provide equivalent coverage"
+    },
+    {
+      "frame": "frames/frame_000029_t000016_000000.jpg",
+      "timestamp_seconds": 16.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000030_t000016_500000.jpg",
+      "timestamp_seconds": 16.5,
+      "decision": "reject",
+      "reason": "significant blur; neighboring views provide equivalent coverage"
+    },
+    {
+      "frame": "frames/frame_000031_t000017_000000.jpg",
+      "timestamp_seconds": 17.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000032_t000017_500000.jpg",
+      "timestamp_seconds": 17.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000033_t000018_000000.jpg",
+      "timestamp_seconds": 18.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000034_t000018_500000.jpg",
+      "timestamp_seconds": 18.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000035_t000019_000000.jpg",
+      "timestamp_seconds": 19.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000036_t000019_500000.jpg",
+      "timestamp_seconds": 19.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000037_t000020_000000.jpg",
+      "timestamp_seconds": 20.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000038_t000020_500000.jpg",
+      "timestamp_seconds": 20.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000039_t000021_000000.jpg",
+      "timestamp_seconds": 21.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000040_t000021_500000.jpg",
+      "timestamp_seconds": 21.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000041_t000022_000000.jpg",
+      "timestamp_seconds": 22.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000042_t000022_500000.jpg",
+      "timestamp_seconds": 22.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000043_t000023_000000.jpg",
+      "timestamp_seconds": 23.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000044_t000023_500000.jpg",
+      "timestamp_seconds": 23.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000045_t000024_000000.jpg",
+      "timestamp_seconds": 24.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000046_t000024_500000.jpg",
+      "timestamp_seconds": 24.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000047_t000025_000000.jpg",
+      "timestamp_seconds": 25.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000048_t000025_500000.jpg",
+      "timestamp_seconds": 25.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000049_t000026_000000.jpg",
+      "timestamp_seconds": 26.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000050_t000026_500000.jpg",
+      "timestamp_seconds": 26.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000051_t000027_000000.jpg",
+      "timestamp_seconds": 27.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000052_t000027_500000.jpg",
+      "timestamp_seconds": 27.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000053_t000028_000000.jpg",
+      "timestamp_seconds": 28.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000054_t000028_500000.jpg",
+      "timestamp_seconds": 28.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000055_t000029_000000.jpg",
+      "timestamp_seconds": 29.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000056_t000029_500000.jpg",
+      "timestamp_seconds": 29.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000057_t000030_000000.jpg",
+      "timestamp_seconds": 30.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000058_t000030_500000.jpg",
+      "timestamp_seconds": 30.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000059_t000031_000000.jpg",
+      "timestamp_seconds": 31.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000060_t000031_500000.jpg",
+      "timestamp_seconds": 31.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000061_t000032_000000.jpg",
+      "timestamp_seconds": 32.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000062_t000032_500000.jpg",
+      "timestamp_seconds": 32.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000063_t000033_000000.jpg",
+      "timestamp_seconds": 33.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000064_t000033_500000.jpg",
+      "timestamp_seconds": 33.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000065_t000034_000000.jpg",
+      "timestamp_seconds": 34.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000066_t000034_500000.jpg",
+      "timestamp_seconds": 34.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000067_t000035_000000.jpg",
+      "timestamp_seconds": 35.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000068_t000035_500000.jpg",
+      "timestamp_seconds": 35.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000069_t000036_000000.jpg",
+      "timestamp_seconds": 36.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000070_t000036_500000.jpg",
+      "timestamp_seconds": 36.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000071_t000037_000000.jpg",
+      "timestamp_seconds": 37.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000072_t000037_500000.jpg",
+      "timestamp_seconds": 37.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000073_t000038_000000.jpg",
+      "timestamp_seconds": 38.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000074_t000038_500000.jpg",
+      "timestamp_seconds": 38.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000075_t000039_000000.jpg",
+      "timestamp_seconds": 39.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000076_t000039_500000.jpg",
+      "timestamp_seconds": 39.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000077_t000040_000000.jpg",
+      "timestamp_seconds": 40.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000078_t000040_500000.jpg",
+      "timestamp_seconds": 40.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000079_t000041_000000.jpg",
+      "timestamp_seconds": 41.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000080_t000041_500000.jpg",
+      "timestamp_seconds": 41.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000081_t000042_000000.jpg",
+      "timestamp_seconds": 42.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000082_t000042_500000.jpg",
+      "timestamp_seconds": 42.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000083_t000043_000000.jpg",
+      "timestamp_seconds": 43.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000084_t000043_500000.jpg",
+      "timestamp_seconds": 43.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000085_t000044_000000.jpg",
+      "timestamp_seconds": 44.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000086_t000044_500000.jpg",
+      "timestamp_seconds": 44.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000087_t000045_000000.jpg",
+      "timestamp_seconds": 45.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000088_t000045_500000.jpg",
+      "timestamp_seconds": 45.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000089_t000046_000000.jpg",
+      "timestamp_seconds": 46.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000090_t000046_500000.jpg",
+      "timestamp_seconds": 46.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000091_t000047_000000.jpg",
+      "timestamp_seconds": 47.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000092_t000047_500000.jpg",
+      "timestamp_seconds": 47.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000093_t000048_000000.jpg",
+      "timestamp_seconds": 48.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000094_t000048_500000.jpg",
+      "timestamp_seconds": 48.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000095_t000049_000000.jpg",
+      "timestamp_seconds": 49.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000096_t000049_500000.jpg",
+      "timestamp_seconds": 49.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000097_t000050_000000.jpg",
+      "timestamp_seconds": 50.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000098_t000050_500000.jpg",
+      "timestamp_seconds": 50.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000099_t000051_000000.jpg",
+      "timestamp_seconds": 51.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000100_t000051_500000.jpg",
+      "timestamp_seconds": 51.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000101_t000052_000000.jpg",
+      "timestamp_seconds": 52.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000102_t000052_500000.jpg",
+      "timestamp_seconds": 52.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000103_t000053_000000.jpg",
+      "timestamp_seconds": 53.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000104_t000053_500000.jpg",
+      "timestamp_seconds": 53.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000105_t000054_000000.jpg",
+      "timestamp_seconds": 54.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000106_t000054_500000.jpg",
+      "timestamp_seconds": 54.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000107_t000055_000000.jpg",
+      "timestamp_seconds": 55.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000108_t000055_500000.jpg",
+      "timestamp_seconds": 55.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000109_t000056_000000.jpg",
+      "timestamp_seconds": 56.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000110_t000056_500000.jpg",
+      "timestamp_seconds": 56.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000111_t000057_000000.jpg",
+      "timestamp_seconds": 57.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000112_t000057_500000.jpg",
+      "timestamp_seconds": 57.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000113_t000058_000000.jpg",
+      "timestamp_seconds": 58.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000114_t000058_500000.jpg",
+      "timestamp_seconds": 58.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000115_t000059_000000.jpg",
+      "timestamp_seconds": 59.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000116_t000059_500000.jpg",
+      "timestamp_seconds": 59.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000117_t000060_000000.jpg",
+      "timestamp_seconds": 60.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000118_t000060_500000.jpg",
+      "timestamp_seconds": 60.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000119_t000061_000000.jpg",
+      "timestamp_seconds": 61.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000120_t000061_500000.jpg",
+      "timestamp_seconds": 61.5,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000121_t000062_000000.jpg",
+      "timestamp_seconds": 62.0,
+      "decision": "keep",
+      "reason": null
+    },
+    {
+      "frame": "frames/frame_000122_t000062_500000.jpg",
+      "timestamp_seconds": 62.5,
+      "decision": "keep",
+      "reason": null
+    }
+  ]
+}
