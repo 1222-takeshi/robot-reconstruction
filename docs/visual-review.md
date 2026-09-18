@@ -24,6 +24,6 @@ Create a manifest with every frame initially marked `review`, edit it only after
 human inspection, then validate its frame/timestamp linkage:
 
 ```bash
-python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --template results/visual-review/main-front-selection.json
-python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --validate results/visual-review/main-front-selection.json
+uv run --with pillow==12.3.0 python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --template results/visual-review/main-front-selection.json
+uv run --with pillow==12.3.0 python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --validate results/visual-review/main-front-selection.json
 ```
