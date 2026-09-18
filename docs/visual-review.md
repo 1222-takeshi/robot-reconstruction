@@ -19,3 +19,11 @@ a new or empty directory outside the prepared session; they remain ignored.
 Use 30 frames per sheet for `main-front` and 20 for `backside` (`--frames-per-sheet`).
 Inspect candidates and viewpoint coverage visually; this tool makes no keep or
 reject decision.
+
+Create a manifest with every frame initially marked `review`, edit it only after
+human inspection, then validate its frame/timestamp linkage:
+
+```bash
+python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --template results/visual-review/main-front-selection.json
+python -m scripts.frame_selection_manifest --session datasets/prepared/main-front/photogrammetry-v1 --validate results/visual-review/main-front-selection.json
+```

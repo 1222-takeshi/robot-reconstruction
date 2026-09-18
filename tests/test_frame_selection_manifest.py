@@ -1,0 +1,45 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+from scripts.frame_selection_manifest import template, validate
+
+
+def _session(tmp_path: Path) -> Path:
+    session = tmp_path / "main-front" / "photogrammetry-v1"
+    (session / "frames").mkdir(parents=True)
+    frames = []
+    for index in (1, 2):
+        name = f"frames/frame_{index:06d}.jpg"
+        Image.new("RGB", (2, 2)).save(session / name)
+        frames.append({"filename": name, "timestamp_seconds": float(index)})
+    (session / "metadata.json").write_text(
+        json.dumps(
+            {"frame_count": 2, "source": {"filename": "IMG.MOV"}, "frames": frames}
+        )
+    )
+    return session
+
+
+def test_template_preserves_frames_timestamps_and_defaults_to_review(
+    tmp_path: Path,
+) -> None:
+    manifest = template(_session(tmp_path))
+    assert [frame["decision"] for frame in manifest["frames"]] == ["review", "review"]
+    assert [frame["timestamp_seconds"] for frame in manifest["frames"]] == [1.0, 2.0]
+
+
+def test_validation_rejects_unknown_frame_and_decision(tmp_path: Path) -> None:
+    session = _session(tmp_path)
+    data = template(session)
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(data))
+    assert validate(session, path)["session"] == "main-front"
+    data["frames"][0]["decision"] = "automatic"
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="decision"):
+        validate(session, path)
