@@ -67,7 +67,7 @@ metrics for the prepared front and backside photogrammetry sessions.
 
 ### M1-05 Visual review preparation and selection manifest
 
-Status: IN PROGRESS (#14)
+Status: DONE (#14, #16, #18)
 
 Generate human-review contact sheets and add a separate reproducible selection
 manifest mechanism without automatically selecting or deleting frames.
