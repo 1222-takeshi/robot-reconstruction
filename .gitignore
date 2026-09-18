@@ -12,7 +12,7 @@ cmake-build-*/
 
 # Raw datasets
 datasets/raw/
-datasets/derived/
+datasets/prepared/
 datasets/masks/
 
 # Reconstruction outputs
