@@ -36,3 +36,11 @@
 
 The detailed development workflow is defined in
 `docs/development-workflow.md`.
+
+## Final Reporting
+
+After completing an Issue, provide the final report in Japanese according to
+`docs/development-workflow.md`.
+
+The final report MUST include a `目的` section explaining why the Issue was
+needed and what it enables next.
