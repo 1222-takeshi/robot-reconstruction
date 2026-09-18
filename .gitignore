@@ -14,6 +14,8 @@ cmake-build-*/
 datasets/raw/
 datasets/prepared/
 datasets/masks/
+datasets/*.MOV
+datasets/*.MOV:Zone.Identifier
 
 # Reconstruction outputs
 results/**
