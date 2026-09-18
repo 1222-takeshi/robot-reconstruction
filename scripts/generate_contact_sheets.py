@@ -18,7 +18,7 @@ except ModuleNotFoundError:  # Direct execution places scripts/ on sys.path.
 
 FRAMES_PER_SHEET = 30
 THUMBNAIL = (240, 400)
-TILE = (260, 480)
+TILE = (260, 560)
 COLS = 5
 
 

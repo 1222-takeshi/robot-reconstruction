@@ -8,7 +8,11 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from scripts.generate_contact_sheets import generate_contact_sheets, review_candidates
+from scripts.generate_contact_sheets import (
+    TILE,
+    generate_contact_sheets,
+    review_candidates,
+)
 
 
 def _session(tmp_path: Path, name: str, count: int = 3) -> tuple[Path, Path]:
@@ -73,6 +77,8 @@ def test_sheets_preserve_order_labels_and_images(tmp_path: Path) -> None:
         for page in result["pages"]
         for frame in page["frames"]
     ] == [0.5, 1.0, 1.5]
+    with Image.open(tmp_path / "review" / "main-front_contact_01.jpg") as sheet:
+        assert sheet.height == TILE[1] + 80
     assert {
         path: hashlib.sha256(path.read_bytes()).hexdigest() for path in images
     } == before
