@@ -23,6 +23,9 @@ def _session(tmp_path: Path, name: str, count: int = 3) -> tuple[Path, Path]:
         entries.append({"filename": filename, "timestamp_seconds": index / 2})
         rows.append(
             {
+                "session": name,
+                "preparation_id": "photogrammetry-v1",
+                "source_filename": f"{name}.MOV",
                 "frame": filename,
                 "timestamp_seconds": index / 2,
                 "sharpness": index,

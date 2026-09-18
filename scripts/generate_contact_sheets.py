@@ -22,7 +22,13 @@ TILE = (260, 480)
 COLS = 5
 
 
-def _metrics(path: Path, frames: list[dict[str, object]]) -> dict[str, dict[str, str]]:
+def _metrics(
+    path: Path,
+    frames: list[dict[str, object]],
+    session: str,
+    preparation: str,
+    source: str,
+) -> dict[str, dict[str, str]]:
     try:
         with path.open(encoding="utf-8", newline="") as file:
             rows = list(csv.DictReader(file))
@@ -32,6 +38,19 @@ def _metrics(path: Path, frames: list[dict[str, object]]) -> dict[str, dict[str,
     found = [row.get("frame") for row in rows]
     if found != expected:
         raise ValueError("metrics frames must exactly match metadata order")
+    for row, frame in zip(rows, frames, strict=True):
+        identity = (
+            row.get("session"),
+            row.get("preparation_id"),
+            row.get("source_filename"),
+        )
+        if (
+            identity != (session, preparation, source)
+            or float(row.get("timestamp_seconds", "nan")) != frame["timestamp_seconds"]
+        ):
+            raise ValueError(
+                "metrics session, source, or timestamp does not match metadata"
+            )
     return {row["frame"]: row for row in rows}
 
 
@@ -41,12 +60,15 @@ def review_candidates(metrics: dict[str, dict[str, str]]) -> list[dict[str, obje
         return []
     numeric = lambda row, key: float(row[key])
     candidates = [
-        (min(rows, key=lambda row: numeric(row, "sharpness")), "lowest sharpness"),
-        (
-            max(rows[1:], key=lambda row: numeric(row, "similarity_to_previous")),
-            "highest similarity to previous",
-        ),
+        (min(rows, key=lambda row: numeric(row, "sharpness")), "lowest sharpness")
     ]
+    if len(rows) > 1:
+        candidates.append(
+            (
+                max(rows[1:], key=lambda row: numeric(row, "similarity_to_previous")),
+                "highest similarity to previous",
+            )
+        )
     for key in ("brightness", "contrast"):
         candidates.extend(
             [
@@ -59,6 +81,11 @@ def review_candidates(metrics: dict[str, dict[str, str]]) -> list[dict[str, obje
             "frame": row["frame"],
             "timestamp_seconds": float(row["timestamp_seconds"]),
             "reason": reason,
+            **(
+                {"previous_frame": rows[rows.index(row) - 1]["frame"]}
+                if reason == "highest similarity to previous"
+                else {}
+            ),
             "metrics": {
                 key: float(row[key]) for key in ("sharpness", "brightness", "contrast")
             }
@@ -94,11 +121,17 @@ def generate_contact_sheets(
         raise ValueError("frames_per_sheet must be between 1 and 30")
     session_dir = session_dir.resolve()
     metadata, frames = _load_frames(session_dir)
-    metrics = _metrics(metrics_path, frames)
-    _output_dir(session_dir, output)
     session = session_dir.parent.name
+    metrics = _metrics(
+        metrics_path, frames, session, session_dir.name, metadata["source"]["filename"]
+    )
+    _output_dir(session_dir, output)
     candidates = review_candidates(metrics)
-    candidate_frames = {candidate["frame"] for candidate in candidates}
+    candidate_frames = {candidate["frame"] for candidate in candidates} | {
+        candidate["previous_frame"]
+        for candidate in candidates
+        if "previous_frame" in candidate
+    }
     font = ImageFont.load_default(size=18)
     title_font = ImageFont.load_default(size=24)
     pages = []
