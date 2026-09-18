@@ -50,6 +50,7 @@ def test_validation_rejects_unknown_frame_and_decision(tmp_path: Path) -> None:
     [
         (lambda data: data["frames"][0].update(gps={"lat": 35}), "frame"),
         (lambda data: data["frames"][0].update(timestamp_seconds=True), "timestamp"),
+        (lambda data: data.update(schema_version=True), "session or source"),
     ],
 )
 def test_validation_rejects_unknown_fields_and_boolean_timestamps(
@@ -61,4 +62,15 @@ def test_validation_rejects_unknown_fields_and_boolean_timestamps(
     change(data)  # type: ignore[operator]
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match=message):
+        validate(session, path)
+
+
+def test_validation_rejects_duplicate_keys(tmp_path: Path) -> None:
+    session = _session(tmp_path)
+    path = tmp_path / "manifest.json"
+    payload = json.dumps(template(session)).replace(
+        '"reason": null', '"reason": "GPS: 35,139", "reason": null', 1
+    )
+    path.write_text(payload)
+    with pytest.raises(ValueError, match="invalid manifest"):
         validate(session, path)

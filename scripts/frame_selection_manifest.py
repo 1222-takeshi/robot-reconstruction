@@ -16,6 +16,17 @@ MANIFEST_KEYS = {"schema_version", "session", "source_filename", "frames"}
 FRAME_KEYS = {"frame", "timestamp_seconds", "decision", "reason"}
 
 
+def _object_without_duplicate_keys(
+    pairs: list[tuple[str, object]],
+) -> dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate manifest key: {key}")
+        result[key] = value
+    return result
+
+
 def template(session_dir: Path) -> dict[str, object]:
     metadata, frames = _load_frames(session_dir.resolve())
     return {
@@ -37,12 +48,15 @@ def template(session_dir: Path) -> dict[str, object]:
 def validate(session_dir: Path, manifest_path: Path) -> dict[str, object]:
     expected = template(session_dir)
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8"),
+            object_pairs_hook=_object_without_duplicate_keys,
+        )
+    except (FileNotFoundError, json.JSONDecodeError, ValueError) as exc:
         raise ValueError(f"invalid manifest: {manifest_path}") from exc
     if not isinstance(manifest, dict) or set(manifest) != MANIFEST_KEYS:
         raise ValueError("manifest contains unsupported fields")
-    if any(
+    if type(manifest.get("schema_version")) is not int or any(
         manifest.get(key) != expected[key]
         for key in ("schema_version", "session", "source_filename")
     ):
