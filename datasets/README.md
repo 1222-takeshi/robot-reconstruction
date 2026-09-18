@@ -23,9 +23,9 @@ results/<experiment-id>/
 └── <reconstruction outputs and run records>
 ```
 
-The `raw`, `prepared`, `masks`, and `metadata` paths are all relative to this
-repository. `results/` is a sibling of `datasets/`, not a dataset source
-directory.
+The `datasets/raw`, `datasets/prepared`, `datasets/masks`, and
+`datasets/metadata` paths are repository-relative. `results/` is a sibling of
+`datasets/`, not a dataset source directory.
 
 Git does not track empty directories. Do not add placeholder files solely to
 make these directories visible. Create a directory only when the corresponding
@@ -77,7 +77,7 @@ Example shape, with placeholders rather than measurements:
 ```yaml
 capture_id: <capture-id>
 source_images:
-  - path: raw/<capture-id>/<original-filename>
+  - path: datasets/raw/<capture-id>/<original-filename>
     sha256: <computed-hash>
 measurements: []
 scale_references: []
@@ -90,10 +90,10 @@ source.
 
 ## Experiment inputs and outputs
 
-An experiment reads from one or more explicitly named paths under `raw/`,
-`prepared/`, or `masks/`, together with the relevant capture metadata. It
-writes all reconstruction outputs under `results/<experiment-id>/`. Outputs
-must not be placed inside `datasets/`.
+An experiment reads from one or more explicitly named paths under
+`datasets/raw/`, `datasets/prepared/`, or `datasets/masks/`, together with the
+relevant capture metadata. It writes all reconstruction outputs under
+`results/<experiment-id>/`. Outputs must not be placed inside `datasets/`.
 
 Use an experiment identifier that makes the source capture, input variant,
 method, and run attempt distinguishable, for example:
@@ -108,10 +108,10 @@ large generated artifacts remain outside Git.
   use stable lowercase slugs with hyphens or underscores; do not use spaces.
 - Preserve original iPhone filenames under `raw/`. Derived filenames should
   retain the source stem and add an explicit preparation or mask-set suffix.
-- Treat `raw/`, `prepared/`, `masks/`, and `results/` contents as local or
-  externally stored data. They are ignored by Git so photos, masks, databases,
-  meshes, point clouds, and other generated artifacts are not accidentally
-  committed.
+- Treat `datasets/raw/`, `datasets/prepared/`, `datasets/masks/`, and
+  `results/` contents as local or externally stored data. They are ignored by
+  Git so photos, masks, databases, meshes, point clouds, and other generated
+  artifacts are not accidentally committed.
 - Small text metadata and documentation under `metadata/` may be tracked.
   Do not commit actual photos or generated reconstruction artifacts.
 - Do not add a guessed calibration, scale, dimension, or other physical
