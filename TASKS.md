@@ -60,7 +60,7 @@ M1-02 extraction pipeline.
 
 ### M1-04 Frame quality analysis
 
-Status: IN PROGRESS (#12)
+Status: DONE (#12)
 
 Measure non-destructive, lightweight quality and neighboring-frame redundancy
 metrics for the prepared front and backside photogrammetry sessions.
