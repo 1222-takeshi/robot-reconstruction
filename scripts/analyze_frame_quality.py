@@ -107,7 +107,7 @@ def _load_frames(session_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]
             raise MetadataError("metadata frame must be an object")
         filename = frame.get("filename")
         timestamp = frame.get("timestamp_seconds")
-        if not isinstance(filename, str) or not isinstance(timestamp, (int, float)):
+        if not isinstance(filename, str) or type(timestamp) not in (int, float):
             raise MetadataError(
                 "metadata frame requires filename and timestamp_seconds"
             )

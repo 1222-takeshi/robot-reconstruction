@@ -23,9 +23,15 @@ def _image(values: list[list[int]]) -> Image.Image:
     return image
 
 
-def _session(tmp_path: Path, timestamps: list[float] | None = None) -> Path:
+def _session(
+    tmp_path: Path,
+    timestamps: list[float] | None = None,
+    *,
+    session_name: str = "main-front",
+    source_filename: str = "IMG_2077.MOV",
+) -> Path:
     timestamps = [1.0, 2.0] if timestamps is None else timestamps
-    session = tmp_path / "main-front" / "photogrammetry-v1"
+    session = tmp_path / session_name / "photogrammetry-v1"
     frames = session / "frames"
     frames.mkdir(parents=True)
     entries = []
@@ -39,7 +45,7 @@ def _session(tmp_path: Path, timestamps: list[float] | None = None) -> Path:
         json.dumps(
             {
                 "frame_count": len(entries),
-                "source": {"filename": "IMG_2077.MOV"},
+                "source": {"filename": source_filename},
                 "frames": entries,
             }
         ),
@@ -61,6 +67,7 @@ def test_metrics_are_deterministic() -> None:
 def test_similarity_is_identical_for_identical_images() -> None:
     image = _image([[0, 255] * 5 for _ in range(8)])
     assert similarity(perceptual_hash(image), perceptual_hash(image)) == 1.0
+    assert similarity(0, 1) == 63 / 64
     assert similarity(0, (1 << 64) - 1) == 0.0
 
 
@@ -87,11 +94,45 @@ def test_analysis_preserves_metadata_order_and_does_not_modify_images(
     } == before
 
 
+def test_analysis_uses_metadata_order_not_filename_order(tmp_path: Path) -> None:
+    session = _session(tmp_path)
+    metadata_path = session / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata["frames"][0]["filename"] = "frames/z-last-by-name.pgm"
+    metadata["frames"][1]["filename"] = "frames/a-first-by-name.pgm"
+    (session / "frames" / "frame_000001.pgm").rename(
+        session / "frames" / "z-last-by-name.pgm"
+    )
+    (session / "frames" / "frame_000002.pgm").rename(
+        session / "frames" / "a-first-by-name.pgm"
+    )
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    analyze_session(session, tmp_path / "output")
+    with (tmp_path / "output" / "frame_metrics.csv").open() as file:
+        rows = list(csv.DictReader(file))
+    assert [row["frame"] for row in rows] == [
+        "frames/z-last-by-name.pgm",
+        "frames/a-first-by-name.pgm",
+    ]
+
+
 def test_sessions_write_to_separate_outputs(tmp_path: Path) -> None:
     first = _session(tmp_path / "first")
-    second = _session(tmp_path / "second")
+    second = _session(
+        tmp_path / "second", session_name="backside", source_filename="IMG_2078.MOV"
+    )
     analyze_session(first, tmp_path / "results" / "first")
     analyze_session(second, tmp_path / "results" / "second")
+    first_summary = json.loads(
+        (tmp_path / "results" / "first" / "summary.json").read_text(encoding="utf-8")
+    )
+    second_summary = json.loads(
+        (tmp_path / "results" / "second" / "summary.json").read_text(encoding="utf-8")
+    )
+    assert first_summary["session"] == "main-front"
+    assert first_summary["source_filename"] == "IMG_2077.MOV"
+    assert second_summary["session"] == "backside"
+    assert second_summary["source_filename"] == "IMG_2078.MOV"
     assert (tmp_path / "results" / "first" / "summary.json").is_file()
     assert (tmp_path / "results" / "second" / "summary.json").is_file()
 
@@ -102,6 +143,7 @@ def test_sessions_write_to_separate_outputs(tmp_path: Path) -> None:
         (lambda data: data.pop("frames"), "frames and source"),
         (lambda data: data.update(frame_count=99), "frame_count"),
         (lambda data: data["frames"][1].update(timestamp_seconds=1.0), "timestamps"),
+        (lambda data: data["frames"][1].update(timestamp_seconds=True), "timestamp"),
     ],
 )
 def test_malformed_metadata_is_rejected(

@@ -6,7 +6,7 @@ session. It does not filter, rename, move, or modify images. The input
 metadata stops the analysis.
 
 ```bash
-uv run --with pillow python scripts/analyze_frame_quality.py \
+uv run --with pillow==12.3.0 python scripts/analyze_frame_quality.py \
   --session datasets/prepared/main-front/photogrammetry-v1 \
   --output results/frame-quality/main-front-photogrammetry-v1
 ```
