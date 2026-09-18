@@ -26,7 +26,7 @@ Acceptance criteria:
 
 ### M1-01 Define dataset structure
 
-Status: TODO
+Status: IN_PROGRESS (#3)
 
 Define directories for:
 
