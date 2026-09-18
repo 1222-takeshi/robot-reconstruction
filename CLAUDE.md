@@ -1,6 +1,11 @@
 # Claude Code Instructions
 
-Read PROJECT_CONTEXT.md and TASKS.md before working.
+Read `PROJECT_CONTEXT.md` and `TASKS.md` before working. Identify the single
+active task and inspect only files relevant to it.
+
+All user-facing reports must be written in Japanese. Follow
+`docs/development-workflow.md` for Issue scope, small PRs, validation,
+multi-perspective review, Quality Gate, and controlled merge policy.
 
 Do not read the entire repository by default.
 
