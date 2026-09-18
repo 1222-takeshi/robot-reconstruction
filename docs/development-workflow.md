@@ -126,3 +126,18 @@ Example:
 - 元データと派生データを分離し、入力を破壊せずに再構成実験を行えるようにするため
 - 複数の再構成手法を同一条件で比較できる基盤を作るため
 - 次工程の画像前処理と再構成実験を再現可能に進められるようにするため
+
+Important workflow correction:
+
+A previously completed or closed Issue MUST NOT be reused for new repository changes.
+
+Before modifying repository files:
+
+1. Check whether the candidate Issue is OPEN.
+2. Check whether it already has a merged Pull Request that completed its scope.
+3. If the Issue is CLOSED or its original scope is already completed, create a NEW Issue.
+4. Every new repository-changing concern requires its own new Issue, even if it modifies the same workflow/documentation as an earlier Issue.
+
+Do not reopen or reuse an old Issue merely because the new change is related.
+
+Report the newly created Issue number before implementation.

@@ -93,3 +93,34 @@ When providing a completion report for repository work, follow
 
 The Japanese final report must include `目的`, describing the problem the Issue
 addressed and what the completed work enables next.
+
+## Multi-Agent Execution
+
+Use subagents when work can be performed independently in parallel.
+
+Prefer subagents for:
+
+- codebase exploration
+- test review
+- static-analysis review
+- correctness review
+- security review
+- reproducibility review
+- documentation/API research
+
+Do not use multiple write-enabled agents to modify the same working tree
+concurrently.
+
+For normal implementation:
+
+1. One main agent owns implementation.
+2. After implementation and tests, launch independent read-only reviewers in
+   parallel.
+3. Wait for all reviewers.
+4. Aggregate findings.
+5. The main agent fixes valid findings.
+6. Re-run validation and applicable reviews.
+7. Merge only after the Quality Gate passes.
+
+Prefer approximately three concurrent reviewers rather than spawning agents
+for every individual review category.
