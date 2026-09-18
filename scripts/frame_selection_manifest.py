@@ -75,8 +75,10 @@ def validate(session_dir: Path, manifest_path: Path) -> dict[str, object]:
             or timestamp != wanted["timestamp_seconds"]
         ):
             raise ValueError("manifest frame or timestamp does not match input")
-        if found.get("decision") not in DECISIONS or not (
-            found.get("reason") is None or isinstance(found.get("reason"), str)
+        if (
+            not isinstance(found.get("decision"), str)
+            or found.get("decision") not in DECISIONS
+            or not (found.get("reason") is None or isinstance(found.get("reason"), str))
         ):
             raise ValueError("manifest decision or reason is invalid")
     return manifest
@@ -103,3 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
