@@ -85,3 +85,11 @@ Separate:
 Work on one TASKS.md task at a time.
 
 Do not automatically continue to another milestone.
+
+## Final Reporting
+
+When providing a completion report for repository work, follow
+`docs/development-workflow.md`.
+
+The Japanese final report must include `目的`, describing the problem the Issue
+addressed and what the completed work enables next.

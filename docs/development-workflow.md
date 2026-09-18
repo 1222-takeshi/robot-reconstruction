@@ -95,3 +95,34 @@ PR作成後、少なくとも次の視点で自己レビューまたはレビュ
 マージ結果、エラーやブロッカーの説明はすべて日本語で記載する。source code、
 identifier、command、command output、branch名、commit message、GitHub Issue/PR
 title、一般的なtechnical termは、英語のままでもよい。
+
+### Final Report
+
+After completing and merging an Issue, the agent must provide a concise
+Japanese final report containing:
+
+- Issue
+- Pull Request
+- Merge commit
+- Changes
+- Validation
+- Review / Quality Gate results
+- PR size
+- Purpose
+
+#### Purpose
+
+The final `目的` section must explain, in Japanese:
+
+- なぜこのIssueを実施したのか
+- 何の問題を解決するための変更だったのか
+- この変更によって次工程で何が可能になったのか
+
+Do not simply repeat the list of changed files.
+
+Example:
+
+目的:
+- 元データと派生データを分離し、入力を破壊せずに再構成実験を行えるようにするため
+- 複数の再構成手法を同一条件で比較できる基盤を作るため
+- 次工程の画像前処理と再構成実験を再現可能に進められるようにするため
