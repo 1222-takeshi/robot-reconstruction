@@ -65,6 +65,13 @@ Status: DONE (#12)
 Measure non-destructive, lightweight quality and neighboring-frame redundancy
 metrics for the prepared front and backside photogrammetry sessions.
 
+### M1-05 Visual review preparation and selection manifest
+
+Status: IN PROGRESS (#14)
+
+Generate human-review contact sheets and add a separate reproducible selection
+manifest mechanism without automatically selecting or deleting frames.
+
 ---
 
 ## M2 - Scaniverse baseline
