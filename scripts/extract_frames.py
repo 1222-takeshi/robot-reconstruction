@@ -260,6 +260,8 @@ def extract_frames(
     temp_dir = Path(tempfile.mkdtemp(prefix=".frames-", dir=output))
     pattern = temp_dir / "tmp_%06d.jpg"
     selected_filter = conversion_filter(source)
+    frame_dir = output / "frames"
+    metadata_path = output / "metadata.json"
     command = [
         "ffmpeg",
         "-hide_banner",
@@ -299,7 +301,6 @@ def extract_frames(
         if not temporary_frames:
             raise RuntimeError("ffmpeg produced no frames")
 
-        frame_dir = output / "frames"
         frame_dir.mkdir()
         frames = []
         for index, temporary_frame in enumerate(temporary_frames, start=1):
@@ -317,12 +318,14 @@ def extract_frames(
         metadata = _metadata(
             source, output, start, resolved_end, fps, frames, selected_filter
         )
-        (output / "metadata.json").write_text(
+        metadata_path.write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         return metadata
     except Exception:
         shutil.rmtree(temp_dir, ignore_errors=True)
+        shutil.rmtree(frame_dir, ignore_errors=True)
+        metadata_path.unlink(missing_ok=True)
         raise
 
 
