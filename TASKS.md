@@ -103,7 +103,7 @@ SUPER.
 
 ### M3-02 Sparse reconstruction
 
-Status: TODO
+Status: DONE (#31)
 
 Run SfM and record:
 
