@@ -43,3 +43,22 @@ def test_validation_rejects_unknown_frame_and_decision(tmp_path: Path) -> None:
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="decision"):
         validate(session, path)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda data: data["frames"][0].update(gps={"lat": 35}), "frame"),
+        (lambda data: data["frames"][0].update(timestamp_seconds=True), "timestamp"),
+    ],
+)
+def test_validation_rejects_unknown_fields_and_boolean_timestamps(
+    tmp_path: Path, change: object, message: str
+) -> None:
+    session = _session(tmp_path)
+    data = template(session)
+    path = tmp_path / "manifest.json"
+    change(data)  # type: ignore[operator]
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=message):
+        validate(session, path)
