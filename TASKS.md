@@ -40,15 +40,15 @@ Raw images must never be overwritten.
 
 ### M1-02 Image preprocessing
 
-Status: TODO
+Status: DONE (#6)
 
-Implement reproducible resizing and image validation.
+Implement reproducible video-to-frame extraction and image validation.
 
 Record:
 
-- image dimensions
-- EXIF availability
-- duplicate/blur detection where useful
+- source and output image dimensions
+- extraction timestamps and parameters
+- metadata stripping
 
 ---
 
