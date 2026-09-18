@@ -1,0 +1,14 @@
+capture_id: main-front
+preparation_id: photogrammetry-v1
+source: datasets/raw/main-front/IMG_2077.MOV
+source_filename: IMG_2077.MOV
+start_seconds: 2.0
+end_seconds: 63.0
+extraction_fps: 2.0
+expected_output: datasets/prepared/main-front/photogrammetry-v1
+interval_note: >-
+  Exclude the first 2 seconds while the camera settles into the first view and
+  the final 2.5 seconds during the camera pull-away at the recording end.
+fps_note: >-
+  2 fps provides overlap during continuous camera motion while keeping the
+  main session near the target image-set size.

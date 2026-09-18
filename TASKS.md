@@ -50,6 +50,14 @@ Record:
 - extraction timestamps and parameters
 - metadata stripping
 
+### M1-03 Prepare reconstruction frame sets
+
+Status: DONE (#8)
+
+Determine conservative static-object intervals for the two real video capture
+sessions and generate independent photogrammetry input frame sets using the
+M1-02 extraction pipeline.
+
 ---
 
 ## M2 - Scaniverse baseline

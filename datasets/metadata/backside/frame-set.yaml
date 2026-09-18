@@ -1,0 +1,14 @@
+capture_id: backside
+preparation_id: photogrammetry-v1
+source: datasets/raw/backside/IMG_2078.MOV
+source_filename: IMG_2078.MOV
+start_seconds: 2.0
+end_seconds: 22.0
+extraction_fps: 2.0
+expected_output: datasets/prepared/backside/photogrammetry-v1
+interval_note: >-
+  Exclude the first 2 seconds while the camera settles into the first view and
+  the final approximately 1.67 seconds during the recording-end transition.
+fps_note: >-
+  2 fps provides overlap during continuous camera motion while avoiding a
+  large set of near-identical frames for this shorter session.
