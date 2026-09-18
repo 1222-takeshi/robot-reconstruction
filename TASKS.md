@@ -96,7 +96,7 @@ Measure known dimensions when ground-truth measurements become available.
 
 ### M3-01 Install COLMAP environment
 
-Status: TODO
+Status: DONE (#29)
 
 Establish a reproducible COLMAP installation suitable for WSL2 and RTX 4070
 SUPER.
