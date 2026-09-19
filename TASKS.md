@@ -112,6 +112,13 @@ Run SfM and record:
 - sparse point count
 - runtime
 
+### M3-02D Diagnose main-front sparse components
+
+Status: DONE (#33)
+
+Analyze the existing `sparse-v1` sub-model overlap and camera solutions, and
+attempt only evidence-supported official model merging without changing the baseline.
+
 ### M3-03 Dense reconstruction
 
 Status: TODO
