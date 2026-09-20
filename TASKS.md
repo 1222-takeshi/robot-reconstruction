@@ -119,6 +119,13 @@ Status: DONE (#33)
 Analyze the existing `sparse-v1` sub-model overlap and camera solutions, and
 attempt only evidence-supported official model merging without changing the baseline.
 
+### M3-02G Diagnose main-front view graph and global SfM
+
+Status: DONE (#35)
+
+Measure geometrically verified graph connectivity and run one calibrated global
+SfM experiment on a copied baseline database when the graph supports it.
+
 ### M3-03 Dense reconstruction
 
 Status: TODO
