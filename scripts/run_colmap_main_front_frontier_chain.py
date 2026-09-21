@@ -27,27 +27,38 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _names(selection: Path) -> tuple[dict[str, float], set[str]]:
+def _names(
+    selection: Path, anchor_indices: tuple[int, ...] = ANCHORS
+) -> tuple[dict[str, float], set[str]]:
     payload = json.loads(selection.read_text(encoding="utf-8"))
     timestamps = {
         Path(frame["frame"]).name: frame["timestamp_seconds"]
         for frame in payload["frames"]
         if frame["decision"] == "keep"
     }
-    anchor_names = {name for name in timestamps if int(name.split("_")[1]) in ANCHORS}
-    if len(anchor_names) != len(ANCHORS):
-        raise ValueError("canonical selection does not contain frontier anchors 36--47")
+    anchor_names = {
+        name for name in timestamps if int(name.split("_")[1]) in anchor_indices
+    }
+    if len(anchor_names) != len(anchor_indices):
+        raise ValueError("canonical selection does not contain all requested anchors")
     return timestamps, anchor_names
 
 
 def _candidate_records(
-    candidates: Path, canonical_timestamps: set[float]
+    candidates: Path,
+    canonical_timestamps: set[float],
+    start: float | None = None,
+    end: float | None = None,
 ) -> list[dict[str, object]]:
     metadata = json.loads((candidates / "metadata.json").read_text(encoding="utf-8"))
     records = []
     for frame in metadata["frames"]:
         timestamp = float(frame["timestamp_seconds"])
         if any(abs(timestamp - value) < 1e-6 for value in canonical_timestamps):
+            continue
+        if (start is not None and timestamp <= start) or (
+            end is not None and timestamp >= end
+        ):
             continue
         name = Path(frame["filename"]).name
         path = candidates / frame["filename"]
@@ -108,17 +119,28 @@ def _copy_local_features(
 
 
 def _stage(
-    stage: Path, session: Path, anchors: set[str], candidates: list[dict[str, object]]
+    stage: Path,
+    session: Path,
+    canonical_anchors: set[str],
+    supplementary_anchors: list[dict[str, object]],
+    candidates: list[dict[str, object]],
 ) -> list[dict[str, str]]:
     if stage.exists():
         raise ValueError(f"staging already exists: {stage}")
     stage.mkdir(parents=True)
     records = []
-    for name in sorted(anchors):
+    for name in sorted(canonical_anchors):
         source = session / "frames" / name
         target = stage / name
         target.symlink_to(source.resolve())
         records.append({"name": name, "sha256": _sha256(source), "kind": "canonical"})
+    for candidate in supplementary_anchors:
+        source = Path(candidate["path"])
+        target = stage / str(candidate["name"])
+        target.symlink_to(source.resolve())
+        records.append(
+            {"name": target.name, "sha256": _sha256(source), "kind": "anchor"}
+        )
     for candidate in candidates:
         source = Path(candidate["path"])
         target = stage / str(candidate["name"])
@@ -147,20 +169,7 @@ def _support(
         _read_images(early_model / "images.bin"),
         _read_images(later_model / "images.bin"),
     ]
-    memberships = [set(model) for model in models]
-    if max(timestamps[name] for name in memberships[0]) < min(
-        timestamps[name] for name in memberships[1]
-    ):
-        pass
-    elif max(timestamps[name] for name in memberships[1]) < min(
-        timestamps[name] for name in memberships[0]
-    ):
-        models.reverse()
-        memberships.reverse()
-    else:
-        raise ValueError(
-            "controlled models are not a chronologically disjoint partition"
-        )
+    models, memberships = _chronological_models(models, timestamps)
     result = {name: {"early": [], "later": []} for name in candidates}
     with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as connection:
         ids = {
@@ -200,6 +209,7 @@ def _support(
                     "configuration": config,
                     "matched_keypoints_with_points3d": len(supported_keypoints),
                     "unique_points3d": len(supported),
+                    "point3d_ids": sorted(supported),
                 }
             )
     for record in result.values():
@@ -210,16 +220,78 @@ def _support(
     return result
 
 
+def _chronological_models(
+    models: list[dict[str, object]], timestamps: dict[str, float]
+) -> tuple[list[dict[str, object]], list[set[str]]]:
+    """Return independent sparse models in chronological order, not directory order."""
+    if len(models) != 2:
+        raise ValueError("exactly two controlled models are required")
+    memberships = [set(model) for model in models]
+    if max(timestamps[name] for name in memberships[0]) < min(
+        timestamps[name] for name in memberships[1]
+    ):
+        pass
+    elif max(timestamps[name] for name in memberships[1]) < min(
+        timestamps[name] for name in memberships[0]
+    ):
+        models.reverse()
+        memberships.reverse()
+    else:
+        raise ValueError(
+            "controlled models are not a chronologically disjoint partition"
+        )
+    return models, memberships
+
+
+def _support_window(
+    candidates: list[dict[str, object]], start: float | None, end: float | None
+) -> set[str]:
+    """Select candidate support targets while retaining registered supplements in DB."""
+    return {
+        str(item["name"])
+        for item in candidates
+        if (start is None or float(item["timestamp_seconds"]) > start)
+        and (end is None or float(item["timestamp_seconds"]) < end)
+    }
+
+
 def run(args: argparse.Namespace) -> dict[str, object]:
     output = args.output.resolve()
     if output.exists():
         raise ValueError(f"output already exists: {output}")
-    timestamps, anchors = _names(args.selection)
-    candidates = _candidate_records(args.candidates, set(timestamps.values()))
+    anchor_indices = tuple(args.canonical_anchor_index) or ANCHORS
+    timestamps, canonical_anchors = _names(args.selection, anchor_indices)
+    all_candidates = _candidate_records(args.candidates, set(timestamps.values()))
+    candidates = _candidate_records(
+        args.candidates,
+        set(timestamps.values()),
+        args.candidate_start,
+        args.candidate_end,
+    )
+    by_name = {str(item["name"]): item for item in all_candidates}
+    supplementary_anchors = [
+        by_name[name] for name in args.supplementary_anchor if name in by_name
+    ]
+    if len(supplementary_anchors) != len(args.supplementary_anchor):
+        raise ValueError("requested supplementary anchor is absent from candidate pool")
+    anchors = canonical_anchors | {str(item["name"]) for item in supplementary_anchors}
+    timestamps = {
+        **timestamps,
+        **{
+            str(item["name"]): float(item["timestamp_seconds"])
+            for item in all_candidates
+        },
+    }
     output.mkdir(parents=True)
     database = output / "local.db"
     counts = _copy_local_features(args.baseline_database, database, anchors)
-    staged = _stage(output / "images", args.session_dir, anchors, candidates)
+    staged = _stage(
+        output / "images",
+        args.session_dir,
+        canonical_anchors,
+        supplementary_anchors,
+        candidates,
+    )
     candidate_list = output / "candidate-images.txt"
     candidate_list.write_text(
         "\n".join(str(item["name"]) for item in candidates) + "\n", encoding="utf-8"
@@ -255,9 +327,10 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     ]
     feature_seconds = _run(feature, output / "feature.log")
     matching_seconds = _run(matcher, output / "matching.log")
+    support_names = _support_window(candidates, args.support_start, args.support_end)
     support = _support(
         database,
-        {str(item["name"]) for item in candidates},
+        support_names,
         args.early_model,
         args.later_model,
         timestamps,
@@ -290,15 +363,25 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         )
     candidate_summary = []
     for item in candidates:
+        if str(item["name"]) not in support_names:
+            continue
         record = support[str(item["name"])]
         early = sum(edge["matched_keypoints_with_points3d"] for edge in record["early"])
         later = sum(edge["matched_keypoints_with_points3d"] for edge in record["later"])
+        early_points = {
+            point_id for edge in record["early"] for point_id in edge["point3d_ids"]
+        }
+        later_points = {
+            point_id for edge in record["later"] for point_id in edge["point3d_ids"]
+        }
         candidate_summary.append(
             {
                 "filename": item["name"],
                 "timestamp_seconds": item["timestamp_seconds"],
                 "early_support_keypoints": early,
+                "early_unique_points3d": len(early_points),
                 "later_support_keypoints": later,
+                "later_unique_points3d": len(later_points),
                 "has_both_sides": bool(early and later),
             }
         )
@@ -308,6 +391,8 @@ def run(args: argparse.Namespace) -> dict[str, object]:
             {"filename": item["name"], "timestamp_seconds": item["timestamp_seconds"]}
             for item in candidates
         ],
+        "support_window_seconds": [args.support_start, args.support_end],
+        "support_candidate_count": len(support_names),
         "database_counts_after_reset": counts,
         "staged": staged,
         "commands": {"feature_extractor": feature, "exhaustive_matcher": matcher},
@@ -337,6 +422,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--colmap", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--seed", type=int, default=20260921)
+    parser.add_argument(
+        "--canonical-anchor-index", type=int, action="append", default=[]
+    )
+    parser.add_argument("--supplementary-anchor", action="append", default=[])
+    parser.add_argument("--candidate-start", type=float)
+    parser.add_argument("--candidate-end", type=float)
+    parser.add_argument("--support-start", type=float)
+    parser.add_argument("--support-end", type=float)
     args = parser.parse_args(argv)
     try:
         run(args)

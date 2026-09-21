@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sqlite3
 import subprocess
@@ -11,8 +12,26 @@ import sys
 from pathlib import Path
 
 from scripts.analyze_colmap_view_graph import _read_model_images
+from scripts.frame_selection_manifest import validate
 from scripts.run_colmap_main_front_bridge_frame30 import _run, copy_and_reset
 from scripts.run_colmap_sparse import materialize_selected_frames
+
+
+def _validate_unique_supplementary_content(
+    records: list[dict[str, str]],
+    supplementary: list[dict[str, object]],
+    candidates: Path,
+) -> None:
+    canonical_hashes = {record["sha256"] for record in records}
+    seen: set[str] = set()
+    for item in supplementary:
+        source = candidates / str(item["filename"])
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        if digest in canonical_hashes or digest in seen:
+            raise ValueError(
+                "supplementary candidate duplicates existing input content"
+            )
+        seen.add(digest)
 
 
 def run(args: argparse.Namespace) -> dict[str, object]:
@@ -20,24 +39,37 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     if result.exists():
         raise ValueError(f"result already exists: {result}")
     config = json.loads(args.chain_config.read_text(encoding="utf-8"))
+    configured_selection = Path(config["canonical_selection"]).resolve()
+    if configured_selection != args.selection.resolve():
+        raise ValueError("chain manifest and requested canonical selection differ")
+    manifest = validate(args.session_dir, args.selection)
+    canonical_names = {
+        Path(frame["frame"]).name
+        for frame in manifest["frames"]
+        if frame["decision"] == "keep"
+    }
+    with sqlite3.connect(f"file:{args.baseline_database}?mode=ro", uri=True) as source:
+        database_names = {
+            Path(name).name for (name,) in source.execute("SELECT name FROM images")
+        }
+    if database_names != canonical_names:
+        raise ValueError("baseline database does not exactly match canonical selection")
     supplementary = config["supplementary_frames"]
-    if len(supplementary) != 2:
-        raise ValueError(
-            "this controlled ablation requires exactly the selected two-frame chain"
-        )
+    if not supplementary:
+        raise ValueError("the controlled ablation requires supplementary candidates")
     result.mkdir(parents=True)
     stage = result / "selected-images"
-    materialize_selected_frames(args.session_dir, args.selection, stage)
+    staged = materialize_selected_frames(args.session_dir, args.selection, stage)
     candidates = Path(config["candidate_extraction"]["directory"]) / "frames"
+    _validate_unique_supplementary_content(staged, supplementary, candidates)
     for item in supplementary:
         source = candidates / item["filename"]
         if not source.is_file():
             raise ValueError(f"supplementary candidate is missing: {source}")
         (stage / item["filename"]).symlink_to(source.resolve())
-    if len(list(stage.iterdir())) != 122:
-        raise ValueError(
-            "staging must contain 120 canonical frames plus two candidates"
-        )
+    selected_images = 120 + len(supplementary)
+    if len(list(stage.iterdir())) != selected_images:
+        raise ValueError("staging does not match canonical plus supplementary count")
     reset = copy_and_reset(args.baseline_database, result / "database.db")
     names = [item["filename"] for item in supplementary]
     image_list = result / "supplementary-images.txt"
@@ -112,7 +144,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
             "supplementary_registered": sorted(set(names) & set(names_in_model)),
         }
     summary = {
-        "selected_images": 122,
+        "selected_images": selected_images,
         "supplementary": supplementary,
         "random_seed": args.seed,
         "database_copy_reset": reset,
