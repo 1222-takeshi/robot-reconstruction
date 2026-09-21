@@ -126,6 +126,14 @@ Status: DONE (#35)
 Measure geometrically verified graph connectivity and run one calibrated global
 SfM experiment on a copied baseline database when the graph supports it.
 
+### M3-02S Diagnose main-front temporal matches and sequential SfM
+
+Status: DONE (#37)
+
+Measure temporal continuity from the exhaustive baseline's geometrically
+verified matches, then run exactly one isolated sequential-matching plus
+incremental-mapper experiment reusing its SIFT features.
+
 ### M3-03 Dense reconstruction
 
 Status: TODO
