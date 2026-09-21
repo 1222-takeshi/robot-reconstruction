@@ -132,10 +132,13 @@ def test_run_baseline_records_full_runtime_and_model_outputs(
             selection=selection,
             result_dir=result,
             colmap=Path("colmap"),
+            random_seed=20260921,
         )
     )
     assert summary["selected_images"] == 2
     assert summary["runtime_seconds"]["core_sparse_pipeline"] == pytest.approx(0.3)  # type: ignore[index]
     assert summary["runtime_seconds"]["total"] >= 0  # type: ignore[index]
+    assert summary["random_seed"] == 20260921
+    assert "--Mapper.random_seed" in summary["commands"]["mapper"]  # type: ignore[index]
     assert (result / "sparse/0/model-analyzer.txt").is_file()
     assert (result / "sparse/0/sparse.ply").parent.is_dir()

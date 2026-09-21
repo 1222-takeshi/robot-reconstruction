@@ -121,6 +121,8 @@ def run_baseline(args: argparse.Namespace) -> dict[str, object]:
         "feature_extractor": [
             str(args.colmap),
             "feature_extractor",
+            "--default_random_seed",
+            str(args.random_seed),
             "--database_path",
             str(database),
             "--image_path",
@@ -135,14 +137,20 @@ def run_baseline(args: argparse.Namespace) -> dict[str, object]:
         "exhaustive_matcher": [
             str(args.colmap),
             "exhaustive_matcher",
+            "--default_random_seed",
+            str(args.random_seed),
             "--database_path",
             str(database),
             "--FeatureMatching.use_gpu",
             "1",
+            "--TwoViewGeometry.random_seed",
+            str(args.random_seed),
         ],
         "mapper": [
             str(args.colmap),
             "mapper",
+            "--default_random_seed",
+            str(args.random_seed),
             "--database_path",
             str(database),
             "--image_path",
@@ -157,6 +165,8 @@ def run_baseline(args: argparse.Namespace) -> dict[str, object]:
             "0",
             "--Mapper.ba_refine_extra_params",
             "1",
+            "--Mapper.random_seed",
+            str(args.random_seed),
         ],
     }
     elapsed = {name: _run(command) for name, command in commands.items()}
@@ -206,6 +216,7 @@ def run_baseline(args: argparse.Namespace) -> dict[str, object]:
             "refine_extra_params": True,
         },
         "matching_strategy": "exhaustive_matcher with GPU SIFT matching",
+        "random_seed": args.random_seed,
         "commands": commands,
         "runtime_seconds": {
             **elapsed,
@@ -229,6 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--selection", required=True, type=Path)
     parser.add_argument("--result-dir", required=True, type=Path)
     parser.add_argument("--colmap", required=True, type=Path)
+    parser.add_argument("--random-seed", type=int, default=20260921)
     parser.add_argument("--stage-only", action="store_true")
     args = parser.parse_args(argv)
     try:
