@@ -35,7 +35,7 @@ def _sha256(path: Path) -> str:
 def _tree_hashes(root: Path) -> dict[str, str]:
     return {
         str(path.relative_to(root)): (
-            _sha256(path) if path.is_file() else hashlib.sha256(
+            _sha256(path) if not path.is_symlink() else hashlib.sha256(
                 ("symlink:" + str(path.readlink())).encode("utf-8")
             ).hexdigest()
         )

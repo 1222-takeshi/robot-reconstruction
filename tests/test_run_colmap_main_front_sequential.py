@@ -6,6 +6,7 @@ from pathlib import Path
 
 from scripts.analyze_colmap_view_graph import MAX_IMAGE_ID
 from scripts.run_colmap_main_front_sequential import (
+    _tree_hashes,
     copy_features_and_clear_matches,
     temporal_continuity,
 )
@@ -71,3 +72,14 @@ def test_copy_preserves_features_and_clears_only_match_tables(tmp_path: Path) ->
     assert counts["before_reset"] == {"cameras": 1, "images": 3, "keypoints": 3, "descriptors": 3, "matches": 2, "two_view_geometries": 3}
     assert counts["after_reset"] == {"cameras": 1, "images": 3, "keypoints": 3, "descriptors": 3, "matches": 0, "two_view_geometries": 0}
     assert set(counts["feature_fingerprints"]) == {"cameras", "images", "keypoints", "descriptors"}
+
+
+def test_tree_hashes_distinguishes_a_symlink_target_from_its_contents(tmp_path: Path) -> None:
+    (tmp_path / "first").write_text("same")
+    (tmp_path / "second").write_text("same")
+    link = tmp_path / "selected"
+    link.symlink_to("first")
+    first = _tree_hashes(tmp_path)["selected"]
+    link.unlink()
+    link.symlink_to("second")
+    assert _tree_hashes(tmp_path)["selected"] != first
