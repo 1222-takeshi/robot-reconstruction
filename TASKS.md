@@ -134,6 +134,13 @@ Measure temporal continuity from the exhaustive baseline's geometrically
 verified matches, then run exactly one isolated sequential-matching plus
 incremental-mapper experiment reusing its SIFT features.
 
+### M3-02B Ablate rejected main-front bridge frame 30
+
+Status: DONE (#39)
+
+Test only whether rejected frame 30 changes main-front exhaustive incremental
+SfM connectivity, without changing the canonical selection.
+
 ### M3-03 Dense reconstruction
 
 Status: TODO
