@@ -75,3 +75,24 @@ def test_supplementary_content_must_not_duplicate_canonical(tmp_path) -> None:
         assert "duplicates" in str(error)
     else:
         raise AssertionError("duplicate content must be rejected")
+
+
+def test_supplementary_content_must_match_manifest_hash(tmp_path) -> None:
+    candidate = tmp_path / "candidate.jpg"
+    candidate.write_bytes(b"candidate")
+
+    try:
+        _validate_unique_supplementary_content(
+            [
+                {
+                    "filename": "canonical.jpg",
+                    "sha256": hashlib.sha256(b"canonical").hexdigest(),
+                }
+            ],
+            [{"filename": candidate.name, "sha256": "not-the-content-hash"}],
+            tmp_path,
+        )
+    except ValueError as error:
+        assert "hash" in str(error)
+    else:
+        raise AssertionError("manifest hash mismatch must be rejected")

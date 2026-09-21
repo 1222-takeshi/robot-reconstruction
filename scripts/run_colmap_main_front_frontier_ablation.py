@@ -21,17 +21,27 @@ def _validate_unique_supplementary_content(
     records: list[dict[str, str]],
     supplementary: list[dict[str, object]],
     candidates: Path,
-) -> None:
+) -> dict[str, str]:
     canonical_hashes = {record["sha256"] for record in records}
+    if len(canonical_hashes) != len(records):
+        raise ValueError("canonical input contains duplicate content")
     seen: set[str] = set()
+    content_hashes = {record["filename"]: record["sha256"] for record in records}
     for item in supplementary:
         source = candidates / str(item["filename"])
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        expected = item.get("sha256")
+        if expected is not None and digest != expected:
+            raise ValueError("supplementary candidate hash does not match manifest")
         if digest in canonical_hashes or digest in seen:
             raise ValueError(
                 "supplementary candidate duplicates existing input content"
             )
         seen.add(digest)
+        content_hashes[str(item["filename"])] = digest
+    if len(content_hashes) != len(records) + len(supplementary):
+        raise ValueError("input content hashes are not unique")
+    return content_hashes
 
 
 def run(args: argparse.Namespace) -> dict[str, object]:
@@ -61,7 +71,9 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     stage = result / "selected-images"
     staged = materialize_selected_frames(args.session_dir, args.selection, stage)
     candidates = Path(config["candidate_extraction"]["directory"]) / "frames"
-    _validate_unique_supplementary_content(staged, supplementary, candidates)
+    content_hashes = _validate_unique_supplementary_content(
+        staged, supplementary, candidates
+    )
     for item in supplementary:
         source = candidates / item["filename"]
         if not source.is_file():
@@ -146,6 +158,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     summary = {
         "selected_images": selected_images,
         "supplementary": supplementary,
+        "input_content_hashes": content_hashes,
         "random_seed": args.seed,
         "database_copy_reset": reset,
         "commands": {
