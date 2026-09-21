@@ -10,7 +10,32 @@
 4. 変更前に短い計画を示し、実装からQuality GateまでIssueの範囲で完了させる。
 
 将来のマイルストーンや別のIssueを先行実装しない。必要な将来作業は実装せず
-`TASKS.md` に注記する。Issueが大きすぎる場合は、実装前に分割する。
+GitHub Project の Parent Issue / Sub-Issue に記録する。Issueが大きすぎる場合は、
+実装前に分割する。
+
+### 1.1 GitHub Projects の計画レイヤー
+
+GitHub Project **Robot Reconstruction Development** を、人間向けの計画と
+進捗の正本とする。`TASKS.md` は AI エージェントがリポジトリ内で参照する
+簡潔な roadmap snapshot であり、Project の item や field を重複管理しない。
+
+作業開始前に、次を順に行う。
+
+1. 対象の Phase / Parent Issue（M1--M8）を特定する。
+2. 対応する open Sub-Issue を選択する。存在しないリポジトリ変更には新規
+   Sub-Issue を作成し、closed Issue を再利用しない。
+3. Sub-Issue を対象 Parent Issue に親子リンクし、Project に追加する。
+4. `Phase`、`Work type`、`Status` を設定する。
+5. 通常の Issue → branch → PR フローを実行する。
+
+親子リンク後は Parent Issue の Sub-Issue 一覧と Project item の両方を確認する。
+
+状態は、実装開始時に `In Progress`、PR 作成時に `Review`、squash merge と
+Issue close 後に `Done` とする。実験は完了後に `Result`
+（`Success` / `Partial` / `Failed` / `N/A`）を記録する。
+
+既存の Project metadata は、対象 Issue の作業状態に必要な範囲だけ更新する。
+他者が管理する field 値や view 設定を無関係に上書きしてはならない。
 ## 2. 小さく焦点を絞ったPR
 
 - 1つのPRは、1つの一貫した関心事だけを扱う。

@@ -12,8 +12,8 @@
 - Work on one Issue/task only; do not implement future milestones.
 - Prefer the smallest correct implementation and avoid unrelated cleanup,
   refactoring, formatting, tooling, or documentation changes.
-- If useful future work is found, record a concise note in `TASKS.md` without
-  implementing it.
+- If useful future work is found, record a concise note in the relevant GitHub
+  Project Parent Issue or Sub-Issue without implementing it.
 - Follow the small-PR and controlled-merge rules in
   `docs/development-workflow.md`.
 
