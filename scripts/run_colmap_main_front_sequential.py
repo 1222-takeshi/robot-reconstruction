@@ -34,14 +34,34 @@ def _sha256(path: Path) -> str:
 
 def _tree_hashes(root: Path) -> dict[str, str]:
     return {
-        str(path.relative_to(root)): _sha256(path)
+        str(path.relative_to(root)): (
+            _sha256(path) if path.is_file() else hashlib.sha256(
+                ("symlink:" + str(path.readlink())).encode("utf-8")
+            ).hexdigest()
+        )
         for path in sorted(root.rglob("*"))
-        if path.is_file() and not path.is_symlink()
+        if (path.is_file() and not path.is_symlink()) or path.is_symlink()
     }
 
 
 def _table_counts(connection: sqlite3.Connection, tables: tuple[str, ...]) -> dict[str, int]:
     return {table: connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for table in tables}
+
+
+def _table_fingerprints(connection: sqlite3.Connection) -> dict[str, str]:
+    """Hash complete rows, including feature blobs, in a stable primary-key order."""
+    result = {}
+    for table in PRESERVED_FEATURE_TABLES:
+        digest = hashlib.sha256()
+        for row in connection.execute(f"SELECT * FROM {table} ORDER BY 1"):
+            for value in row:
+                if isinstance(value, bytes):
+                    digest.update(b"B" + value)
+                else:
+                    digest.update(f"T{value!r}".encode("utf-8"))
+                digest.update(b"\0")
+        result[table] = digest.hexdigest()
+    return result
 
 
 def _components(nodes: set[str], edges: list[tuple[str, str, int, int]]) -> list[list[str]]:
@@ -130,16 +150,20 @@ def copy_features_and_clear_matches(source: Path, destination: Path) -> dict[str
     if destination.exists():
         raise ValueError(f"database destination already exists: {destination}")
     with sqlite3.connect(f"file:{source}?mode=ro", uri=True) as read_connection, sqlite3.connect(destination) as write_connection:
+        source_fingerprints = _table_fingerprints(read_connection)
         read_connection.backup(write_connection)
         before = _table_counts(write_connection, PRESERVED_FEATURE_TABLES + CLEARED_MATCH_TABLES)
+        copied_fingerprints = _table_fingerprints(write_connection)
         write_connection.execute("DELETE FROM matches")
         write_connection.execute("DELETE FROM two_view_geometries")
         after = _table_counts(write_connection, PRESERVED_FEATURE_TABLES + CLEARED_MATCH_TABLES)
     if any(before[table] != after[table] for table in PRESERVED_FEATURE_TABLES):
         raise ValueError("feature-copy validation failed")
+    if source_fingerprints != copied_fingerprints:
+        raise ValueError("feature-copy content validation failed")
     if any(after[table] != 0 for table in CLEARED_MATCH_TABLES):
         raise ValueError("match reset validation failed")
-    return {"before_reset": before, "after_reset": after}
+    return {"before_reset": before, "after_reset": after, "feature_fingerprints": copied_fingerprints}
 
 
 def _run(command: list[str], log: Path) -> float:

@@ -61,6 +61,7 @@ def test_temporal_continuity_uses_verified_geometries_and_keeps_frame_distance(t
     assert result["offsets"]["1"][1]["frame_distance"] == 2
     assert result["offsets"]["2"][0]["geometric_configuration"] == 6
     assert result["absent_consecutive_with_verified_longer_range"] == []
+    assert result["offsets"]["1"][1]["geometric_configuration"] is None
 
 
 def test_copy_preserves_features_and_clears_only_match_tables(tmp_path: Path) -> None:
@@ -69,3 +70,4 @@ def test_copy_preserves_features_and_clears_only_match_tables(tmp_path: Path) ->
     counts = copy_features_and_clear_matches(source, destination)
     assert counts["before_reset"] == {"cameras": 1, "images": 3, "keypoints": 3, "descriptors": 3, "matches": 2, "two_view_geometries": 3}
     assert counts["after_reset"] == {"cameras": 1, "images": 3, "keypoints": 3, "descriptors": 3, "matches": 0, "two_view_geometries": 0}
+    assert set(counts["feature_fingerprints"]) == {"cameras", "images", "keypoints", "descriptors"}

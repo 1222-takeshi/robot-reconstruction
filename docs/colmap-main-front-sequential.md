@@ -13,7 +13,7 @@ baseline `sparse-v1/database.db` はread-only URIで解析した。各offsetはm
 | +3 | 117 | 85 | 16 | 59.0 | 112.670588 | 1,032 | 32 |
 | +5 | 115 | 52 | 15 | 33.5 | 46.076923 | 200 | 63 |
 
-`+1`で唯一未検証なのは16.0 sのframe 29から17.0 sのframe 31（reject 28/30を除くため実frame差2）である。同じ始点から`+2/+3/+5`にverified pairがある「+1欠落だが長距離あり」の境界は0件だった。便宜的な「bad」閾値は導入していない。+1の最小値は36.5--37.0 sの25、次いで17.5--18.0 sと19.5--20.0 sの26である。
+`+1`で唯一未検証なのは16.0 sのframe 29から17.0 sのframe 31（reject 28/30を除くため実frame差2）である。同じ始点から`+2/+3/+5`にverified pairがある「+1欠落だが長距離あり」の境界は0件だった。便宜的な「bad」閾値は導入していない。最小の+1=25（36.5--37.0 s）には+2=17、+3=18があり、次の+1=26（17.5--18.0 s）には+2=15がある。19.5--20.0 sの+1=26は+2=20、+3=19、+5=19である。これは「最弱の実測+1にも長距離verified matchが残る」観測であり、閾値判定ではない。
 
 | 始点時刻範囲 | +1 verified/全 | +1 min--max | +2 verified/全 | +3 verified/全 | +5 verified/全 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -67,12 +67,15 @@ untracked PLYは各modelの`sparse/{0,1,2}/sparse.ply`にexportした。
 | sparse points | 4,767 / 4,490 / 6,044 | 7,584 | 4,319 / 5,006 / 5,860 |
 | reprojection error | 1.070946 / 1.090851 / 1.122347 px | 0.000439 px | 1.067017 / 1.081275 / 1.104347 px |
 | focal px | 3343.994 / 4880.268 / 3270.345 | 3260.039 | 3354.899 / 3360.036 / 3328.229 |
+| radial k | 0.059741 / -0.043812 / 0.054631 | 0.017368 | 0.062963 / -0.058209 / 0.050282 |
+| principal point px | (1080, 1920) / 同左 / 同左 | (1080, 1920) | (1080, 1920) / 同左 / 同左 |
 
 globalの単一modelと低errorはcoverage 43.3%かつbaseline model 0を回収しないため、より良い結果とは扱わない。sequentialはfocalのばらつきがexhaustiveより小さいが、radialはmodel 1だけ符号が逆で物理校正の妥当性は未検証である。今回の測定は、隣接frameの接続だけではfragmentationを解消できず、時間をまたぐverified connectivityの弱さが残ることを示す。これを撮影画像の唯一の原因、またはincremental initializationが無関係であることと断定する根拠はない。
 
 ## Validation / 再現
 
-- `sparse-v1`の通常file 43件と`global-v1`の通常file 28件のSHA-256を実験前後で比較し、全件一致した。
+- `sparse-v1`の通常file 43件と`global-v1`の通常file 28件のSHA-256を実験前後で比較し、全件一致した。再現ランナーはregular fileに加えsymlink target文字列もhash対象にする。
+- baseline/global/sequentialの各`selected-images`も、baseline時に記録した同一source SHA-256とmanifestに対して再検証し、全てPASSした。
 - manifest/symlink target/source hash検証で120 keep画像のみを確認した。prepared images、baseline DB、既存sparse/global outputは書き込んでいない。
 - `results/**`によりGit ignoreであることを`git check-ignore -v`で確認した。既存output pathでは失敗する。
 
