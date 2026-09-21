@@ -151,7 +151,7 @@ Do not recursively read the entire repository unless necessary.
 
 Before editing:
 1. Read this file.
-2. Read TASKS.md.
+2. Read TASKS.md and identify the relevant GitHub Project Parent Issue / Sub-Issue.
 3. Read only files relevant to the selected task.
 4. State which files will be changed.
 5. Perform only the selected task.
@@ -159,4 +159,5 @@ Before editing:
 Avoid dumping large logs into the conversation.
 Use grep, tail, head, or targeted extraction.
 
-Do not automatically proceed to the next task after completing the current one.
+Do not automatically proceed to the next GitHub Project Sub-Issue after
+completing the current one.

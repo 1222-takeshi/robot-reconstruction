@@ -82,7 +82,7 @@ Separate:
 
 ## Scope
 
-Work on one TASKS.md task at a time.
+Work on one GitHub Project Sub-Issue at a time.
 
 Do not automatically continue to another milestone.
 
