@@ -35,8 +35,8 @@ for individual item state.
 | M7 | #49 Evaluation | common metrics and geometry validation | Backlog |
 | M8 | #50 Fusion export | CAD-reference mesh output | Backlog |
 
-Current M3 position: the sparse baseline, fragmentation diagnostics, global
-SfM experiment, sequential-matching experiment, and frame-30 bridge ablation
-are complete. Next is COLMAP reproducibility / randomness baseline (#41).
-Additional bridge-frame sampling and dense reconstruction remain later work;
-dense reconstruction requires coherent sparse geometry.
+Current M3 position: the controlled baseline (#41), actual partition diagnosis
+(#55), and two reproducible frontier-chain experiments (#57, #59) are
+complete. The #59 extension registers the remaining canonical frontier frames
+but still leaves two sparse models; dense reconstruction remains blocked on a
+coherent sparse geometry. Any follow-up must be a new Project Sub-Issue.
