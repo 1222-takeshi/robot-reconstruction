@@ -146,7 +146,7 @@ def temporal_continuity(database: Path, selection: Path) -> dict[str, object]:
     }
 
 
-def copy_features_and_clear_matches(source: Path, destination: Path) -> dict[str, dict[str, int]]:
+def copy_features_and_clear_matches(source: Path, destination: Path) -> dict[str, object]:
     if destination.exists():
         raise ValueError(f"database destination already exists: {destination}")
     with sqlite3.connect(f"file:{source}?mode=ro", uri=True) as read_connection, sqlite3.connect(destination) as write_connection:
