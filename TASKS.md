@@ -36,7 +36,8 @@ for individual item state.
 | M8 | #50 Fusion export | CAD-reference mesh output | Backlog |
 
 Current M3 position: the controlled baseline (#41), actual partition diagnosis
-(#55), and two reproducible frontier-chain experiments (#57, #59) are
-complete. The #59 extension registers the remaining canonical frontier frames
-but still leaves two sparse models; dense reconstruction remains blocked on a
-coherent sparse geometry. Any follow-up must be a new Project Sub-Issue.
+(#55), frontier-chain experiments (#57, #59), and deduplicated frontier
+reference (#61) are complete. The unique supplementary views retain frontier
+registration but still leave two sparse models; dense reconstruction remains
+blocked on a coherent sparse geometry. Any follow-up must be a new Project
+Sub-Issue.
