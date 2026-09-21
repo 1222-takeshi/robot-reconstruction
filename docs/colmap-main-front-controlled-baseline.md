@@ -54,6 +54,17 @@ The original result remains a **historical non-controlled observation**: 96/120 
 
 Future one-variable main-front ablations should use canonical 120 images, seed `20260921`, exhaustive matching, incremental mapper, `SIMPLE_RADIAL`, shared intrinsics, and the same COLMAP 4.0.1 environment. Primary metrics are registered membership, coverage, model count, model partition, and largest coherent model. Point/observation counts, intrinsics, reprojection, and track statistics are secondary/noisy. Numeric-only changes are not improvements; structural changes should be repeated before strong causal claims.
 
+`scripts.run_colmap_sparse` now defaults `--random-seed` to `20260921`, propagating it to the common command seed, two-view geometry seed, and mapper seed, and records it in `run-summary.json`. Future controlled runs must retain that default or explicitly pass `--random-seed 20260921`.
+
+```bash
+.venv-m3-02/bin/python -m scripts.run_colmap_sparse \
+  --session-dir datasets/prepared/main-front/photogrammetry-v1 \
+  --selection configs/selections/main-front-v1.json \
+  --result-dir results/colmap/main-front/<new-output> \
+  --colmap "$HOME/.local/opt/colmap-4.0.1/install/bin/colmap" \
+  --random-seed 20260921
+```
+
 ## Validation
 
 Both ignored outputs remain present. Their staging was checked against the canonical keep set. SHA-256 comparisons confirmed that `sparse-v1`, `global-v1`, `sequential-v1`, `bridge-frame30-v1`, canonical selection, and prepared images were unchanged.
