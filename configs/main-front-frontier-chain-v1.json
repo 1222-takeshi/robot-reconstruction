@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "canonical_selection": "configs/selections/main-front-v1.json",
+  "source_video": {
+    "path": "datasets/raw/main-front/IMG_2077.MOV",
+    "sha256": "bcc5ba903eef7774923844faea4ae8a700cec24eb935f3922be3a2e659fa8a4c"
+  },
+  "candidate_extraction": {
+    "directory": "results/colmap/main-front/frontier-chain-v1/candidates",
+    "start_seconds": 19.5,
+    "end_seconds": 24.0,
+    "fps": 10.0
+  },
+  "supplementary_frames": [
+    {
+      "filename": "frame_000003_t000019_700000.jpg",
+      "timestamp_seconds": 19.7
+    },
+    {
+      "filename": "frame_000045_t000023_900000.jpg",
+      "timestamp_seconds": 23.9
+    }
+  ]
+}
