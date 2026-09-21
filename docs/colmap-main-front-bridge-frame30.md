@@ -16,7 +16,7 @@ COLMAP 4.0.1（commit `17cb850`、CUDA build）で、baseline DBの120 SIFT feat
 
 ## 121-image sparse result
 
-Outcome: **B**。frame 30自身は登録されたが、early modelとmiddle/later modelを直接bridgeしたわけではない。一方、出力はbaselineの3モデルから2モデルへ減り、baselineのmiddle/later model由来の56+31画像は74画像modelで同一reconstructionに登録された。単発ablationの観測であり、mapper初期化の挙動を含む因果をframe 30のlocal bridgeだけに断定しない。
+Outcome: **C**。frame 30自身は登録され、29との有用なlocal matchを持つが、30→31をbridgeしない。今回の出力はbaselineの3モデルから2モデルへ減り、baselineのmiddle/later model由来の56+31画像は74画像modelで同一reconstructionに登録された。しかしbaselineと本実験はいずれもmapperの既定`random_seed=-1`であり、初期化の乱数が未統制である。この単発の差をframe 30だけの因果的なsparse改善とは扱わない。
 
 - input: 121
 - verified graph: 843 edges、1 component（121）
@@ -45,7 +45,7 @@ new model 0にはoriginal model 1の56画像とmodel 2の31画像が全て含ま
 
 ## Canonical-selection impact
 
-frame 30は29との有用なverified matchを持つが、30→31が不成立のため、唯一の欠落local adjacencyのbridgeではない。canonical selectionは変更しない。ただし全体のcoverage/model統合はB相当まで改善したため、visual blurと幾何的utilityの衝突を検討する**follow-up selection update Issue**を推奨する。このIssueではselection更新やframe 28試験をしない。
+frame 30は29との有用なverified matchを持つが、30→31が不成立のため、唯一の欠落local adjacencyのbridgeではない。canonical selectionは変更しない。未統制seedの単発出力をselection更新の根拠にできないため、frame 30は現時点ではrejectのままとする。このIssueではselection更新やframe 28試験をしない。
 
 ## Validation / 再現
 
