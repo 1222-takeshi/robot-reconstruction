@@ -39,4 +39,7 @@ Current M3 position: the controlled baseline (#41), actual partition diagnosis
 (#55), frontier-chain experiments (#57, #59), deduplicated reference (#61),
 and overlap-extension diagnostic (#63) are complete. #63 did not reproduce a
 multi-image frontier overlap, so model merger and dense reconstruction remain
-blocked pending a new controlled Sub-Issue.
+blocked. #65 found identical final mapper-relevant DB state and matching
+mapper-only replay structures, but the pre-mapper handoff was not persistently
+captured; a future controlled Sub-Issue must capture that handoff before
+attributing the #63 divergence to an upstream or mapper stage.
