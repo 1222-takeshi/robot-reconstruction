@@ -1,0 +1,41 @@
+{
+  "experiment": "main-front-overlap-extension-v1",
+  "canonical_selection": "configs/selections/main-front-v1.json",
+  "source_video": {
+    "path": "datasets/raw/main-front/IMG_2077.MOV",
+    "sha256": "bcc5ba903eef7774923844faea4ae8a700cec24eb935f3922be3a2e659fa8a4c"
+  },
+  "reference_chain": "configs/main-front-frontier-chain-v3.json",
+  "candidate_extraction": {
+    "directory": "results/colmap/main-front/frontier-chain-v1/candidates",
+    "sampling_seconds": 0.1,
+    "source_window_seconds": [19.5, 24.0]
+  },
+  "supplementary_frames": [
+    {
+      "filename": "frame_000005_t000019_900000.jpg",
+      "timestamp_seconds": 19.9,
+      "sha256": "ae614bebe49868a8c37d63322104601424721e9074ac61eb431f3b2e9b268c2e"
+    },
+    {
+      "filename": "frame_000017_t000021_100000.jpg",
+      "timestamp_seconds": 21.1,
+      "sha256": "5109a65d117d7851ce671538819fbf91d01320d4bef4050ba306ba78e77269a6"
+    },
+    {
+      "filename": "frame_000019_t000021_300000.jpg",
+      "timestamp_seconds": 21.3,
+      "sha256": "cac62eeb6766522f1a3e6dc8528068ba5fdf311e5a3abd0b0b03bbb4b733c9ac"
+    },
+    {
+      "filename": "frame_000025_t000021_900000.jpg",
+      "timestamp_seconds": 21.9,
+      "sha256": "72077fe5c5d7f7eafde9a6a3d6dc13554abac810415760fcc08b69a2df4008cf"
+    },
+    {
+      "filename": "frame_000045_t000023_900000.jpg",
+      "timestamp_seconds": 23.9,
+      "sha256": "1c2cdd11252b5fb2a852083123c5d827ee1e240c9f5c60ce7d1721f4d0de9a43"
+    }
+  ]
+}

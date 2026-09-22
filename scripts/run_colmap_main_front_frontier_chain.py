@@ -227,19 +227,21 @@ def _chronological_models(
     if len(models) != 2:
         raise ValueError("exactly two controlled models are required")
     memberships = [set(model) for model in models]
-    if max(timestamps[name] for name in memberships[0]) < min(
-        timestamps[name] for name in memberships[1]
-    ):
+    first_range = (
+        min(timestamps[name] for name in memberships[0]),
+        max(timestamps[name] for name in memberships[0]),
+    )
+    second_range = (
+        min(timestamps[name] for name in memberships[1]),
+        max(timestamps[name] for name in memberships[1]),
+    )
+    if first_range[0] < second_range[0] and first_range[1] <= second_range[1]:
         pass
-    elif max(timestamps[name] for name in memberships[1]) < min(
-        timestamps[name] for name in memberships[0]
-    ):
+    elif second_range[0] < first_range[0] and second_range[1] <= first_range[1]:
         models.reverse()
         memberships.reverse()
     else:
-        raise ValueError(
-            "controlled models are not a chronologically disjoint partition"
-        )
+        raise ValueError("controlled models cannot be chronologically ordered")
     return models, memberships
 
 
@@ -274,6 +276,10 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     ]
     if len(supplementary_anchors) != len(args.supplementary_anchor):
         raise ValueError("requested supplementary anchor is absent from candidate pool")
+    supplementary_names = {str(item["name"]) for item in supplementary_anchors}
+    candidates = [
+        item for item in candidates if str(item["name"]) not in supplementary_names
+    ]
     anchors = canonical_anchors | {str(item["name"]) for item in supplementary_anchors}
     timestamps = {
         **timestamps,
