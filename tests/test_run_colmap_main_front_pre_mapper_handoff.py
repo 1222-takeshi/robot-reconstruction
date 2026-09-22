@@ -100,6 +100,16 @@ def test_changed_staged_input_fails_closed(tmp_path) -> None:
         _verify_input_hashes(tmp_path, expected)
 
 
+def test_unexpected_staged_input_fails_closed(tmp_path) -> None:
+    image = tmp_path / "image.jpg"
+    image.write_bytes(b"original")
+    expected = {image.name: hashlib.sha256(b"original").hexdigest()}
+    (tmp_path / "unexpected.jpg").write_bytes(b"unexpected")
+
+    with pytest.raises(ValueError, match="filenames"):
+        _verify_input_hashes(tmp_path, expected)
+
+
 def test_model_membership_normalization_ignores_directory_order() -> None:
     early = {"frame-1", "frame-2"}
     later = {"frame-3"}

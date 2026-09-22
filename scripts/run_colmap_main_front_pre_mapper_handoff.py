@@ -185,6 +185,9 @@ def _stage_v4(
 
 
 def _verify_input_hashes(stage: Path, expected: dict[str, str]) -> None:
+    actual_names = {path.name for path in stage.iterdir()}
+    if actual_names != set(expected):
+        raise ValueError("staged input filenames differ from the frozen v4 manifest")
     observed = {name: _sha256(stage / name) for name in sorted(expected)}
     if observed != expected:
         raise ValueError("staged input hashes differ from the frozen v4 manifest")
