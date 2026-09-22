@@ -39,4 +39,6 @@ Current M3 position: the controlled baseline (#41), actual partition diagnosis
 (#55), frontier-chain experiments (#57, #59), deduplicated reference (#61),
 and overlap-extension diagnostic (#63) are complete. #63 did not reproduce a
 multi-image frontier overlap, so model merger and dense reconstruction remain
-blocked pending a new controlled Sub-Issue.
+blocked. The active M3 Sub-Issue #65 diagnoses whether the #63 v4 structural
+divergence originates before or inside incremental mapping; it does not add
+frames or tune reconstruction settings.
