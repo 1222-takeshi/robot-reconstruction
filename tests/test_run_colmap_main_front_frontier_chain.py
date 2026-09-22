@@ -50,6 +50,17 @@ def test_chronological_models_canonical_only_is_order_independent() -> None:
     assert normal_memberships == reversed_memberships == [set(early), set(later)]
 
 
+def test_chronological_models_allows_a_frontier_overlap() -> None:
+    timestamps = {"early": 19.0, "shared": 21.0, "later": 22.0}
+    early = {"early": object(), "shared": object()}
+    later = {"shared": object(), "later": object()}
+
+    ordered, memberships = _chronological_models([later, early], timestamps)
+
+    assert ordered == [early, later]
+    assert memberships == [set(early), set(later)]
+
+
 def test_support_window_excludes_registered_supplementary_anchors() -> None:
     candidates = [
         {"name": "early-anchor", "timestamp_seconds": 19.7},
