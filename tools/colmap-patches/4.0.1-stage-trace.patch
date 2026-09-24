@@ -1,0 +1,130 @@
+diff --git a/src/colmap/controllers/incremental_pipeline.cc b/src/colmap/controllers/incremental_pipeline.cc
+index 8ff42ac..d854841 100644
+--- a/src/colmap/controllers/incremental_pipeline.cc
++++ b/src/colmap/controllers/incremental_pipeline.cc
+@@ -37,0 +38,7 @@
++#include <algorithm>
++#include <cctype>
++#include <cstdlib>
++#include <fstream>
++#include <iomanip>
++#include <sstream>
++
+@@ -40,0 +48,80 @@ namespace {
++// Observational stage trace: collect in memory and write once after the first
++// successful model. No reconstruction or mapper options are changed.
++std::vector<std::string> stage_trace_records;
++
++void TraceStage(const char* stage,
++                const char* reason,
++                const image_t trigger_id,
++                const Reconstruction& reconstruction) {
++  if (std::getenv("COLMAP_STAGE_TRACE_PATH") == nullptr) {
++    return;
++  }
++  std::vector<image_t> ids = reconstruction.RegImageIds();
++  std::sort(ids.begin(), ids.end());
++  std::ostringstream out;
++  out << std::setprecision(17);
++  out << "{\"event_index\":" << stage_trace_records.size()
++      << ",\"stage\":" << std::quoted(stage)
++      << ",\"reason\":" << std::quoted(reason)
++      << ",\"trigger_image_id\":" << trigger_id
++      << ",\"trigger_filename\":";
++  if (reconstruction.ExistsImage(trigger_id)) {
++    out << std::quoted(reconstruction.Image(trigger_id).Name());
++  } else {
++    out << "null";
++  }
++  out << ",\"num_registered\":" << ids.size()
++      << ",\"num_points3d\":" << reconstruction.NumPoints3D()
++      << ",\"registered_image_ids\":[";
++  for (size_t i = 0; i < ids.size(); ++i) {
++    if (i > 0) out << ',';
++    out << ids[i];
++  }
++  out << "],\"local_frames\":[";
++  bool first = true;
++  for (const image_t id : ids) {
++    const Image& image = reconstruction.Image(id);
++    const std::string& name = image.Name();
++    const size_t start = name.find("frame_");
++    if (start == std::string::npos || start + 12 > name.size()) continue;
++    const std::string number_text = name.substr(start + 6, 6);
++    if (!std::all_of(number_text.begin(), number_text.end(), ::isdigit)) continue;
++    const int frame = std::stoi(number_text);
++    if (frame < 68 || frame > 81) continue;
++    if (!first) out << ',';
++    first = false;
++    const Rigid3d pose = image.CamFromWorld();
++    const Eigen::Vector3d center = image.ProjectionCenter();
++    const Camera& camera = *image.CameraPtr();
++    out << "{\"frame\":" << frame << ",\"image_id\":" << id
++        << ",\"filename\":" << std::quoted(name)
++        << ",\"camera_id\":" << image.CameraId()
++        << ",\"camera_model_id\":" << static_cast<int>(camera.model_id)
++        << ",\"observations\":" << image.NumPoints3D()
++        << ",\"qvec_wxyz\":[" << pose.rotation().w() << ','
++        << pose.rotation().x() << ',' << pose.rotation().y() << ','
++        << pose.rotation().z() << "],\"tvec\":["
++        << pose.translation().x() << ',' << pose.translation().y() << ','
++        << pose.translation().z() << "],\"center\":[" << center.x() << ','
++        << center.y() << ',' << center.z() << "],\"camera_params\":[";
++    for (size_t i = 0; i < camera.params.size(); ++i) {
++      if (i > 0) out << ',';
++      out << camera.params[i];
++    }
++    out << "]}";
++  }
++  out << "]}";
++  stage_trace_records.push_back(out.str());
++}
++
++void WriteStageTrace() {
++  const char* path = std::getenv("COLMAP_STAGE_TRACE_PATH");
++  if (path == nullptr) return;
++  std::ofstream file(path);
++  for (const std::string& record : stage_trace_records) {
++    file << record << '\n';
++  }
++  file.close();
++  THROW_CHECK(file.good()) << "Could not write stage trace to " << path;
++}
++
+@@ -481,0 +569,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++  TraceStage("post_initialization", "initial_pair", kInvalidImageId,
++             *reconstruction);
+@@ -568,0 +658,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++      TraceStage("post_register", "successful_registration", next_image_id,
++                 *reconstruction);
+@@ -572,0 +664,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++      TraceStage("post_triangulate", "successful_registration", next_image_id,
++                 *reconstruction);
+@@ -578,0 +672,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++      TraceStage("post_local_refinement", "successful_registration",
++                 next_image_id, *reconstruction);
+@@ -581,0 +677,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++        TraceStage("pre_global_refinement", "conditional", next_image_id,
++                   *reconstruction);
+@@ -582,0 +680,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++        TraceStage("post_global_refinement", "conditional", next_image_id,
++                   *reconstruction);
+@@ -612,0 +712,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++      TraceStage("pre_global_refinement", "registration_retry", next_image_id,
++                 *reconstruction);
+@@ -613,0 +715,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++      TraceStage("post_global_refinement", "registration_retry", next_image_id,
++                 *reconstruction);
+@@ -624,0 +728,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++    TraceStage("pre_global_refinement", "final_conditional", kInvalidImageId,
++               *reconstruction);
+@@ -625,0 +731,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++    TraceStage("post_global_refinement", "final_conditional", kInvalidImageId,
++               *reconstruction);
+@@ -626,0 +734,2 @@ IncrementalPipeline::Status IncrementalPipeline::ReconstructSubModel(
++  TraceStage("post_submodel", "before_teardown", kInvalidImageId,
++             *reconstruction);
+@@ -713,0 +823,3 @@ IncrementalPipeline::Status IncrementalPipeline::Reconstruct(
++          TraceStage("final", "after_teardown_and_alignment", kInvalidImageId,
++                     *reconstruction);
++          WriteStageTrace();
