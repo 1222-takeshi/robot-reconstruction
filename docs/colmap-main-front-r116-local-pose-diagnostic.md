@@ -61,6 +61,8 @@ frame75–78 center の最大相互距離は `5.34e-9` SfM units（全 camera tr
 
 「pairwise rotation」は stored pose ではない。既存 verified match を最終 R116 の `SIMPLE_RADIAL` intrinsics で undistort し、正規化8点法と essential singular-value constraint で E を**再推定**して4解を positive-depth 最大数で選んだ **intrinsics-conditioned pairwise pose estimate**。DB F を単純に `KᵀFK` として undistorted 座標で使っていない。intrinsics は calibrated ground truth ではなく、8点推定値も ground truth ではない。上表の正常隣接 pair で小差が多く、異常3 pair の大差が残る。translation は方向角のみ比較し、2-view scale は比較しない。70→71=123.2°、73→74=78.3°、78→79=76.2°の方向差。center collapse 内部 pair の final translation 方向は数値的に不安定なので比較しない。panoramic/ambiguous config から translation は推定しない。
 
+Post-merge provenance correction (#79): config3 の machine-readable `pose_eligibility` を、実際の verified match 由来・intrinsics-conditioned normalized 8-point E fit を示す `intrinsics_conditioned_8point_E_from_verified_matches` に訂正した。誤りは旧 label のみで、数値診断と Outcome B は変更していない。
+
 ## Final-pose vs pairwise consistency
 
 `SIMPLE_RADIAL` の `k=0.01046898` を逆変換した normalized image coordinates で、`sqrt(Sampson)` を focal 倍した近似 px 値を計算した。final pose の `E=[t_21]_×R_21` と、undistorted verified matches から8点法で再推定した E を**同じ correspondences**で比較した。8点法は追加 matching ではなく、既存 verified match に条件付けた解析である。raw pixel と stored F を直接用いた Sampson 値は別に記録し、70→71、73→74、78→79 の中央値はそれぞれ1.05、0.88、1.37 px。8点 E fit は raw F より適合が弱い pair もあり、とくに70→71 は21 inliersで E-fit median 39.27 px、78→79 は15.26 pxである。このため条件付き pairwise pose の数値を精密な相対姿勢 ground truth と扱わない。数値上ほぼゼロの baseline では final E の方向が不安定なため final epipolar residual は欠測とした。診断値であり単一閾値では判定しない。

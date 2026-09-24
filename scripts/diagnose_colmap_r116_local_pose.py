@@ -99,7 +99,7 @@ def pose_eligibility(config: int, has_stored_pose: bool) -> str:
     if has_stored_pose and config in DIRECT_POSE_CONFIGS:
         return "stored_metric_relative_pose"
     if config == 3:
-        return "intrinsics_conditioned_from_F"
+        return "intrinsics_conditioned_8point_E_from_verified_matches"
     if config == 2:
         return "essential_decomposition"
     return "planar_ambiguous_baseline"
