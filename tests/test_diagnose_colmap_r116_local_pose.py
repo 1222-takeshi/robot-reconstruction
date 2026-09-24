@@ -58,7 +58,7 @@ def test_relative_translation_direction_not_scale():
     ("config", "stored", "expected"),
     [
         (2, True, "stored_metric_relative_pose"),
-        (3, False, "intrinsics_conditioned_from_F"),
+        (3, False, "intrinsics_conditioned_8point_E_from_verified_matches"),
         (4, False, "planar_ambiguous_baseline"),
         (5, False, "ambiguous_or_nontranslation"),
         (6, False, "ambiguous_or_nontranslation"),
@@ -68,6 +68,12 @@ def test_relative_translation_direction_not_scale():
 )
 def test_config_dependent_pose_eligibility(config, stored, expected):
     assert pose_eligibility(config, stored) == expected
+
+
+def test_uncalibrated_pairwise_pose_provenance_is_not_stored_f():
+    label = pose_eligibility(3, False)
+    assert label == "intrinsics_conditioned_8point_E_from_verified_matches"
+    assert "from_F" not in label
 
 
 def test_normalized_sampson_and_simple_radial_inverse():
