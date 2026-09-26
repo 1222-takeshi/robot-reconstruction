@@ -1,0 +1,68 @@
+{
+  "tool": "GLUEMAP",
+  "upstream_repository": "https://github.com/colmap/gluemap.git",
+  "upstream_commit": "adc9e4bb5f41014d3f7c157a879edc278588c829",
+  "upstream_worktree": "clean",
+  "license": "BSD-3-Clause (GLUEMAP; third-party dependencies retain their own licenses)",
+  "backbone": "Pi3",
+  "python": "3.11.16",
+  "python_requires": ">=3.11 (effective pyproject.toml packaging constraint)",
+  "environment": {
+    "manager": "micromamba",
+    "prefix": "/home/mtake/envs/gluemap-0.1.0-gpu",
+    "isolation": "dedicated prefix; existing CPU prefix is unchanged"
+  },
+  "core_versions": {
+    "pytorch": "2.4.1 (conda-forge CUDA build; torch.version.cuda=12.0)",
+    "torchvision": "0.19.1",
+    "cuda_version_package": "12.4",
+    "ceres_solver": "2.2.0",
+    "eigen": "3.4.0",
+    "boost": "1.85.0",
+    "metis": "5.1.0",
+    "pycolmap_cuda12": "4.0.4",
+    "pyceres": "2.6",
+    "lightglue_commit": "eb42fee2d71449efb0aa5c10549752b5d75384d8"
+  },
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 4070 SUPER",
+    "memory_bytes": 12878086144,
+    "driver": "596.21",
+    "wsl_cuda_compatibility": "13.2"
+  },
+  "artifacts": {
+    "python_sha256": "7f34d22aa904277a4f061ec807eb005babc2a8c4191277fc89d633cda9bc76c4",
+    "pygluemap_sha256": "035545863bd4058e4357f5e5d8103fdd0aa0b52f7456f402903f26afc70566dc",
+    "pi3_checkpoint_sha256": "33580e4702ac671558aedeab1148fd08118f7ce45bdbeb99f3e3cf340062875d",
+    "pi3_model_revision": "ae722e7039287d0c8fde9f11f197f804f44b510c",
+    "salad_checkpoint_sha256": "6b3f1720954293e83da6966c5cfcfc6713200d7fefadcca76fc51aeb80b3cada",
+    "dinov2_checkpoint_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+    "aliked_checkpoint_sha256": "5be8704840ed662d9d8c561bf7279c222092674e7eb05fd0feab94899e9d82f2"
+  },
+  "validation": {
+    "torch_cuda_available": true,
+    "torch_device_check": true,
+    "gluemap_import": true,
+    "pygluemap_import": true,
+    "pycolmap_import": true,
+    "gluemap_demo_help": true,
+    "gluemap_benchmark_help": true,
+    "checkpoint_downloaded": true,
+    "image_smoke_attempted": true,
+    "image_smoke_succeeded": false,
+    "full_reconstruction": false
+  },
+  "smoke": {
+    "status": "failed_during_global_similarity_averaging",
+    "attempt_count": 1,
+    "image_count": 7,
+    "timestamp_seconds": [2, 12, 22, 32, 42, 52, 62],
+    "runtime_seconds": 46.2,
+    "sampled_total_vram_peak_mib": 7315,
+    "exception": "TypeError constructing pygluemap.PairwiseDirectionError: unregistered ceres::AutoDiffCostFunction<PairwiseDirectionError,3,3,3,1> return type",
+    "intermediate_artifacts_only": ["star_result.pth", "salad_descriptors.pt"],
+    "colmap_or_candidate_geometry_exported": false,
+    "doppelgangers_checkpoint_used": false
+  },
+  "limitation": "GPU inference reached global similarity averaging, but the smoke did not produce a COLMAP candidate. No full reconstruction or M7 candidate evaluation was performed."
+}
