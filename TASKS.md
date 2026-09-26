@@ -29,8 +29,8 @@ for individual item state.
 | M1 | #43 Dataset pipeline | reproducible reconstruction inputs | Done |
 | M2 | #44 Scaniverse baseline | Candidate 0 metadata and evaluation | Backlog; blocked on original Scaniverse export and provenance metadata |
 | M3 | #45 COLMAP baseline | sparse SfM coherence, then dense reconstruction | In Progress; R116 rejected/dense-ineligible, repair stopped for current capture/recipe |
-| M4 | #46 GLUEMAP | alternative reconstruction candidate | Backlog; isolated CPU setup done, GPU reconstruction blocked on CUDA availability |
-| M5 | #47 MapAnything | memory-bounded alternative candidate | Backlog; isolated CPU setup done, GPU profiling/reconstruction blocked on CUDA availability |
+| M4 | #46 GLUEMAP | alternative reconstruction candidate | In Progress; WSL GPU passthrough verified, new CUDA environment and GPU reconstruction are in #98; preserve CPU reference |
+| M5 | #47 MapAnything | memory-bounded alternative candidate | In Progress; WSL GPU passthrough verified, new CUDA environment and profiling are in #99; preserve CPU reference |
 | M6 | #48 Optional masking | evidence-based masking evaluation | Conditional; remain Backlog absent candidate evidence |
 | M7 | #49 Evaluation | common scale-free metrics and geometry validation | In Progress; common scale-free metrics are available, physical validation awaits user measurements |
 | M8 | #50 Fusion export | CAD-reference mesh output | Backlog; awaits an accepted reconstruction and physical scale |
@@ -42,7 +42,9 @@ eligible. #87 compared existing frame79 attempt/stage artifacts and confirmed
 latest support-observation registration context; the creation/availability
 event remains unresolved. Further repair is stopped for this capture/recipe.
 M2 is blocked on the original Scaniverse export and provenance metadata. M4/M5
-isolated CPU setup is recorded, but GPU work awaits CUDA availability. M7
-common scale-free metrics are available; metric accuracy still requires
-physical measurements. Final M8 export awaits an accepted candidate and known
-scale.
+GPU passthrough is confirmed on the RTX 4070 SUPER. Existing CPU reference
+environments remain untouched while #98 and #99 create separate CUDA-enabled
+environments; smoke, profiling, and reconstruction jobs must be serialized
+under the shared heavy-compute lock. M7 common scale-free metrics are
+available; metric accuracy still requires physical measurements. Final M8
+export awaits an accepted candidate and known scale.
