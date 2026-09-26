@@ -97,7 +97,7 @@ ignored diagnostic artifacts:
 - `results/mapanything/main-front/gpu-run-v1/geometry-validation-v1/renders/mesh-vertex-color-views.png`
 - `results/mapanything/main-front/gpu-run-v1/geometry-validation-v1/renders/source-16-view-contact-sheet.jpg`
 
-6方向＋isometricの形状のみ / vertex-color renderと、16画像contact sheetを生成し、実際に目視した。車輪・シャーシ・上部基板から成るrobot-likeな形は視認でき、明白な重複形状や孤立したcamera-collapse形状は静止画から確認できなかった。背景面と散在fragmentは視認できるが、renderは診断用であり、metricやtopologyの合格試験ではない。
+6方向＋isometricの形状のみ / vertex-color renderと、16画像contact sheetを生成し、実際に目視した。車輪・シャーシ・上部基板から成るrobot-likeな形は視認でき、明白な重複mesh形状は静止画から確認できなかった。背景面と散在fragmentは視認できるが、renderは診断用であり、metricやtopologyの合格試験ではない。camera-center collapseの評価は別途trajectory数値による。
 
 Contact sheetはmain-front subsetの前面・側面・上面寄りviewを示し、separate backside sourceは一切含まない。robot全周、後面、下部等を十分coverしたとは言えない。このため全体形状を用いたphysical dimension validationへ進む前にbackside coverageを補う必要がある。
 
