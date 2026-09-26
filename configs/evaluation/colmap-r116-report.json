@@ -1,0 +1,73 @@
+{
+  "candidate_id": "colmap-main-front-r116",
+  "method": "COLMAP incremental SfM",
+  "method_version": "4.0.1 / 17cb850372452b8a662ab26173c390ee612a970d",
+  "candidate_state": "rejected",
+  "dense_eligible": false,
+  "inputs": {
+    "input_reference": "v4 / 125 images",
+    "input_image_count": 125,
+    "used_image_count": 125,
+    "registered_image_count": 116,
+    "unregistered_canonical_frames": [31, 32, 33, 34, 118, 119, 120, 121, 122]
+  },
+  "metrics": {
+    "input_image_count": 125,
+    "used_image_count": 125,
+    "registered_image_count": 116,
+    "observation_count": 56482,
+    "sparse_point_count": 16226,
+    "dense_point_count": null,
+    "mesh_vertex_count": null,
+    "mesh_face_count": null,
+    "connected_component_count": null,
+    "reprojection_error_px": {
+      "mean_px": 1.158,
+      "median_px": 1.020,
+      "p90_px": 2.210,
+      "p95_px": 2.594,
+      "max_px": 3.997
+    },
+    "mean_track_length": 3.480956,
+    "track_length": {
+      "min": 2,
+      "median": 3,
+      "mean": 3.480956,
+      "p90": 5,
+      "p95": 6,
+      "max": 19
+    },
+    "triangulation_angle_deg": {
+      "p10": 3.10,
+      "p25": 7.08,
+      "median": 12.29,
+      "p75": 20.92,
+      "p90": 34.12
+    },
+    "runtime_seconds": null,
+    "peak_vram_mib": null
+  },
+  "artifacts": [],
+  "source_artifact_hashes": {
+    "cameras.bin": "4febc1fa684e7052f9adf5c4df5bf1cfb9f545c0f456dad8e56a21b8972900b0",
+    "images.bin": "9b8312d87074175df084ae4429e572d19e9ba524befea99149dea061935079fe",
+    "points3D.bin": "aa4867348cce73e34423cf648e5b8a3444341cab80778f45d87247da9cf53c54",
+    "frames.bin": "82f3398ffa50f649d570819cd172c6d987ab77662ac965a457ec4fc68db78314",
+    "rigs.bin": "73e4d5f0da0a84a5711b46ae716a149f1532832f95bb09b4b01e73cf2c5afbe9"
+  },
+  "provenance": {
+    "reproducibility_source": "Issue #73 deterministic single/replay-001 model",
+    "geometry_validation_source": "Issue #75 direct final-model analysis",
+    "source_docs": [
+      "docs/colmap-main-front-thread-determinism.md",
+      "docs/colmap-main-front-r116-geometry-validation.md"
+    ],
+    "direct_artifact_file_sizes_measured": false
+  },
+  "limitations": [
+    "Outcome C: significant local sparse-geometry inconsistency; candidate not promoted.",
+    "Dense eligibility is no. No dense reconstruction was run.",
+    "No physical camera-pose ground truth, metric scale, or CAD dimensional validation.",
+    "Reported numerical metrics are transcribed from #73/#75 records; generated sparse files remain Git-ignored and are not reopened by this M7 report run."
+  ]
+}
