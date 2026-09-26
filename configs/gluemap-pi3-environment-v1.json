@@ -1,0 +1,41 @@
+{
+  "tool": "GLUEMAP",
+  "upstream_repository": "https://github.com/colmap/gluemap.git",
+  "upstream_commit": "adc9e4bb5f41014d3f7c157a879edc278588c829",
+  "license": "BSD-3-Clause (GLUEMAP; third-party dependencies retain their own licenses)",
+  "backbone": "Pi3",
+  "python": "3.11.16",
+  "python_requires": ">=3.11 (effective pyproject.toml packaging constraint)",
+  "environment": {
+    "manager": "micromamba",
+    "prefix": "/home/mtake/envs/gluemap-0.1.0-cpu",
+    "isolation": "dedicated prefix; no global installation"
+  },
+  "core_versions": {
+    "pytorch": "2.4.1 (CPU build in tested environment)",
+    "torchvision": "0.19.1",
+    "ceres_solver": "2.2.0",
+    "eigen": "3.4.0",
+    "boost": "1.85.0",
+    "metis": "5.1.0",
+    "pycolmap_cuda12": "4.0.4",
+    "pyceres": "2.6",
+    "lightglue_commit": "eb42fee2d71449efb0aa5c10549752b5d75384d8"
+  },
+  "submodules": {
+    "pi3": "b412c3bd236dfd7686f1e4b48004d5087f2fa093",
+    "salad": "6aede13a3f6c25750bf7fde10209c06cb73060bb",
+    "vggt": "44b3afbd1869d8bde4894dd8ea1e293112dd5eba",
+    "mapanything": "f7ebafb4d8349776705aaa686cf928988d1bd7f4",
+    "doppelgangers-plusplus": "f58d86ab6de1ee177ebcabefd444fb86b02297f9"
+  },
+  "validation": {
+    "pygluemap_import": true,
+    "pycolmap_import": true,
+    "gluemap_demo_help": true,
+    "cuda_available": false,
+    "checkpoint_downloaded": false,
+    "full_or_subset_reconstruction": false
+  },
+  "limitation": "The tested host did not expose CUDA (__cuda unavailable and torch.cuda.is_available() was false). This manifest validates isolated CPU import/CLI smoke only; it is not a GPU reconstruction or geometry-quality result."
+}
