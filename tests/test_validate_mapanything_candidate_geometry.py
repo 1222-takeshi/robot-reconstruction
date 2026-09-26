@@ -47,18 +47,41 @@ def test_input_manifest_rejects_hash_mismatch(tmp_path):
     image = tmp_path / "image.jpg"
     image.write_bytes(b"not the declared input")
     entries = [{"filename": image.name, "timestamp_seconds": 0.0, "sha256": "0" * 64}]
-    entries.extend(
-        {
-            "filename": f"missing-{index}.jpg",
-            "timestamp_seconds": float(index),
-            "sha256": "0" * 64,
-        }
-        for index in range(15)
-    )
+    for index in range(15):
+        name = f"fixture-{index}.jpg"
+        (tmp_path / name).write_bytes(f"fixture-{index}".encode())
+        entries.append(
+            {
+                "filename": name,
+                "timestamp_seconds": float(index + 1),
+                "sha256": "0" * 64,
+            }
+        )
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"images": entries}), encoding="utf-8")
 
     with pytest.raises(ValueError, match="hash mismatch"):
+        validation.validate_input_manifest(manifest, tmp_path)
+
+
+def test_input_manifest_rejects_unlisted_image_in_candidate_directory(tmp_path):
+    entries = []
+    for index in range(16):
+        name = f"image-{index:02}.jpg"
+        content = f"fixture-{index}".encode()
+        (tmp_path / name).write_bytes(content)
+        entries.append(
+            {
+                "filename": name,
+                "timestamp_seconds": float(index),
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+        )
+    (tmp_path / "extra.png").write_bytes(b"unlisted")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"images": entries}), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="membership differs"):
         validation.validate_input_manifest(manifest, tmp_path)
 
 
@@ -218,6 +241,71 @@ def test_primary_hash_gate_accepts_expected_and_rejects_changed_artifact(
     artifact.write_bytes(b"changed candidate")
     with pytest.raises(ValueError, match="provenance hash mismatch"):
         validation.verify_primary_hashes({"dense_mesh.glb": artifact})
+
+
+def test_primary_hash_gate_accepts_candidate_specific_manifest(tmp_path):
+    artifact = tmp_path / "backside.glb"
+    artifact.write_bytes(b"backside candidate")
+    digest = hashlib.sha256(b"backside candidate").hexdigest()
+
+    assert validation.verify_primary_hashes(
+        {"dense_mesh.glb": artifact}, {"dense_mesh.glb": digest}
+    ) == {"dense_mesh.glb": digest}
+
+    with pytest.raises(ValueError, match="provenance hash mismatch"):
+        validation.verify_primary_hashes(
+            {"dense_mesh.glb": artifact}, {"dense_mesh.glb": "0" * 64}
+        )
+
+
+def test_primary_hash_gate_rejects_manifest_for_unsupplied_artifact(tmp_path):
+    artifact = tmp_path / "backside.glb"
+    artifact.write_bytes(b"backside candidate")
+
+    with pytest.raises(ValueError, match="must name supplied primary artifacts"):
+        validation.verify_primary_hashes(
+            {"dense_mesh.glb": artifact}, {"points3D.bin": "0" * 64}
+        )
+
+
+def test_cross_view_vertex_consistency_uses_shared_scene_coordinates():
+    vertices = np.array(
+        [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    )
+    meshes = [
+        {"name": "view-a", "world_vertices": vertices},
+        {"name": "view-b", "world_vertices": vertices + [0.01, 0.0, 0.0]},
+    ]
+
+    result = validation.cross_view_vertex_consistency(
+        meshes, robust_extent=2.0, sample_limit=4
+    )
+
+    assert result["status"] == "measured"
+    assert result["pair_count"] == 1
+    assert result["diagnostic_bins_only"]
+    assert result["threshold_ratios_are_not_acceptance_criteria"]
+    assert result["pairs"][0]["symmetric_nearest_vertex_distance_extent_ratio"][
+        "median"
+    ] == pytest.approx(0.005)
+
+
+def test_cross_view_vertex_consistency_rejects_invalid_geometry_scale():
+    mesh = {"name": "view-a", "world_vertices": np.zeros((1, 3))}
+
+    with pytest.raises(ValueError, match="robust_extent"):
+        validation.cross_view_vertex_consistency([mesh, mesh], robust_extent=0.0)
+
+
+def test_scene_transform_is_applied_to_geometry_vertices():
+    vertices = np.array([[1.0, 2.0, 3.0]])
+    transform = np.eye(4)
+    transform[:3, :3] = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+    transform[:3, 3] = [4.0, 5.0, 6.0]
+
+    result = validation.transform_scene_vertices(vertices, transform)
+
+    np.testing.assert_allclose(result, [[2.0, 6.0, 9.0]])
 
 
 def test_raw_database_and_symlink_into_raw_are_rejected_before_sqlite(tmp_path):
