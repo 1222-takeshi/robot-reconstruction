@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import shutil
 import sqlite3
 import sys
@@ -52,9 +53,16 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_primary_hashes(paths: dict[str, Path]) -> dict[str, str]:
+def verify_primary_hashes(
+    paths: dict[str, Path], expected_hashes: dict[str, str] | None = None
+) -> dict[str, str]:
     actual = {name: sha256_file(path) for name, path in paths.items()}
-    for name, expected in EXPECTED_HASHES.items():
+    expected_values = EXPECTED_HASHES if expected_hashes is None else expected_hashes
+    if not expected_values or not set(expected_values).issubset(paths):
+        raise ValueError(
+            "expected artifact hashes must name supplied primary artifacts"
+        )
+    for name, expected in expected_values.items():
         if actual.get(name) != expected:
             raise ValueError(f"candidate provenance hash mismatch for {name}")
     return actual
@@ -68,6 +76,13 @@ def validate_input_manifest(manifest_path: Path, input_dir: Path) -> list[dict]:
     names = [entry.get("filename") for entry in entries]
     if any(not isinstance(name, str) for name in names) or len(set(names)) != 16:
         raise ValueError("manifest image names must be unique strings")
+    actual_names = {
+        path.name
+        for path in input_dir.iterdir()
+        if path.is_file() and path.suffix.lower() in {".jpg", ".jpeg", ".png"}
+    }
+    if actual_names != set(names):
+        raise ValueError("input directory image membership differs from manifest")
     for entry in entries:
         image_path = input_dir / entry["filename"]
         if not image_path.is_file():
@@ -616,7 +631,96 @@ def _component_edges(faces: np.ndarray) -> tuple[int, int]:
     return int(np.count_nonzero(counts == 1)), int(np.count_nonzero(counts > 2))
 
 
-def analyze_mesh(glb_path: Path) -> tuple[dict, list[dict]]:
+def transform_scene_vertices(vertices: np.ndarray, transform: np.ndarray) -> np.ndarray:
+    points = np.asarray(vertices, dtype=float)
+    matrix = np.asarray(transform, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
+        raise ValueError("scene vertices must be a finite Nx3 array")
+    if matrix.shape != (4, 4) or not np.isfinite(matrix).all():
+        raise ValueError("scene transform must be a finite 4x4 matrix")
+    if not np.allclose(matrix[3], [0.0, 0.0, 0.0, 1.0], atol=1e-8):
+        raise ValueError("scene transform must be affine")
+    return points @ matrix[:3, :3].T + matrix[:3, 3]
+
+
+def cross_view_vertex_consistency(
+    meshes: list[dict], *, robust_extent: float, sample_limit: int = 512
+) -> dict:
+    """Describe same-frame vertex proximity in the GLB's shared scene coordinates."""
+    if sample_limit <= 0:
+        raise ValueError("sample_limit must be positive")
+    if len(meshes) < 2:
+        return {
+            "status": "insufficient_scene_nodes",
+            "pair_count": 0,
+            "pairs": [],
+        }
+    if not math.isfinite(robust_extent) or robust_extent <= 0:
+        raise ValueError("robust_extent must be finite and positive")
+
+    samples = []
+    for mesh in meshes:
+        vertices = np.asarray(mesh["world_vertices"], dtype=float)
+        if (
+            vertices.ndim != 2
+            or vertices.shape[1] != 3
+            or not np.isfinite(vertices).all()
+        ):
+            raise ValueError("cross-view vertices must be finite Nx3 arrays")
+        if not len(vertices):
+            samples.append(np.empty((0, 3), dtype=float))
+            continue
+        indices = np.linspace(
+            0, len(vertices) - 1, min(len(vertices), sample_limit), dtype=np.int64
+        )
+        samples.append(vertices[indices])
+
+    pairs = []
+    for first_index, first in enumerate(meshes):
+        for second_index in range(first_index + 1, len(meshes)):
+            first_points, second_points = samples[first_index], samples[second_index]
+            if not len(first_points) or not len(second_points):
+                continue
+            pair_distances = np.linalg.norm(
+                first_points[:, None, :] - second_points[None, :, :], axis=2
+            )
+            forward = pair_distances.min(axis=1)
+            reverse = pair_distances.min(axis=0)
+            distances = np.concatenate((forward, reverse))
+            normalized = distances / robust_extent
+            pairs.append(
+                {
+                    "first_geometry": first["name"],
+                    "first_source_image": first.get("source_image_filename"),
+                    "second_geometry": meshes[second_index]["name"],
+                    "second_source_image": meshes[second_index].get(
+                        "source_image_filename"
+                    ),
+                    "sample_count_first": len(first_points),
+                    "sample_count_second": len(second_points),
+                    "symmetric_nearest_vertex_distance_extent_ratio": percentile_summary(
+                        normalized
+                    ),
+                    "fraction_within_extent_ratio": {
+                        str(ratio): float(np.mean(normalized <= ratio))
+                        for ratio in (0.0025, 0.005, 0.01, 0.02)
+                    },
+                }
+            )
+    return {
+        "status": "measured",
+        "metric": "symmetric nearest distance between deterministic, evenly indexed per-node vertex samples, normalized by combined 1-99 percentile scene extent",
+        "sampling_limit_per_node": sample_limit,
+        "pair_count": len(pairs),
+        "diagnostic_bins_only": True,
+        "threshold_ratios_are_not_acceptance_criteria": True,
+        "pairs": pairs,
+    }
+
+
+def analyze_mesh(
+    glb_path: Path, ordered_entries: list[dict] | None = None
+) -> tuple[dict, list[dict]]:
     import open3d as o3d
     import trimesh
 
@@ -631,13 +735,27 @@ def analyze_mesh(glb_path: Path) -> tuple[dict, list[dict]]:
             raise ValueError(f"invalid mesh geometry {geometry_name}")
         if faces.size and (faces.min() < 0 or faces.max() >= len(vertices)):
             raise ValueError(f"face index outside vertex array for {geometry_name}")
-        world_vertices = vertices @ transform[:3, :3].T + transform[:3, 3]
+        world_vertices = transform_scene_vertices(vertices, transform)
         if not np.isfinite(world_vertices).all():
             raise ValueError(f"nonfinite transformed vertices in {geometry_name}")
+        index_match = re.fullmatch(r"geometry_(\d+)", geometry_name)
+        source_index = int(index_match.group(1)) if index_match else None
+        source_entry = (
+            ordered_entries[source_index]
+            if ordered_entries is not None
+            and source_index is not None
+            and source_index < len(ordered_entries)
+            else None
+        )
         meshes.append(
             {
                 "name": geometry_name,
                 "node": node,
+                "transform": np.asarray(transform, dtype=float),
+                "source_image_index": source_index if source_entry else None,
+                "source_image_filename": source_entry["filename"]
+                if source_entry
+                else None,
                 "geometry": geometry,
                 "vertices": vertices,
                 "world_vertices": world_vertices,
@@ -703,6 +821,9 @@ def analyze_mesh(glb_path: Path) -> tuple[dict, list[dict]]:
                 "scene_node": str(
                     mesh["node"],
                 ),
+                "source_image_index": mesh["source_image_index"],
+                "source_image_filename": mesh["source_image_filename"],
+                "scene_transform_matrix": mesh["transform"].tolist(),
                 "vertices": len(vertices),
                 "faces": len(faces),
                 "face_area_sum": float(areas.sum()),
@@ -739,6 +860,7 @@ def analyze_mesh(glb_path: Path) -> tuple[dict, list[dict]]:
         )
 
     world_points = np.concatenate(all_points, axis=0)
+    robust_scene_extent = _robust_extent(world_points)["percentile_1_99_diagonal"]
     component_faces = np.asarray(component_face_counts, dtype=int)
     mesh_report = {
         "scene_node_count": len(meshes),
@@ -760,10 +882,14 @@ def analyze_mesh(glb_path: Path) -> tuple[dict, list[dict]]:
         else None,
         "component_face_count_distribution": percentile_summary(component_faces),
         "source_meshes_are_separate_scene_nodes": True,
+        "source_image_mapping": "geometry_N maps to sorted input image index N from the pinned exporter: demo_colmap.py sorts image paths and predictions_to_glb adds per-view meshes in prediction order",
         "component_count_caveat": "components are triangle-connectivity components within each source node; no cross-view vertex welding was performed",
         "boundary_edge_count": int(aggregate["boundary_edges"]),
         "nonmanifold_edge_count": int(aggregate["nonmanifold_edges"]),
         "robust_geometry": _robust_extent(world_points),
+        "cross_view_vertex_consistency": cross_view_vertex_consistency(
+            meshes, robust_extent=robust_scene_extent
+        ),
         "per_source_mesh": mesh_rows,
         "watertight_source_mesh_count": sum(
             bool(row["watertight"]) for row in mesh_rows
@@ -1184,10 +1310,22 @@ def analyze(args: argparse.Namespace) -> dict:
         "points3D.bin": args.sparse_dir / "points3D.bin",
         "points.ply": args.sparse_dir / "points.ply",
     }
-    hashes = verify_primary_hashes(artifact_paths)
+    expected_hashes = (
+        json.loads(args.expected_hashes.read_text(encoding="utf-8"))
+        if args.expected_hashes
+        else None
+    )
+    hashes = verify_primary_hashes(artifact_paths, expected_hashes)
     entries = validate_input_manifest(args.input_manifest, args.input_dir)
-    candidate_manifest = json.loads(M7_MANIFEST.read_text(encoding="utf-8"))
-    candidate_report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))[0]
+    candidate_manifest = json.loads(args.candidate_manifest.read_text(encoding="utf-8"))
+    candidate_report_data = json.loads(
+        args.candidate_report.read_text(encoding="utf-8")
+    )
+    candidate_report = (
+        candidate_report_data[0]
+        if isinstance(candidate_report_data, list)
+        else candidate_report_data
+    )
     expected = set(candidate_manifest["inputs"]["selected_images"])
     if expected != {entry["filename"] for entry in entries}:
         raise ValueError("input selection differs from #99 candidate manifest")
@@ -1202,9 +1340,13 @@ def analyze(args: argparse.Namespace) -> dict:
     poses_by_name = model.pop("poses_by_name")
     trajectory = analyze_trajectory(entries, centers_by_name, poses_by_name)
     cameras_by_name = model.pop("cameras_by_name")
-    mesh, meshes = analyze_mesh(args.glb)
+    mesh, meshes = analyze_mesh(args.glb, entries)
     source_hashes = {"candidate_primary_artifacts": hashes}
-    pairwise = {"pairs": [], "status": "not analyzed"}
+    pairwise = {
+        "pairs": [],
+        "status": "not analyzed",
+        "reason": "no pre-existing backside verified-match artifact was supplied or generated in this Issue",
+    }
     if args.verified_db_source:
         roots = raw_roots(args.repo)
         raw_capture_b = args.repo / PROTECTED_RAW_RELATIVE / "capture-B" / "raw"
@@ -1239,6 +1381,8 @@ def analyze(args: argparse.Namespace) -> dict:
         "provenance": {
             "source": str(args.artifact_root.relative_to(args.repo)),
             "input_manifest": str(args.input_manifest.relative_to(args.repo)),
+            "candidate_manifest": str(args.candidate_manifest.relative_to(args.repo)),
+            "candidate_report": str(args.candidate_report.relative_to(args.repo)),
             "input_selection_exact": True,
             "primary_artifact_hashes": hashes,
             "secondary_source_hashes": source_hashes,
@@ -1250,18 +1394,21 @@ def analyze(args: argparse.Namespace) -> dict:
         "independent_pairwise_evidence": pairwise,
         "mesh": mesh,
         "source_image_coverage": {
-            "input_video_set": "main-front v4 subset only",
+            "input_video_set": args.source_label,
+            "other_source_not_used": args.not_used_source_label,
+            "separate_backside_source_not_used": (
+                args.not_used_source_label == "separate backside source"
+            ),
             "view_count": len(entries),
             "timestamp_range_seconds": [
                 float(entries[0]["timestamp_seconds"]),
                 float(entries[-1]["timestamp_seconds"]),
             ],
-            "separate_backside_source_not_used": True,
-            "interpretation": "coverage is limited to this source sequence; visual review must determine whether a useful backside is present",
+            "interpretation": "coverage is limited to the declared source sequence; compare other captures separately and do not assume coordinate or scale compatibility",
         },
         "limitations": [
             "All reconstruction coordinates are arbitrary scale; there is no physical pose or dimension ground truth.",
-            "MapAnything's 16 input views cover only the main-front source set; the separate backside video was not used.",
+            f"MapAnything's 16 input views cover only {args.source_label}; {args.not_used_source_label} was not used in this candidate.",
             "Pairwise conditioned pose estimates use candidate intrinsics and fixed verified matches; they are diagnostics, not ground truth.",
             "Per-node topological components are not equivalent to object-part segmentation because no cross-view vertex welding was performed.",
             "Mesh watertightness is descriptive only and is not required for a CAD-reference mesh.",
@@ -1283,6 +1430,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sparse-dir", type=Path, default=SPARSE_DIR)
     parser.add_argument("--glb", type=Path, default=GLB_PATH)
     parser.add_argument("--output-dir", type=Path, default=ANALYSIS_DIR)
+    parser.add_argument("--candidate-manifest", type=Path, default=M7_MANIFEST)
+    parser.add_argument("--candidate-report", type=Path, default=REPORT_PATH)
+    parser.add_argument("--expected-hashes", type=Path, default=None)
+    parser.add_argument("--source-label", default="main-front v4 subset only")
+    parser.add_argument("--not-used-source-label", default="separate backside source")
     parser.add_argument("--verified-db-source", type=Path, default=None)
     parser.add_argument("--pairwise-work-dir", type=Path, default=None)
     args = parser.parse_args(argv)
