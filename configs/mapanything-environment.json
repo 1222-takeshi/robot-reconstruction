@@ -1,0 +1,27 @@
+{
+  "project": "facebookresearch/map-anything",
+  "source_commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+  "package_version": "1.1.4",
+  "python": "3.12.3",
+  "environment": "/home/mtake/.venvs/mapanything-1.1.4",
+  "install_mode": "editable",
+  "torch": "2.14.0+cpu",
+  "torchvision": "0.29.0+cpu",
+  "cuda_available": false,
+  "code_license": "Apache-2.0",
+  "checkpoint_license_options": [
+    "CC-BY-NC-4.0: facebook/map-anything",
+    "Apache-2.0: facebook/map-anything-apache"
+  ],
+  "upstream_capabilities": {
+    "memory_efficient_inference": true,
+    "minibatch_size": "adaptive by available GPU memory or explicitly fixed; 1 is the minimum-memory option",
+    "mixed_precision_options": ["bf16", "fp16", "fp32"],
+    "profiling_script": "scripts/profile_memory_runtime.py",
+    "colmap_export": "scripts/demo_colmap.py (optional [colmap] dependencies)",
+    "glb_export": "scripts/demo_colmap.py --save_glb"
+  },
+  "scope": "environment and API import validation only",
+  "full_inference_run": false,
+  "full_reconstruction_run": false
+}
