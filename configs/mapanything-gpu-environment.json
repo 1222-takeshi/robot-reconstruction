@@ -1,0 +1,73 @@
+{
+  "project": "facebookresearch/map-anything",
+  "source_commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+  "package_version": "1.1.4",
+  "python": "3.12.3",
+  "environment": "/home/mtake/.venvs/mapanything-1.1.4-gpu",
+  "install_mode": "editable",
+  "torch": "2.14.0+cu130",
+  "torchvision": "0.29.0+cu130",
+  "torch_cuda": "13.0",
+  "pytorch_index": "https://download.pytorch.org/whl/cu130",
+  "cuda_available": true,
+  "device": "NVIDIA GeForce RTX 4070 SUPER",
+  "device_capability": "8.9",
+  "vram_mib": 12282,
+  "driver_version": "596.21",
+  "driver_reported_cuda_compatibility": "13.2",
+  "wsl_gpu_passthrough": true,
+  "code_license": "Apache-2.0",
+  "checkpoint_license_options": [
+    "CC-BY-NC-4.0: facebook/map-anything",
+    "Apache-2.0: facebook/map-anything-apache"
+  ],
+  "upstream_capabilities": {
+    "memory_efficient_inference": true,
+    "minibatch_size": "adaptive by available GPU memory or explicitly fixed; 1 is the minimum-memory option",
+    "mixed_precision_options": ["bf16", "fp16", "fp32"],
+    "profiling_script": "scripts/profile_memory_runtime.py",
+    "colmap_export": "scripts/demo_colmap.py (optional [colmap] dependencies)",
+    "glb_export": "scripts/demo_colmap.py --save_glb"
+  },
+  "scope": "isolated CUDA environment, precommitted profile ladder, subset reconstruction, and scale-free M7 evaluation",
+  "checkpoint": {
+    "repository": "facebook/map-anything-apache",
+    "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+    "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201",
+    "license": "Apache-2.0"
+  },
+  "optional_colmap_dependencies": {
+    "open3d_cpu": "0.19.0",
+    "pycolmap": "3.10.0",
+    "pycolmap_wheel_sha256": "ba3de911bafdeed4fb2e6ab58301e53aa166075f3beed8ae4b3963bff71fd0bf"
+  },
+  "profiling": {
+    "run_count": 1,
+    "precommitted_view_ladder": [2, 4, 8, 16, 32, 64, 125],
+    "precision": "bf16",
+    "memory_efficient_successful_max_views": 32,
+    "selected_candidate_views": 16,
+    "selection_reason": "retain VRAM headroom rather than select the highest successful profile rung"
+  },
+  "candidate": {
+    "state": "metric-validation-pending",
+    "input_manifest_sha256": "e84c2078d49de60bd9f3385d921d712146d595188b2d30884ec7f731daf15157",
+    "used_views": 16,
+    "registered_views": 16,
+    "sparse_points": 243864,
+    "observations": 1621019,
+    "mesh_vertices": 2161096,
+    "mesh_faces": 4181078,
+    "connected_components": null,
+    "glb_size_bytes": 84764792,
+    "glb_sha256": "28cfffa43ee59c5f90190992ee82ca6cb7e5110757fe8b789e88533ecc2b38c1",
+    "runtime_seconds": 26.17,
+    "sampled_total_vram_peak_mib": 6616,
+    "m7_report": "results/mapanything/main-front/gpu-run-v1/m7-candidate-16-report.json",
+    "physical_scale_or_cad_accuracy_validated": false
+  },
+  "checkpoint_downloaded": true,
+  "profiling_run": true,
+  "inference_run": true,
+  "full_reconstruction_run": false
+}
