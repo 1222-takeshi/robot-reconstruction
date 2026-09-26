@@ -1,0 +1,177 @@
+diff --git a/src/colmap/sfm/incremental_mapper.cc b/src/colmap/sfm/incremental_mapper.cc
+index e532bad..d7beb7c 100644
+--- a/src/colmap/sfm/incremental_mapper.cc
++++ b/src/colmap/sfm/incremental_mapper.cc
+@@ -39,0 +40,5 @@
++#include <algorithm>
++#include <cstdlib>
++#include <fstream>
++#include <iomanip>
++#include <sstream>
+@@ -42,0 +48,49 @@ namespace colmap {
++namespace {
++
++std::vector<std::string> frame79_trace_records;
++
++void WriteFrame79Trace() {
++  const char* path = std::getenv("COLMAP_FRAME79_TRACE_PATH");
++  if (path == nullptr) {
++    return;
++  }
++  std::ofstream output(path);
++  for (const std::string& record : frame79_trace_records) {
++    output << record << '\n';
++  }
++}
++
++void TraceCameraParams(std::ostringstream& out, const Camera& camera) {
++  out << '[';
++  for (size_t i = 0; i < camera.params.size(); ++i) {
++    if (i > 0) {
++      out << ',';
++    }
++    out << camera.params[i];
++  }
++  out << ']';
++}
++
++void TracePose(std::ostringstream& out, const Rigid3d& pose) {
++  const Eigen::Quaterniond& q = pose.rotation();
++  const Eigen::Vector3d& t = pose.translation();
++  const Eigen::Vector3d center = -(q.toRotationMatrix().transpose() * t);
++  out << "{\"qvec_wxyz\":[" << q.w() << ',' << q.x() << ',' << q.y()
++      << ',' << q.z() << "],\"tvec\":[" << t.x() << ',' << t.y() << ','
++      << t.z() << "],\"center\":[" << center.x() << ',' << center.y()
++      << ',' << center.z() << "]}";
++}
++
++bool FinishFrame79Trace(std::ostringstream& out,
++                        const bool enabled,
++                        const char* reason,
++                        const bool result) {
++  if (enabled) {
++    out << ",\"exit_reason\":" << std::quoted(reason) << '}';
++    frame79_trace_records.push_back(out.str());
++  }
++  return result;
++}
++
++}  // namespace
++
+@@ -191,0 +246,30 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
++  const bool trace_frame79 =
++      image_id == 77 && std::getenv("COLMAP_FRAME79_TRACE_PATH") != nullptr;
++  std::ostringstream frame79_trace;
++  if (trace_frame79) {
++    if (frame79_trace_records.empty()) {
++      std::atexit(WriteFrame79Trace);
++    }
++    frame79_trace << std::setprecision(17);
++    std::vector<image_t> registered_ids = reconstruction_->RegImageIds();
++    std::sort(registered_ids.begin(), registered_ids.end());
++    frame79_trace << "{\"attempt_ordinal\":" << frame79_trace_records.size() + 1
++                  << ",\"image_id\":" << image_id
++                  << ",\"filename\":" << std::quoted(image.Name())
++                  << ",\"num_registered\":" << registered_ids.size()
++                  << ",\"registered_image_ids\":[";
++    for (size_t i = 0; i < registered_ids.size(); ++i) {
++      if (i > 0) {
++        frame79_trace << ',';
++      }
++      frame79_trace << registered_ids[i];
++    }
++    frame79_trace << "],\"num_visible_points3d\":"
++                  << obs_manager_->NumVisiblePoints3D(image_id)
++                  << ",\"num_observations\":"
++                  << obs_manager_->NumObservations(image_id)
++                  << ",\"num_points2d\":" << image.NumPoints2D()
++                  << ",\"camera_id\":" << image.CameraId()
++                  << ",\"initial_camera_params\":";
++    TraceCameraParams(frame79_trace, camera);
++  }
+@@ -231 +315,4 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
+-    return false;
++    return FinishFrame79Trace(frame79_trace,
++                              trace_frame79,
++                              "insufficient_visible_points",
++                              false);
+@@ -287,0 +375,28 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
++  if (trace_frame79) {
++    frame79_trace << ",\"correspondences\":[";
++    for (size_t i = 0; i < tri_corrs.size(); ++i) {
++      if (i > 0) {
++        frame79_trace << ',';
++      }
++      const auto [point2D_idx, point3D_id] = tri_corrs[i];
++      const Point3D& point3D = reconstruction_->Point3D(point3D_id);
++      const Eigen::Vector2d& xy = tri_points2D[i];
++      const Eigen::Vector3d& xyz = tri_points3D[i];
++      frame79_trace << "{\"point2d_idx\":" << point2D_idx
++                    << ",\"xy\":[" << xy.x() << ',' << xy.y()
++                    << "],\"point3d_id\":" << point3D_id
++                    << ",\"xyz\":[" << xyz.x() << ',' << xyz.y() << ','
++                    << xyz.z() << "],\"track_length\":"
++                    << point3D.track.Length() << ",\"support_image_ids\":[";
++      const auto& track_elements = point3D.track.Elements();
++      for (size_t j = 0; j < track_elements.size(); ++j) {
++        if (j > 0) {
++          frame79_trace << ',';
++        }
++        frame79_trace << track_elements[j].image_id;
++      }
++      frame79_trace << "]}";
++    }
++    frame79_trace << ']';
++  }
++
+@@ -296 +411,4 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
+-    return false;
++    return FinishFrame79Trace(frame79_trace,
++                              trace_frame79,
++                              "insufficient_correspondences",
++                              false);
+@@ -383 +501,20 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
+-    return false;
++    return FinishFrame79Trace(frame79_trace,
++                              trace_frame79,
++                              "estimate_absolute_pose_failed",
++                              false);
++  }
++
++  if (trace_frame79) {
++    frame79_trace << ",\"post_absolute_pose_estimation\":{\"pose\":";
++    TracePose(frame79_trace, cam_from_world);
++    frame79_trace << ",\"camera_params\":";
++    TraceCameraParams(frame79_trace, camera);
++    frame79_trace << ",\"num_inliers\":" << num_inliers
++                  << ",\"inlier_mask\":[";
++    for (size_t i = 0; i < inlier_mask.size(); ++i) {
++      if (i > 0) {
++        frame79_trace << ',';
++      }
++      frame79_trace << static_cast<int>(inlier_mask[i]);
++    }
++    frame79_trace << "]}";
+@@ -389 +526,4 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
+-    return false;
++    return FinishFrame79Trace(frame79_trace,
++                              trace_frame79,
++                              "insufficient_ransac_inliers",
++                              false);
+@@ -403 +543,12 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
+-    return false;
++    return FinishFrame79Trace(frame79_trace,
++                              trace_frame79,
++                              "refine_absolute_pose_failed",
++                              false);
++  }
++
++  if (trace_frame79) {
++    frame79_trace << ",\"post_absolute_pose_refinement\":{\"pose\":";
++    TracePose(frame79_trace, cam_from_world);
++    frame79_trace << ",\"camera_params\":";
++    TraceCameraParams(frame79_trace, camera);
++    frame79_trace << "}";
+@@ -429 +580 @@ bool IncrementalMapper::RegisterNextImage(const Options& options,
+-  return true;
++  return FinishFrame79Trace(frame79_trace, trace_frame79, "success", true);
