@@ -23,14 +23,16 @@ Doppelgangers++ の checkpoint を必要とする。
 
 ## Isolated environment
 
-使用した prefix は `/home/mtake/envs/gluemap-0.1.0-cpu` で、micromamba の
-専用 prefix とした。`pip install -e` はこの prefix 内だけに行い、repository
-や M3 の `.venv-m3-02` にはインストールしていない。
+既存の CPU 参照環境は `/home/mtake/envs/gluemap-0.1.0-cpu` で、micromamba の
+専用 prefix とした。GPU 検証ではこれを変更せず、別の
+`/home/mtake/envs/gluemap-0.1.0-gpu` を作成した。GPU 環境の固定値は
+[`configs/gluemap-pi3-gpu-environment-v1.json`](../configs/gluemap-pi3-gpu-environment-v1.json)
+に記録している。
 
 主要な固定値は manifest に記録している。upstream の editable build は
 `pygluemap` C++ extension を含めて完了した。
 
-## Smoke validation
+## Environment validation
 
 以下は成功した。
 
@@ -39,20 +41,43 @@ python -c 'import torch, gluemap, pygluemap, pycolmap'
 gluemap-demo --help
 ```
 
-確認値:
+WSL GPU passthrough 修正後の新しい GPU 環境では次を確認した。
 
-- Python `3.11.16`
-- PyTorch `2.4.1` CPU build
-- pycolmap `4.0.4`
-- `pygluemap` import 成功
-- `gluemap-demo --help` exit code `0`
+- PyTorch `2.4.1` CUDA build (`torch.version.cuda == 12.0`)
+- conda `cuda-version` package `12.4`
+- `torch.cuda.is_available() == True`
+- NVIDIA GeForce RTX 4070 SUPER / `12,878,086,144` bytes
+- `gluemap`, `pygluemap`, `pycolmap` import 成功
+- `gluemap-demo --help` / `gluemap-benchmark --help` exit code `0`
 
-このホストでは `torch.cuda.is_available() == False` であり、CUDA-enabled
-conda transaction は `__cuda` 不在で解決できなかった。そのため checkpoint
-取得、画像 smoke reconstruction、全 125 枚の reconstruction、GPU VRAM 測定は
-実施していない。今回の成果は環境の isolated install/import/CLI smoke に限定
-され、候補 geometry の品質や M4 の reconstruction 成功を意味しない。
+GLUEMAP upstream の CUDA 12.4 参照構成に従い、conda-forge の
+`pytorch-gpu=2.4.1` / `torchvision=0.19.1` を使用した。driver compatibility
+表示の CUDA 13.2 に合わせて CUDA Toolkit をシステムへ追加していない。
 
-raw Capture A/B、M3 sparse artifacts、その他の入力データは読書きしていない。
-次工程で GPU が利用可能な環境を確認できた場合に限り、少数画像の smoke
-reconstruction を別 Issue として実施する。
+## 7画像 GPU smoke の結果
+
+Issue #98 で固定した7枚 (2, 12, 22, 32, 42, 52, 62秒) の一度だけの smoke
+実行では、Pi3 の星形推論と SALAD retrieval/descriptor 計算まで到達した。
+Pi3 checkpoint は revision
+`ae722e7039287d0c8fde9f11f197f804f44b510c`、SHA-256
+`33580e4702ac671558aedeab1148fd08118f7ce45bdbeb99f3e3cf340062875d`。SALAD
+checkpoint の SHA-256 は
+`6b3f1720954293e83da6966c5cfcfc6713200d7fefadcca76fc51aeb80b3cada`。実行中に
+upstream が DINOv2 と ALIKED weights を自動取得した。各ファイルの SHA-256
+は manifest に記録している。Doppelgangers++ checkpoint はライセンス情報が
+確認できないため取得せず、precommitted smoke contract のとおりその判定を
+skip した。
+
+実行時間は 46.20 秒、測定された total GPU VRAM peak は 7315 MiB。生成物は
+intermediate の `star_result.pth` と `salad_descriptors.pt` のみで、COLMAP
+model / candidate geometry は出力されなかった。global similarity averaging
+で `pygluemap.PairwiseDirectionError` の戻り型
+`ceres::AutoDiffCostFunction<...>` が Python に変換できない TypeError となり
+終了した。これは観測した例外の記録であり、根本原因を特定したものではない。
+precommitted smoke は1回で終了し、再試行も全125枚実行も行っていない。
+
+このため GLUEMAP は GPU environment と推論経路の一部までは確認できたが、
+smoke reconstruction は失敗、M7 candidate なしである。M4 の有用性を評価
+できる geometry はまだ生成されていない。raw Capture A/B、M3 sparse artifacts、
+prepared inputs は変更していない。全 generated outputs は git-ignore 配下に
+置いている。
