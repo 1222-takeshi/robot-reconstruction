@@ -29,17 +29,17 @@ for individual item state.
 | M1 | #43 Dataset pipeline | reproducible reconstruction inputs | Done |
 | M2 | #44 Scaniverse baseline | Candidate 0 metadata and evaluation | Backlog |
 | M3 | #45 COLMAP baseline | sparse SfM coherence, then dense reconstruction | In Progress |
-| M4 | #46 GLUEMAP | alternative reconstruction candidate | Backlog |
-| M5 | #47 MapAnything | memory-bounded alternative candidate | Backlog |
-| M6 | #48 Optional masking | evidence-based masking evaluation | Backlog |
-| M7 | #49 Evaluation | common metrics and geometry validation | Backlog |
-| M8 | #50 Fusion export | CAD-reference mesh output | Backlog |
+| M4 | #46 GLUEMAP | alternative reconstruction candidate | Backlog; may proceed in parallel |
+| M5 | #47 MapAnything | memory-bounded alternative candidate | Backlog; may proceed in parallel |
+| M6 | #48 Optional masking | evidence-based masking evaluation | Conditional; remain Backlog absent candidate evidence |
+| M7 | #49 Evaluation | common scale-free metrics and geometry validation | Backlog; common metrics may proceed before physical measurements |
+| M8 | #50 Fusion export | CAD-reference mesh output | Backlog; awaits an accepted reconstruction and physical scale |
 
-Current M3 position: the controlled baseline (#41), actual partition diagnosis
-(#55), frontier-chain experiments (#57, #59), deduplicated reference (#61),
-and overlap-extension diagnostic (#63) are complete. #63 did not reproduce a
-multi-image frontier overlap, so model merger and dense reconstruction remain
-blocked. #65 found identical final mapper-relevant DB state and matching
-mapper-only replay structures, but the pre-mapper handoff was not persistently
-captured; a future controlled Sub-Issue must capture that handoff before
-attributing the #63 divergence to an upstream or mapper stage.
+Current M3 position: #83 is complete. The deterministic R116 is 116/125
+registered, but remains geometrically inconsistent, is not promoted, and is
+not dense-eligible. The next M3 step is to localize the exact mapper/refinement
+event that changes frame79 support between its failed and successful
+registration attempts. M2/M7 scale-free evaluation and the M4/M5 alternative
+candidate lanes can proceed independently; metric accuracy still requires
+physical measurements, and final M8 export awaits an accepted candidate and
+known scale.
