@@ -45,3 +45,59 @@ def test_image_plane_coverage_grid():
     assert rmc.image_plane_coverage([]) == {"grid_occupancy_4x4": 0}
     cov = rmc.image_plane_coverage([[1, 1], [293, 517], [150, 260]])
     assert cov["grid_occupancy_4x4"] == 3
+
+
+def _analysis(**overrides):
+    base = {
+        "verified_f_group_count": 2,
+        "bilateral_mappings": 10,
+        "deduplicated_stable_rows": 10,
+        "deduplicated_pair_group_count": 4,
+        "distinct_front_views": 3,
+        "distinct_back_views": 3,
+        "largest_group_fraction": 0.4,
+        "front_spatial_support": {"occupied_8cube_cells": 5},
+        "back_spatial_support": {"occupied_8cube_cells": 5},
+    }
+    base.update(overrides)
+    return base
+
+
+def test_outcome_c_when_no_verified_group_and_no_mapping():
+    decision = rmc.decide_outcome(
+        _analysis(verified_f_group_count=0, bilateral_mappings=0)
+    )
+    assert decision == {"outcome": "C", "audit_required": False}
+
+
+def test_outcome_b_when_quantitative_a_fails():
+    assert rmc.decide_outcome(_analysis(largest_group_fraction=0.6))["outcome"] == "B"
+    assert rmc.decide_outcome(_analysis(deduplicated_stable_rows=7))["outcome"] == "B"
+
+
+def test_outcome_a_requires_visual_audit():
+    decision = rmc.decide_outcome(_analysis())
+    assert decision == {"outcome": "A_OR_B_PENDING_AUDIT", "audit_required": True}
+
+
+def test_summarize_empty_run():
+    records = [
+        {
+            "status": "fewer_than_8_mutual_matches",
+            "raw_knn_query_count": 3,
+            "mutual_ratio_match_count": 1,
+            "fundamental_model_inlier_count": 0,
+        }
+    ]
+    analysis = rmc.summarize([], {"front": {}, "back": {}}, records)
+    assert analysis["verified_f_group_count"] == 0
+    assert analysis["bilateral_mappings"] == 0
+    assert analysis["deduplicated_stable_rows"] == 0
+    assert rmc.decide_outcome(analysis)["outcome"] == "C"
+
+
+def test_acceptance_record_hash_mismatch_fails_closed(tmp_path, monkeypatch):
+    (tmp_path / "mask-acceptance-v1.json").write_text('{"accepted": true}')
+    monkeypatch.setattr(rmc, "MASK_ROOT", tmp_path)
+    with pytest.raises(ValueError, match="acceptance record hash mismatch"):
+        rmc.load_accepted_masks({})

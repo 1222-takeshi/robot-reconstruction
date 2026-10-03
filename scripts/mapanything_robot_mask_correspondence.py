@@ -35,6 +35,12 @@ MASK_ROOT = REPO / "results/mapanything/robot-mask-annotation-v1/revision-007"
 ACCEPTED_FREEZE_CONTENT_SHA256 = (
     "36173ab57efeccf32ced6bfc845edaa56a2fb1b81a296f30aacacc3cc0c1e421"
 )
+ACCEPTED_FREEZE_FILE_SHA256 = (
+    "32e4d8366c5b1ac10859ca8f865e4c44da9e4f20f82628a30548f6d8efd1d495"
+)
+ACCEPTANCE_RECORD_SHA256 = (
+    "9b4869a21a1d7aa73f1638289017f23be36f793bc77a2cf802b7c25afdd37268"
+)
 OUTPUT_PARENT = REPO / "results/mapanything/robot-mask-correspondence-v1"
 DEFAULT_OUTPUT = OUTPUT_PARENT / "run-v1"
 EROSION_KERNEL = 7
@@ -53,7 +59,10 @@ def load_accepted_masks(
     """Load the accepted original masks and fail closed on any provenance mismatch."""
     from PIL import Image
 
-    acceptance = json.loads((MASK_ROOT / "mask-acceptance-v1.json").read_text())
+    acceptance_path = MASK_ROOT / "mask-acceptance-v1.json"
+    if _sha256(acceptance_path) != ACCEPTANCE_RECORD_SHA256:
+        raise ValueError("mask acceptance record hash mismatch")
+    acceptance = json.loads(acceptance_path.read_text())
     if (
         not acceptance.get("accepted")
         or acceptance.get("freeze_content_sha256") != ACCEPTED_FREEZE_CONTENT_SHA256
@@ -63,7 +72,9 @@ def load_accepted_masks(
     freeze = json.loads(freeze_path.read_text())
     if freeze["freeze_content_sha256"] != ACCEPTED_FREEZE_CONTENT_SHA256:
         raise ValueError("accepted mask freeze content hash mismatch")
-    if _sha256(freeze_path) != acceptance["freeze_file_sha256"]:
+    if _sha256(freeze_path) != ACCEPTED_FREEZE_FILE_SHA256 or (
+        acceptance["freeze_file_sha256"] != ACCEPTED_FREEZE_FILE_SHA256
+    ):
         raise ValueError("accepted mask freeze file hash mismatch")
     masks = {}
     for entry in freeze["masks"]:
@@ -125,6 +136,58 @@ def extract_masked_features(images, effective, cv2):
             "effective_mask_foreground_px": int((mask > 0).sum()),
         }
     return features, shapes, stats
+
+
+def unmasked_sanity_check(images, effective, feature_stats, cv2) -> dict:
+    """Unmasked SIFT keypoints whose centre lies in the effective mask must equal the masked count."""
+    cv2.setNumThreads(1)
+    sift = cv2.SIFT_create(**previous.SIFT_SETTINGS)
+    totals = {"front": [0, 0, 0], "back": [0, 0, 0]}
+    for key in sorted(images):
+        image = cv2.imread(str(images[key]), cv2.IMREAD_GRAYSCALE)
+        keypoints = sift.detect(image, None)
+        inside = sum(
+            effective[key][int(np.floor(k.pt[1] + 0.5)), int(np.floor(k.pt[0] + 0.5))]
+            > 0
+            for k in keypoints
+        )
+        masked = feature_stats[f"{key[0]}/{key[1]}"]["keypoint_count"]
+        if inside != masked:
+            raise RuntimeError(f"masked/unmasked keypoint count mismatch: {key}")
+        totals[key[0]][0] += len(keypoints)
+        totals[key[0]][1] += int(inside)
+        totals[key[0]][2] += masked
+    return {
+        side: {
+            "unmasked_keypoints": v[0],
+            "unmasked_keypoints_inside_effective_mask": v[1],
+            "masked_keypoints": v[2],
+        }
+        for side, v in totals.items()
+    }
+
+
+def decide_outcome(analysis: dict) -> dict:
+    """Apply the precommitted #116 outcome rules that do not need the visual audit."""
+    if analysis["verified_f_group_count"] == 0 and analysis["bilateral_mappings"] == 0:
+        return {"outcome": "C", "audit_required": False}
+    front = analysis["front_spatial_support"].get("occupied_8cube_cells", 0)
+    back = analysis["back_spatial_support"].get("occupied_8cube_cells", 0)
+    quantitative_a = (
+        analysis["deduplicated_stable_rows"] >= 8
+        and analysis["deduplicated_pair_group_count"] >= 3
+        and analysis["distinct_front_views"] >= 3
+        and analysis["distinct_back_views"] >= 3
+        and (analysis["largest_group_fraction"] or 1.0) <= 0.5
+        and front >= 3
+        and back >= 3
+    )
+    if not quantitative_a:
+        return {
+            "outcome": "B",
+            "audit_required": analysis["deduplicated_stable_rows"] > 0,
+        }
+    return {"outcome": "A_OR_B_PENDING_AUDIT", "audit_required": True}
 
 
 def match_all_pairs(candidates, features, shapes, cv2):
@@ -407,6 +470,7 @@ def run(output_root: Path) -> dict:
         for name in sorted(candidates[side]["expected_names"])
     }
     features, shapes, feature_stats = extract_masked_features(images, effective, cv2)
+    sanity = unmasked_sanity_check(images, effective, feature_stats, cv2)
     pair_records, match_rows = match_all_pairs(candidates, features, shapes, cv2)
     dmm._json_dump(
         output_root / "matching-evidence.json",
@@ -440,9 +504,16 @@ def run(output_root: Path) -> dict:
     after = dmm._protected_snapshot(candidates)
     if after != before:
         raise RuntimeError("protected source evidence changed during run")
+    decision = decide_outcome(analysis)
     report = {
         "issue": 116,
-        "status": "completed_pending_object_membership_audit",
+        "status": (
+            "completed_pending_object_membership_audit"
+            if decision["audit_required"]
+            else f"completed_outcome_{decision['outcome']}"
+        ),
+        "outcome": decision,
+        "mask_handling_sanity_check": sanity,
         "source_hashes_unchanged": True,
         "sim3_estimated": False,
         "registration_performed": False,
