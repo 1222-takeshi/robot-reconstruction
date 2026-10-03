@@ -266,6 +266,18 @@ final class CaptureCoreTests: XCTestCase {
         XCTAssertNotNil(result.failure)
     }
 
+    func testZeroSavedFramesIsIncomplete() throws {
+        let writer = try PackageWriter(parentDirectory: tempDirectory, sessionID: UUID())
+        let recorder = CaptureRecorder<EncodedFrame>(writer: writer) { frame, _ in frame }
+        recorder.ingest(timestamp: 1.0, hasDepth: false) { Self.frame(sampleIndex: 0, timestamp: 1.0) }
+        let result = try recorder.finish { counts, status, failure in
+            self.makeManifest(counts: counts, status: status, failure: failure)
+        }
+        XCTAssertEqual(result.status, "incomplete")
+        XCTAssertNil(result.packageDigest)
+        XCTAssertEqual(result.counts.skippedSampleIndices, [0])
+    }
+
     // MARK: - Helpers
 
     private static func frame(sampleIndex: Int, timestamp: Double, smoothedConfidence: Bool = true) -> EncodedFrame {

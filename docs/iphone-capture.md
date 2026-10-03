@@ -8,7 +8,7 @@ ARKit world frame. Reconstruction happens offline.
 - App: `apps/ios-capture/RobotReconstructionCapture.xcodeproj` (Swift, SwiftUI,
   ARKit; no third-party dependencies, no network, no Location permission)
 - Schema: `schemas/rrcapture-v1.schema.json` (session.json + frame record)
-- Verifier: `scripts/verify_rrcapture.py` (stdlib only; macOS and WSL)
+- Verifier: `scripts/verify_rrcapture.py` (stdlib only, Python >= 3.10; macOS and WSL)
 - Point-cloud smoke test: `scripts/rrcapture_to_pointcloud.py` (stdlib only)
 
 ## Build and run (Mac + Xcode)
@@ -40,7 +40,15 @@ If unsupported, capture is disabled and the UI says so.
   app appears. Start/Stop never re-runs or resets the session.
 - If the session is interrupted (app backgrounded, camera taken) or fails while
   recording, recording stops immediately; saved frames all belong to one
-  uninterrupted world frame. `arkit.interruptions_during_recording` records it.
+  uninterrupted world frame: ingestion is frozen on the delegate queue at the
+  interruption itself. `arkit.interruptions_during_recording` records it.
+- Start is enabled only after the session has delivered frames; a session
+  failure (e.g. camera permission denied) is shown and disables Start.
+- A frame-copy or write error marks the whole capture `incomplete` (no silent
+  partial success); a capture with zero saved frames is also `incomplete`.
+  Incomplete packages keep `session.json` with `failure_reason` for diagnosis
+  but are rejected by the verifier. Finalization runs as an iOS background task
+  so backgrounding the app does not cut it short.
 - Sampling is fixed at **5 saved frames per second**
   (`CaptureSchema.requestedSavedFPS`): the first ARFrame in each 0.2 s slot of
   `ARFrame.timestamp`, slots counted from the first frame after Start. It is
@@ -97,14 +105,18 @@ the app.
   **row-major** nested array `m[row][col]` from the column-major `simd_float4x4`
   (`m[row][col] = simd.columns[col][row]`). The translation (camera position in
   world meters) is column 3; the last row is `[0, 0, 0, 1]`. The verifier
-  rejects a transposed matrix (translation in the last row) and non-rigid
-  rotations.
+  rejects a transposed matrix whose translation is non-zero (translation lands
+  in the last row) and rotations that are not rigid to 1e-4. A transposed pure
+  rotation cannot be detected from one matrix; the Swift serializer unit test
+  guards that layout.
 - `camera_intrinsics`: `ARCamera.intrinsics`, row-major
   `[[fx, 0, cx], [0, fy, cy], [0, 0, 1]]` in **RGB pixel** units of that frame.
 - ARKit world: gravity-aligned, +Y up, meters, origin where the session started.
 - ARKit camera: +X right, +Y up, camera looks along **−Z**, in the sensor's
   native landscape orientation (same orientation as the stored JPEG).
 - Image pixels: u right, v down, origin top-left.
+- Depth maps must cover the RGB field of view: the verifier requires the depth
+  aspect ratio to match RGB within 1%, otherwise intrinsics scaling is invalid.
 
 Offline back-projection used by `rrcapture_to_pointcloud.py`:
 
@@ -127,13 +139,18 @@ offset is a sub-pixel assumption.
 
 The package stays inside the app until exported. Options:
 
-1. In the app, **Export** (ShareLink) → AirDrop to the Mac or Save to Files.
-2. Files app: *On My iPhone → RR Capture → Captures* (file sharing enabled).
-3. USB: Finder → iPhone → Files → RR Capture, or
+1. USB (preferred, reproducible): Finder → iPhone → Files → RR Capture, or
    `xcrun devicectl device copy from --device <id> --domain-type appDataContainer
    --domain-identifier <bundle id> --source Documents/Captures --destination <dir>`.
+2. Files app: *On My iPhone → RR Capture → Captures* (file sharing enabled).
+3. In the app, **Export** opens the standard share sheet with the package
+   directory (AirDrop / Save to Files). Directory sharing behaviour is confirmed
+   during the first real-device smoke; until then prefer 1 or 2.
 
-Transport is not trusted: always run the verifier after transfer. Store packages
+Transport is not trusted: always run the verifier after transfer, before
+browsing the package in Finder. Stray files such as `.DS_Store` or `._*`
+are reported as unlisted and fail verification by design; delete them only if
+they are the sole difference. Store packages
 under `capture-data/` (git-ignored); never commit captures.
 
 ## Offline verification and point-cloud smoke test
@@ -150,7 +167,9 @@ The verifier checks schema version and status, required keys, duplicate JSON
 keys, checksum coverage (no unlisted or missing files, no symlinks), per-frame
 SHA-256, deterministic paths and path safety, contiguous `frame_index`,
 strictly increasing `ar_timestamp`, rigid 4×4 transforms, valid K, JPEG size
-and absence of an EXIF GPS IFD, depth = w×h×4 and confidence = w×h bytes,
+and absence of an EXIF GPS IFD or XMP GPS properties, allowed `device` keys
+only, `arkit.run_calls_during_recording == 0`, depth/RGB aspect ratio,
+at least one saved frame, depth = w×h×4 and confidence = w×h bytes,
 confidence values ≤ 2, and the saved/dropped/skipped partition. It reports
 dropped and skipped counts, tracking-state counts and depth statistics.
 
@@ -163,21 +182,33 @@ plus a JSON summary on stdout.
 
 ## Coordinate validation protocol (before any robot capture)
 
-1. Capture 10–20 s of a static indoor scene: wall, floor or table, one box.
-   Move slowly; keep tracking normal.
+The synthetic tests prove internal consistency only (they share the convention
+they test), so the convention is validated on real data:
+
+1. Capture 10–20 s of a static indoor scene: wall, floor or table, one box, and
+   one **asymmetric object with known handedness** (printed text or an
+   L-shaped marker). Move slowly with clear yaw changes; keep tracking normal.
+   Hold the phone in portrait (the JPEG and camera frame stay sensor-landscape).
 2. Verify the package; generate a single-frame and an accumulated cloud.
-3. Inspect (any PLY viewer): floor/table planes coincide across frames and are
-   horizontal (constant world Y); walls vertical; no mirrored or doubled
-   geometry as the camera moves; box edges straight and box dimensions roughly
-   plausible against a tape measure (no accuracy claim).
-4. Record observations in the Issue. If geometry is mirrored or doubled, stop
-   and diagnose the convention instead of guessing axis flips.
+3. Numeric checks: floor points have world Y below every camera Y; points lie
+   in front of the camera (negative camera Z, i.e. along the −Z column of
+   `camera_transform`); the floor's world-Y spread across frames is about 1 cm or
+   less; camera positions move in the physically executed direction.
+4. Visual checks (any PLY viewer): planes coincide and floor is horizontal,
+   walls vertical, no doubled geometry, and the asymmetric object/text is
+   **not mirrored**. Optionally reproject points through K into the RGB frame
+   to confirm u/v orientation.
+5. Record observations (including the 0.5 pixel-centre assumption) in the
+   Issue. If geometry is mirrored or doubled, stop and diagnose the convention
+   instead of guessing axis flips.
 
 ## Privacy
 
 No Location permission, no network code, no analytics, no accounts. The JPEGs
 are encoded from the camera buffer with no metadata, and the verifier rejects
-any JPEG with an EXIF GPS IFD. `device.model_identifier` is the hardware model
+JPEGs with an EXIF GPS IFD or XMP GPS properties (other metadata containers are
+not parsed). The `Captures` directory is excluded from iCloud/Finder backup and
+uses `completeUntilFirstUserAuthentication` file protection. `device.model_identifier` is the hardware model
 string (e.g. `iPhone16,1`), not a unique device identifier. Captures contain
 camera imagery of whatever is in view; treat them as personal data and keep
 them out of git.

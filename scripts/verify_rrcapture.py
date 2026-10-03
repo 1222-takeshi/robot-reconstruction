@@ -66,11 +66,25 @@ STREAMS = {
 }
 REQUIRED_STREAMS = ("rgb", "depth_raw", "depth_smoothed", "confidence_raw")
 TRACKING_STATES = {"normal", "limited", "not_available"}
+TRACKING_REASONS = {
+    None,
+    "initializing",
+    "excessive_motion",
+    "insufficient_features",
+    "relocalizing",
+    "unknown",
+}
+WORLD_MAPPING_STATUSES = {"not_available", "limited", "extending", "mapped", "unknown"}
+# Only coarse hardware/OS identification is allowed (no serial, UDID, name).
+DEVICE_KEYS = {"model_identifier", "system_name", "system_version"}
+XMP_NAMESPACE = b"http://ns.adobe.com/xap/1.0/\x00"
 CHECKSUM_LINE = re.compile(r"^([0-9a-f]{64})  (\S+)$")
 SAFE_COMPONENT = re.compile(r"^[A-Za-z0-9_.-]+$")
 SOF_MARKERS = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD}
 EXIF_GPS_IFD_TAG = 0x8825
 MATRIX_TOLERANCE = 1e-3
+ROTATION_TOLERANCE = 1e-4
+ASPECT_TOLERANCE = 0.01
 
 
 class CaptureError(ValueError):
@@ -158,9 +172,9 @@ def validate_transform(value: object, where: str) -> list[list[float]]:
     for i in range(3):
         for j in range(3):
             dot = sum(rotation[k][i] * rotation[k][j] for k in range(3))
-            if abs(dot - (1.0 if i == j else 0.0)) > 1e-2:
+            if abs(dot - (1.0 if i == j else 0.0)) > ROTATION_TOLERANCE:
                 raise CaptureError(f"{where}: rotation is not orthonormal")
-    if abs(_det3(rotation) - 1.0) > 1e-2:
+    if abs(_det3(rotation) - 1.0) > ROTATION_TOLERANCE:
         raise CaptureError(f"{where}: rotation determinant is not +1")
     return matrix
 
@@ -173,7 +187,8 @@ def validate_intrinsics(
         raise CaptureError(f"{where}: last row must be [0,0,1] (row-major K)")
     fx, fy = matrix[0][0], matrix[1][1]
     cx, cy = matrix[0][2], matrix[1][2]
-    if fx <= 0 or fy <= 0 or matrix[1][0] != 0:
+    off_diagonal = (matrix[0][1], matrix[1][0])
+    if fx <= 0 or fy <= 0 or any(abs(v) > MATRIX_TOLERANCE for v in off_diagonal):
         raise CaptureError(f"{where}: invalid focal lengths or layout")
     if not (0 < cx < width and 0 < cy < height):
         raise CaptureError(f"{where}: principal point outside RGB image")
@@ -187,7 +202,17 @@ def _positive_int(value: object, where: str) -> int:
 
 
 def jpeg_info(data: bytes) -> tuple[int, int, bool]:
-    """Return (width, height, has_gps_ifd) from a baseline/progressive JPEG."""
+    """Return (width, height, has_gps) from a baseline/progressive JPEG.
+
+    has_gps is true for an EXIF GPS IFD pointer or GPS properties in XMP.
+    """
+    try:
+        return _jpeg_info(data)
+    except (struct.error, IndexError) as exc:
+        raise CaptureError("truncated or malformed JPEG") from exc
+
+
+def _jpeg_info(data: bytes) -> tuple[int, int, bool]:
     if data[:2] != b"\xff\xd8":
         raise CaptureError("not a JPEG file")
     offset = 2
@@ -203,6 +228,8 @@ def jpeg_info(data: bytes) -> tuple[int, int, bool]:
         segment = data[offset + 4 : offset + 2 + length]
         if marker == 0xE1 and segment.startswith(b"Exif\x00\x00"):
             has_gps = has_gps or _exif_has_gps(segment[6:])
+        if marker == 0xE1 and segment.startswith(XMP_NAMESPACE):
+            has_gps = has_gps or b"GPS" in segment
         if marker in SOF_MARKERS:
             height, width = struct.unpack(">HH", segment[1:5])
             return width, height, has_gps
@@ -284,6 +311,16 @@ def load_session(package: Path) -> dict[str, object]:
         and sampling["requested_saved_fps"] > 0
     ):
         raise CaptureError("sampling.requested_saved_fps must be positive")
+    device = session["device"]
+    if (
+        not isinstance(device, dict)
+        or not set(device) <= DEVICE_KEYS
+        or not all(isinstance(v, str) for v in device.values())
+    ):
+        raise CaptureError(f"device may only contain string keys {sorted(DEVICE_KEYS)}")
+    arkit = session["arkit"]
+    if not isinstance(arkit, dict) or arkit.get("run_calls_during_recording", 0) != 0:
+        raise CaptureError("arkit.run_calls_during_recording must be 0")
     privacy = session["privacy"]
     if not isinstance(privacy, dict) or privacy.get("location_requested") is not False:
         raise CaptureError("privacy.location_requested must be false")
@@ -313,13 +350,21 @@ def verify_frame(
     package: Path, record: dict[str, object], expected_index: int
 ) -> dict[str, object]:
     where = f"frame {expected_index}"
-    if record["frame_index"] != expected_index:
+    if (
+        type(record["frame_index"]) is not int
+        or record["frame_index"] != expected_index
+    ):
         raise CaptureError(f"{where}: frame_index must be contiguous from 0")
     timestamp = record["ar_timestamp"]
     if type(timestamp) not in (int, float) or not math.isfinite(timestamp):
         raise CaptureError(f"{where}: ar_timestamp must be finite")
     tracking = record["tracking"]
-    if not isinstance(tracking, dict) or tracking.get("state") not in TRACKING_STATES:
+    if (
+        not isinstance(tracking, dict)
+        or tracking.get("state") not in TRACKING_STATES
+        or tracking.get("reason", None) not in TRACKING_REASONS
+        or tracking.get("world_mapping_status", "unknown") not in WORLD_MAPPING_STATUSES
+    ):
         raise CaptureError(f"{where}: invalid tracking state")
 
     rgb = record["rgb"]
@@ -378,6 +423,14 @@ def verify_frame(
             record[depth]["height"],
         ):
             raise CaptureError(f"{where}: {confidence} size differs from {depth}")
+    rgb_aspect = rgb_w / rgb_h
+    for depth in ("depth_raw", "depth_smoothed"):
+        depth_aspect = record[depth]["width"] / record[depth]["height"]
+        if abs(depth_aspect / rgb_aspect - 1.0) > ASPECT_TOLERANCE:
+            raise CaptureError(
+                f"{where}: {depth} aspect ratio differs from rgb; depth must cover "
+                "the rgb field of view for intrinsics scaling"
+            )
     return depth_stats
 
 
@@ -423,6 +476,8 @@ def verify_package(package: Path) -> dict[str, object]:
     package_digest = verify_checksums(package)
     frames = load_frames(package)
     counts = session["counts"]
+    if not frames:
+        raise CaptureError("capture contains no saved frames")
     if counts["saved_frames"] != len(frames):
         raise CaptureError("counts.saved_frames differs from frames.jsonl")
     if counts["dropped_sampled_frames"] != len(counts["dropped_sample_indices"]):
@@ -462,7 +517,7 @@ def verify_package(package: Path) -> dict[str, object]:
         )
     if sample_indices != sorted(sample_indices):
         raise CaptureError("sample_index must increase with frame_index")
-    duration = frames[-1]["ar_timestamp"] - frames[0]["ar_timestamp"] if frames else 0
+    duration = frames[-1]["ar_timestamp"] - frames[0]["ar_timestamp"]
     return {
         "status": "pass",
         "schema_version": SCHEMA_VERSION,
@@ -487,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         report = verify_package(args.package)
-    except (CaptureError, OSError, UnicodeDecodeError) as exc:
+    except (CaptureError, OSError, UnicodeDecodeError, struct.error) as exc:
         print(json.dumps({"status": "fail", "error": str(exc)}))
         return 1
     print(json.dumps(report, indent=2, sort_keys=True))

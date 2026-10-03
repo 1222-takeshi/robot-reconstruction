@@ -15,7 +15,7 @@ from pathlib import Path
 
 RGB_SIZE = (64, 48)
 DEPTH_SIZE = (16, 12)
-FX = FY = 50.0
+FX, FY = 50.0, 40.0  # fx != fy so fx/fy swaps are detected
 CX, CY = 32.0, 24.0
 
 

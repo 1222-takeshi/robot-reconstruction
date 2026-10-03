@@ -291,3 +291,109 @@ def test_unexpected_frame_path_rejected(tmp_path: Path) -> None:
     rewrite(package, edit_frames=edit)
     with pytest.raises(CaptureError, match="path must be"):
         verify_package(package)
+
+
+def test_zero_frame_package_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path, poses=())
+    with pytest.raises(CaptureError, match="no saved frames"):
+        verify_package(package)
+
+
+def test_unexpected_device_identifier_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+    rewrite(
+        package,
+        edit_session=lambda s: s["device"].__setitem__("name", "Someone's iPhone"),
+    )
+    with pytest.raises(CaptureError, match="device"):
+        verify_package(package)
+
+
+def test_run_calls_during_recording_must_be_zero(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+    rewrite(
+        package,
+        edit_session=lambda s: s["arkit"].__setitem__("run_calls_during_recording", 1),
+    )
+    with pytest.raises(CaptureError, match="run_calls"):
+        verify_package(package)
+
+
+def test_boolean_frame_index_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+
+    def edit(records):
+        records[1]["frame_index"] = True
+
+    rewrite(package, edit_frames=edit)
+    with pytest.raises(CaptureError, match="contiguous"):
+        verify_package(package)
+
+
+def test_unknown_tracking_reason_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+
+    def edit(records):
+        records[0]["tracking"] = {"state": "limited", "reason": "bad"}
+
+    rewrite(package, edit_frames=edit)
+    with pytest.raises(CaptureError, match="tracking"):
+        verify_package(package)
+
+
+def test_intrinsics_skew_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+
+    def edit(records):
+        records[0]["camera_intrinsics"][0][1] = 0.5
+
+    rewrite(package, edit_frames=edit)
+    with pytest.raises(CaptureError, match="focal lengths or layout"):
+        verify_package(package)
+
+
+def test_slightly_non_rigid_rotation_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+
+    def edit(records):
+        records[0]["camera_transform"][0][0] *= 1.005
+
+    rewrite(package, edit_frames=edit)
+    with pytest.raises(CaptureError, match="orthonormal"):
+        verify_package(package)
+
+
+def test_depth_aspect_ratio_mismatch_rejected(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+    _replace_blob(package, 0, "depth_raw", b"\x00" * (16 * 16 * 4))
+    _replace_blob(package, 0, "confidence_raw", b"\x02" * (16 * 16))
+
+    def edit(records):
+        records[0]["depth_raw"]["height"] = 16
+        records[0]["confidence_raw"]["height"] = 16
+
+    rewrite(package, edit_frames=edit)
+    with pytest.raises(CaptureError, match="aspect"):
+        verify_package(package)
+
+
+def test_truncated_jpeg_rejected_without_traceback(tmp_path: Path) -> None:
+    with pytest.raises(CaptureError, match="truncated"):
+        jpeg_info(minimal_jpeg(64, 48)[:8])
+    package = build_package(tmp_path)
+    _replace_blob(package, 0, "rgb", minimal_jpeg(64, 48)[:8])
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), str(package)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert json.loads(result.stdout)["status"] == "fail"
+
+
+def test_xmp_gps_detected() -> None:
+    xmp = b"http://ns.adobe.com/xap/1.0/\x00<x:xmpmeta exif:GPSLatitude='1'/>"
+    segment = b"\xff\xe1" + (len(xmp) + 2).to_bytes(2, "big") + xmp
+    jpeg = minimal_jpeg(64, 48)
+    assert jpeg_info(jpeg[:2] + segment + jpeg[2:]) == (64, 48, True)

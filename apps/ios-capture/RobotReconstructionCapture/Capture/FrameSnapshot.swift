@@ -151,7 +151,7 @@ enum PixelBufferCopy {
         let height = CVPixelBufferGetHeight(source)
         let format = CVPixelBufferGetPixelFormatType(source)
         var copy: CVPixelBuffer?
-        let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary
+        let attributes = [kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()] as CFDictionary
         let status = CVPixelBufferCreate(nil, width, height, format, attributes, &copy)
         guard status == kCVReturnSuccess, let destination = copy else {
             throw SnapshotError.pixelBufferCopyFailed("CVPixelBufferCreate \(status)")

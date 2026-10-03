@@ -195,6 +195,8 @@ def convert(
     max_depth: float | None,
     include_limited: bool,
 ) -> dict[str, object]:
+    if output.resolve().is_relative_to(Path(package).resolve()):
+        raise CaptureError("--output must not be inside the capture package")
     verification = verify_package(package)
     frames = select_frames(load_frames(package), frame_indices, every, include_limited)
     threshold = CONFIDENCE_LEVELS[min_confidence]
@@ -300,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
             max_depth=args.max_depth,
             include_limited=args.include_limited_tracking,
         )
-    except (CaptureError, OSError) as exc:
+    except (CaptureError, OSError, struct.error, OverflowError) as exc:
         print(json.dumps({"status": "fail", "error": str(exc)}))
         return 1
     print(json.dumps(summary, indent=2, sort_keys=True))

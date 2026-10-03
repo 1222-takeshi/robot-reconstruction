@@ -57,6 +57,29 @@ def test_image_right_and_down_map_to_camera_plus_x_and_minus_y() -> None:
     assert (x, y, z) == pytest.approx((2.0, -2.0, -2.0))
 
 
+def test_intrinsics_scale_uses_independent_axes() -> None:
+    k = [[100.0, 0.0, 50.0], [0.0, 80.0, 25.0], [0.0, 0.0, 1.0]]
+    assert scale_intrinsics(k, (100, 50), (10, 10)) == pytest.approx(
+        (10.0, 16.0, 5.0, 5.0)
+    )
+
+
+def test_rolled_camera_literal_point() -> None:
+    """Hand-computed, independent of the synthetic floor generator.
+
+    Camera rolled +90 deg about its viewing axis: camera +X -> world +Y,
+    camera +Y -> world -X, camera -Z stays world -Z. A pixel one focal length
+    right of the principal point at depth 2 is camera (2, 0, -2).
+    """
+    matrix = [[0, -1, 0, 1.0], [1, 0, 0, 2.0], [0, 0, 1, 3.0], [0, 0, 0, 1]]
+    camera = unproject(150.0, 40.0, 2.0, 100.0, 80.0, 50.0, 40.0)
+    assert camera == pytest.approx((2.0, 0.0, -2.0))
+    assert transform_point(matrix, camera) == pytest.approx((1.0, 4.0, 1.0))
+    # One focal length below the principal point is camera -Y -> world +X.
+    below = unproject(50.0, 120.0, 2.0, 100.0, 80.0, 50.0, 40.0)
+    assert transform_point(matrix, below) == pytest.approx((3.0, 2.0, 1.0))
+
+
 def test_intrinsics_scale_to_depth_resolution() -> None:
     k = [[1600.0, 0.0, 960.0], [0.0, 1600.0, 720.0], [0.0, 0.0, 1.0]]
     assert scale_intrinsics(k, (1920, 1440), (256, 192)) == pytest.approx(
@@ -168,3 +191,9 @@ def test_cli_requires_explicit_confidence_choice(tmp_path: Path) -> None:
     assert ok.returncode == 0, ok.stdout + ok.stderr
     assert json.loads(ok.stdout)["frames_used"] == [0, 2]
     assert (tmp_path / "o.ply").is_file()
+
+
+def test_output_inside_package_refused(tmp_path: Path) -> None:
+    package = build_package(tmp_path)
+    with pytest.raises(CaptureError, match="inside the capture package"):
+        _convert(package, package / "cloud.ply")

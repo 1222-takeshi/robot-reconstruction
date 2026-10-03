@@ -58,9 +58,12 @@ Thumbs.db
 
 # iPhone capture packages (personal camera imagery; never commit)
 *.rrcapture/
+*.rrcapture.zip
 capture-data/
 
 # Xcode per-user state and build output
 xcuserdata/
 DerivedData/
 *.xcuserstate
+*.xcresult/
+*.ipa

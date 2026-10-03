@@ -102,6 +102,7 @@ final class CaptureRecorder<Snapshot>: @unchecked Sendable {
         let unwritten = Set(enqueuedSampleIndices).subtracting(written)
         final.droppedSampleIndices = (final.droppedSampleIndices + unwritten).sorted()
         final.savedFrames = written.count
+        if written.isEmpty { recordFailure("no frames were saved") }
         let failure = self.failure
         let status = failure == nil ? "complete" : "incomplete"
         let manifest = makeManifest(final, status, failure)

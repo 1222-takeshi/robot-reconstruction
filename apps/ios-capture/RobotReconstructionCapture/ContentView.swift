@@ -14,6 +14,7 @@ struct RobotReconstructionCaptureApp: App {
 /// Minimal research capture UI: status, Start/Stop, counters, export.
 struct ContentView: View {
     @StateObject private var controller = CaptureController()
+    @State private var exportItem: ExportItem?
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -34,6 +35,9 @@ struct ContentView: View {
             .padding()
         }
         .onAppear { controller.onAppear() }
+        .sheet(item: $exportItem) { item in
+            ActivitySheet(items: [item.url])
+        }
     }
 
     private var statusPanel: some View {
@@ -61,6 +65,11 @@ struct ContentView: View {
                 .monospacedDigit()
             } else {
                 Text("This device cannot provide sceneDepth + smoothedSceneDepth. Capture is disabled.")
+            }
+            if let error = controller.sessionError {
+                Text(error).foregroundStyle(.red)
+            } else if controller.lidarSupported && !controller.sessionRunning {
+                Text("Waiting for camera frames (check camera permission)…")
             }
             phaseText
         }
@@ -108,13 +117,32 @@ struct ContentView: View {
             }
             Spacer()
             if case .completed(let capture) = controller.phase {
-                ShareLink(item: capture.url) {
+                Button {
+                    exportItem = ExportItem(url: capture.url)
+                } label: {
                     Label("Export", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.bordered)
             }
         }
     }
+}
+
+struct ExportItem: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+/// Standard iOS share sheet for the finished package directory (AirDrop, Save to Files).
+/// Only the user's choice sends data anywhere; nothing is uploaded automatically.
+struct ActivitySheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 /// Camera preview bound to the controller's single ARSession (never re-run here).

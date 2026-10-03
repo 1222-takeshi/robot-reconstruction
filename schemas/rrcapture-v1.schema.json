@@ -31,7 +31,8 @@
       "enum": [
         "complete",
         "incomplete"
-      ]
+      ],
+      "description": "the verifier accepts only complete; incomplete packages keep diagnostics (failure_reason) but are rejected"
     },
     "capture_started_at_utc": {
       "type": "string",
@@ -73,7 +74,8 @@
         "system_version": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "arkit": {
       "type": "object",
@@ -119,7 +121,7 @@
         "run_calls_during_recording": {
           "type": "integer",
           "const": 0,
-          "description": "ARSession.run calls after Start; the app never re-runs or resets during recording"
+          "description": "ARSession.run calls after Start; the app never re-runs or resets during recording; enforced by the verifier"
         },
         "interruptions_during_recording": {
           "type": "integer",

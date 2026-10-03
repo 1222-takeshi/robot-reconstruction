@@ -13,6 +13,9 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
         let recording: Bool
     }
 
+    /// Delivered on the main queue when the session itself fails (e.g. camera denied).
+    var onSessionFailure: ((String) -> Void)?
+
     static let requiredSemantics: ARConfiguration.FrameSemantics = [.sceneDepth, .smoothedSceneDepth]
 
     static var isSupported: Bool {
@@ -26,6 +29,9 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
     private let ciContext = CIContext(options: [.cacheIntermediates: false])
     private var recorder: CaptureRecorder<FrameSnapshot>?
     private var interruptions = 0
+    /// False once the session is interrupted/failed: no further frame enters the recorder.
+    private var acceptingFrames = true
+    private var forcedStopPosted = false
     private var lastStatusTime: TimeInterval = 0
     private var lastTracking: TrackingRecord?
 
@@ -53,6 +59,8 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
     func startRecording(writer: PackageWriter) {
         queue.async { [self] in
             interruptions = 0
+            acceptingFrames = true
+            forcedStopPosted = false
             let context = ciContext
             recorder = CaptureRecorder(writer: writer) { snapshot, sampleIndex in
                 try snapshot.encoded(sampleIndex: sampleIndex, context: context)
@@ -75,7 +83,7 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
         let tracking = TrackingRecord(camera: frame.camera, mapping: frame.worldMappingStatus)
-        if let recorder {
+        if let recorder, acceptingFrames {
             recorder.ingest(timestamp: frame.timestamp, hasDepth: FrameSnapshot.hasRequiredDepth(frame)) {
                 try FrameSnapshot(frame: frame)
             }
@@ -96,16 +104,22 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
     func sessionWasInterrupted(_ session: ARSession) {
         guard recorder != nil else { return }
         interruptions += 1
+        acceptingFrames = false
         postForcedStop("ARSession was interrupted; recording stopped to keep one continuous world frame")
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
+        let message = error.localizedDescription
+        DispatchQueue.main.async { [weak self] in self?.onSessionFailure?(message) }
         guard let recorder else { return }
+        acceptingFrames = false
         recorder.recordFailure("ARSession failed: \(error.localizedDescription)")
         postForcedStop("ARSession failed: \(error.localizedDescription)")
     }
 
     private func postForcedStop(_ message: String) {
+        guard !forcedStopPosted else { return }
+        forcedStopPosted = true
         DispatchQueue.main.async { [weak self] in self?.onForcedStop?(message) }
     }
 }
@@ -154,11 +168,18 @@ final class CaptureController: ObservableObject {
     private var lastDropped = 0
     private var dropHintUntil = Date.distantPast
     private var forcedStopNote: String?
+    /// Start stays disabled until the session actually delivers frames.
+    @Published private(set) var sessionRunning = false
+    @Published private(set) var sessionError: String?
 
     init() {
         phase = ARCaptureDriver.isSupported ? .idle : .unsupported
         driver.onStatus = { [weak self] status in self?.apply(status) }
         driver.onForcedStop = { [weak self] message in self?.forceStop(message) }
+        driver.onSessionFailure = { [weak self] message in
+            self?.sessionRunning = false
+            self?.sessionError = "ARSession failed: \(message)"
+        }
     }
 
     func onAppear() {
@@ -168,7 +189,7 @@ final class CaptureController: ObservableObject {
 
     var canStart: Bool {
         switch phase {
-        case .idle, .completed, .failed: return lidarSupported
+        case .idle, .completed, .failed: return lidarSupported && sessionRunning && sessionError == nil
         default: return false
         }
     }
@@ -193,8 +214,8 @@ final class CaptureController: ObservableObject {
             elapsed = 0
             phase = .recording
             driver.startRecording(writer: writer)
-            timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-                Task { @MainActor in self?.tick() }
+            timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
+                Task { @MainActor [weak self] in self?.tick() }
             }
         } catch {
             phase = .failed("Cannot create capture package: \(error.localizedDescription)")
@@ -210,9 +231,12 @@ final class CaptureController: ObservableObject {
         let context = ManifestContext(
             sessionID: sessionID, start: startDate ?? endDate, end: endDate,
             configuration: driver.configuration)
+        // Finalization hashes the whole package; keep running if the app is backgrounded.
+        let backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "rrcapture.finalize")
         driver.stopRecording { [weak self] recorder, interruptions in
             let outcome = Self.finalize(recorder, context: context, interruptions: interruptions)
-            DispatchQueue.main.async {
+            Task { @MainActor [weak self] in
+                defer { UIApplication.shared.endBackgroundTask(backgroundTask) }
                 guard let self else { return }
                 if case .completed(let capture) = outcome {
                     self.phase = .completed(capture.with(note: self.forcedStopNote))
@@ -257,6 +281,7 @@ final class CaptureController: ObservableObject {
     }
 
     private func apply(_ status: ARCaptureDriver.Status) {
+        sessionRunning = true
         trackingNormal = status.tracking.state == "normal"
         trackingText = [status.tracking.state, status.tracking.reason].compactMap { $0 }.joined(separator: ": ")
         guard phase == .recording, status.recording else {
@@ -292,8 +317,14 @@ final class CaptureController: ObservableObject {
     nonisolated static func capturesDirectory() throws -> URL {
         let documents = try FileManager.default.url(
             for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        let directory = documents.appendingPathComponent("Captures", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var directory = documents.appendingPathComponent("Captures", isDirectory: true)
+        try FileManager.default.createDirectory(
+            at: directory, withIntermediateDirectories: true,
+            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        // Camera imagery must not leave the device through iCloud/Finder backups.
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
         return directory
     }
 
