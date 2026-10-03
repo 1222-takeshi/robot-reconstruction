@@ -214,8 +214,8 @@ final class CaptureController: ObservableObject {
             elapsed = 0
             phase = .recording
             driver.startRecording(writer: writer)
-            timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
-                Task { @MainActor [weak self] in self?.tick() }
+            timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+                Task { @MainActor in self?.tick() }
             }
         } catch {
             phase = .failed("Cannot create capture package: \(error.localizedDescription)")
