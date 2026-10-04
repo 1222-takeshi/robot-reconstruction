@@ -33,17 +33,18 @@ def orbit(count: int, phase: float = 0.0) -> list:
     return poses
 
 
-def depth_fn(transform):
-    return scene_depth(transform, boxes=(ROBOT,))
-
-
-def make_world(tmp_path: Path, monkeypatch, frames: int = 40) -> dict:
+def make_world(
+    tmp_path: Path, monkeypatch, frames: int = 40, depth_size=(16, 12)
+) -> dict:
     capture_dir = tmp_path / "capture-data"
     capture_dir.mkdir()
     config = common.load_config()
     for index, (key, uuid) in enumerate(UUIDS.items()):
         built = build_package(
-            tmp_path / f"build-{key}", orbit(frames, 7.0 * index), depth_fn=depth_fn
+            tmp_path / f"build-{key}",
+            orbit(frames, 7.0 * index),
+            depth_fn=lambda t: scene_depth(t, boxes=(ROBOT,), depth_size=depth_size),
+            depth_size=depth_size,
         )
         rewrite(built, edit_session=lambda s, u=uuid: s.update(session_id=u))
         package = capture_dir / f"{uuid}.rrcapture"
