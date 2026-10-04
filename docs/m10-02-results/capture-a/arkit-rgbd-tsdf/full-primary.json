@@ -1,0 +1,120 @@
+{
+  "artifact_hashes": {
+    "camera_poses": {
+      "bytes": 89633,
+      "sha256": "878d59b647139f0051c7f8b47771a84c60b83f6cde92267bdca112c9cd4789cd"
+    },
+    "dense_points": {
+      "unavailable": "TSDF product is the mesh"
+    },
+    "logs": {
+      "bytes": 96,
+      "sha256": "09eede4d5ca59efcdc2f7a6ecf1b5f9b1ccbaa0eb952a689af425d98e30df715"
+    },
+    "mesh": {
+      "bytes": 13843517,
+      "sha256": "e9204aed8044117e08e732b35d15522fdd483092cad54d966ff4b1c7721dde35"
+    },
+    "sparse_points": {
+      "unavailable": "no sparse stage"
+    }
+  },
+  "candidate_id": "A-candidate/arkit-rgbd-tsdf/full/primary",
+  "candidate_manifest_sha256": "5be3be5ae72b1ab28fd1d98efd7628ac81b003087a47f63f21a04c9776246f44",
+  "capture": "capture-a",
+  "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+  "coordinate_frame": "ARKIT_WORLD",
+  "evaluation_frame": {
+    "fitted_scale": 1.0,
+    "method": "identity (ARKIT_WORLD)",
+    "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+    "paired_cameras": 420,
+    "pose_alignment_rms_m": 0.0,
+    "rotation_residual_deg_median": 0.0,
+    "scale_free_fitted_scale": 1.0
+  },
+  "frozen_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "input_tier": "full",
+  "input_views": 420,
+  "label": "A",
+  "method": {
+    "commit": "e9d8ab82cf1e38d7b276710225605b154d377384",
+    "name": "arkit-rgbd-tsdf",
+    "version": "primary"
+  },
+  "metrics": {
+    "density_comparable": true,
+    "finite_points": 24350,
+    "geometry_source": "mesh",
+    "mesh": {
+      "boundary_edge_count": 1099,
+      "degenerate_face_fraction": 0.0,
+      "nonmanifold_edge_fraction": 0.0,
+      "roi_face_count": 25731
+    },
+    "mesh_count": 377466,
+    "mesh_face_count": 716442,
+    "nonfinite_points": 0,
+    "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 2,
+      "isolated_voxel_fraction": 0.001318,
+      "largest_component_fraction": 0.973641,
+      "normalized_voxel_count": 3035,
+      "occupied_voxels": {
+        "0.005": 3035,
+        "0.01": 865
+      },
+      "raw_density": {
+        "local_thickness_mm_p50_p90": [
+          0.2404,
+          0.8429
+        ],
+        "noise_voxels": 570,
+        "points_per_voxel_p10_p50_p90": [
+          2.4000000000000057,
+          13.0,
+          22.0
+        ]
+      },
+      "robust_extent_m_p1_p99": [
+        0.200733,
+        0.087975,
+        0.225291
+      ],
+      "sector_coverage_fraction": 0.666667,
+      "significant_component_count": 2
+    },
+    "robot_band_points": 10828,
+    "roi_point_fraction": 0.996468,
+    "roi_points": 24264
+  },
+  "notes": "camera poses are the native ARKit poses (placement residual is 0 by construction)",
+  "registered_views": 420,
+  "renders": {
+    "back_neg_z.png": "a21c597f2ffa0be88b41200f7edc6f07d97752a3aa0b566fd8e9c69da566694d",
+    "front_pos_z.png": "99e05224ea776b0d20ba06af239b0e3c27c9f5ed5a0dac3ba4211faa01c0fee6",
+    "overview.png": "08f93d036458262fdac97bfa35ce5e550c8eb650d8daa70d8f8f49ba9c3fdf08",
+    "side_neg_x.png": "3a75cafdc3f54d46a8b8ec8db606d95b615329cd04cd4dfa9357a612347dec2c",
+    "side_pos_x.png": "7f7741209dca5cb26cf17d884f79b888c7527e09c8eaec1b325fac57fa499ac9",
+    "slice_020mm.png": "ad40114bc0a0baa7e6f718fd78caabb5c95ff049dd0521e5726e9970c39faabb",
+    "slice_050mm.png": "3cb6b8c3dea3105a19769bd0f2fc689ab84ef7e9bd63838bc2c3ad64dedbf7c2",
+    "slice_080mm.png": "b1ba5737693d6a316f9fbd9adb5f71e910bfaf0d146b350e87cbe7537c1ab572",
+    "slice_110mm.png": "dbdaf6221ea62cc0dc5cfb050ef464a1447babf9ae23484c8f8e5843f6aaacca",
+    "top.png": "e7485058e54bb740cb1542cf775a6c63fe60f81881479314211f80a88e99c5f9"
+  },
+  "result_version": "m10-result-v1",
+  "runtime": {
+    "gpu_time_s": {
+      "unavailable": "CPU only"
+    },
+    "peak_cpu_ram_mb": 868.0,
+    "peak_vram_mb": {
+      "unavailable": "CPU only; no GPU used"
+    },
+    "wall_clock_s": 2.117
+  },
+  "scale_class": "METRIC_NATIVE",
+  "status": "COMPLETED",
+  "view_fraction": 1.0
+}
