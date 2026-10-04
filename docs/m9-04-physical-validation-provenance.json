@@ -2,7 +2,7 @@
   "record_version": "m9-04-physical-validation-provenance-v1",
   "issue": "https://github.com/1222-takeshi/robot-reconstruction/issues/124",
   "pull_request": "https://github.com/1222-takeshi/robot-reconstruction/pull/125",
-  "state": "pre-validation; not frozen; awaiting physical protocol v2 primary capture",
+  "state": "frozen after independent physical protocol v2 PASS; Capture A/B retrospective evaluation not yet run",
   "metric_baseline_commit": "aab909ccfe9469224ffe72d64e2ea8268c7333ac",
   "metric_files_sha256": {
     "scripts/rrcapture_consistency_v2.py": "e3246f0e49449d5028a53387dcd948af324e06661c19610dc8ad0b88d3e49deb",
@@ -43,6 +43,168 @@
     "retake_policy": "documented operational failure only; never metric PASS/FAIL/INCONCLUSIVE",
     "minimum_occlusion_fraction_unchanged": 0.05
   },
-  "physical_protocol_v2_capture": null,
-  "final_freeze": null
+  "physical_protocol_v2_capture": {
+    "physical_protocol_version": 2,
+    "protocol_commit": "f3bf4474ce2acdba0e8db01ba3b67b3489972fd2",
+    "session_uuid": "54e6649e-f1b9-45c2-bb4a-bdab47ecc162",
+    "capture_hash_definition": "SHA-256 of checksums.sha256",
+    "capture_hash_sha256": "4b992b4be2c97b49cdc8930b1463463804c764c3f61a0b1d567657fce047d0ff",
+    "device_export_checksum_listing_identical": true,
+    "package_preservation": "read-only; git-ignored",
+    "saved_frames": 83,
+    "duration_s": 16.523,
+    "dropped": 0,
+    "skipped": 0,
+    "tracking_normal_frames": 83,
+    "interruptions": 0,
+    "operator_pre_start_checks_and_attempt_log": {
+      "source": "user reply in current session",
+      "reply": "はい、確認して1回撮影した",
+      "pre_start_A_hidden_B_revealed_at_least_90deg": true,
+      "objects_static": true,
+      "primary_attempts": 1,
+      "basis": "operator confirmation; not inferred from metric/pose"
+    },
+    "physical_validation_result": "PASS",
+    "result_status": "independent physical PASS under the precommitted reported occlusion proxy; operator confirmation and visibility audit complete",
+    "verifier_result": "PASS",
+    "metric_v1_result": "PASS",
+    "metric_v2_result": "PASS",
+    "occluded_fraction_all_valid": 0.06353471439715698,
+    "visible_contradiction_fraction": 0.002938726397630507,
+    "counts": {
+      "attempted": 72629,
+      "consistent": 43089,
+      "contradiction": 127,
+      "invalid": {
+        "behind_camera": 0,
+        "invalid_target_depth": 0,
+        "low_target_confidence": 4513,
+        "outside_image": 21968
+      },
+      "occluded": 2932
+    },
+    "visible_count": 43216,
+    "supported_directed_pairs": 26,
+    "negative_controls": {
+      "transpose_pose": {
+        "result": "FAIL",
+        "visible_contradiction_fraction": 0.6615272802782537
+      },
+      "translate_alternate_5cm": {
+        "result": "FAIL",
+        "visible_contradiction_fraction": 0.5299694553532469
+      }
+    },
+    "wrong_convention_median_abs_residual_m": {
+      "arkit": 0.002489201563469351,
+      "control_mirror_u": 0.03964087689590659,
+      "control_flip_v": 0.06738263531169486
+    },
+    "diagnostic_limitations": [
+      "OCCLUDED fraction is the locked metric operational proxy, not independent ground-truth labels for every sample.",
+      "Pixel audit reproduces all shipped pair class counts; small negative residuals also occur on planar surfaces.",
+      "Optical-axis view-angle range does not itself measure orbit angle around the occluder."
+    ],
+    "reports_directory_git_ignored": "capture-data/out/54e6649e-physical-protocol-v2 (main worktree)",
+    "python_version": "3.12.15 (main, Oct  1 2026, 20:49:34) [Clang 22.1.3 ]",
+    "report_sha256": {
+      "verifier": "b92d2751df2d206e6a69eab1863ceb9eeea4f4f5d597a3b4e710e8a05cc566cf",
+      "v1": "102c5a6a3380100db4be2ea71016b94a0d1f020c0e30711be8077b43613de595",
+      "v2": "21c2ddd3a729c92ff04e5592485eee368947438b254a572cd9f7904618dc12f6",
+      "v2-transpose": "dc7ac35b4c76401cefdea331590bcf81e92cd25131ffac38c2218642de745e0e",
+      "v2-translation": "43b04b67db45a91401ca674fd26f96271dcb7da2532ff1f7fb132e24d47190c5"
+    },
+    "audit_script_sha256": "ee4b93dd0a45ffff2ab4bad1a554a1c1a4715b93307628b003622e1e1d1bcd1b",
+    "point_audit_sha256": "552b48a93d418c713489cb7f3449544bc75023dcef0dce70bb69bacdd555ff8f",
+    "duration_definition": "session capture_ended_at_utc minus capture_started_at_utc",
+    "ar_duration_seconds": 16.40669858399633,
+    "visibility_audit": {
+      "all_shipped_pair_class_counts_reproduced": true,
+      "physical_occlusion_example": {
+        "source_frame": 0,
+        "target_frame": 30,
+        "source_depth_pixel": [
+          116,
+          56
+        ],
+        "target_depth_pixel": [
+          118,
+          118
+        ],
+        "residual_m": -0.26779027337680816,
+        "class": "OCCLUDED",
+        "interpretation": "source-visible box point is behind the opaque bag in target RGB"
+      },
+      "material_occluded_surface_contradiction_evidence": "none found in audited contradiction clusters; not an exhaustive ground-truth guarantee",
+      "main_contradiction_cluster": "75 samples from frame 80 to 20 on visible wall/doorframe near image edge; residuals near +0.02 m",
+      "review": "three read-only perspectives; scientific and geometry reviews support PASS; provenance corrections addressed"
+    },
+    "evaluation_invocation_record": {
+      "python": "3.12.15 (main, Oct  1 2026, 20:49:34) [Clang 22.1.3 ]",
+      "executable": "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+      "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+      "commands": {
+        "verifier": [
+          "scripts/verify_rrcapture.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture"
+        ],
+        "v1": [
+          "scripts/rrcapture_consistency.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "--config",
+          "configs/rrcapture-consistency-v1.json"
+        ],
+        "v2": [
+          "scripts/rrcapture_consistency_v2.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "--config",
+          "configs/rrcapture-consistency-v2.json"
+        ],
+        "v2-transpose": [
+          "scripts/rrcapture_consistency_v2.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "--config",
+          "configs/rrcapture-consistency-v2.json",
+          "--perturb",
+          "transpose_pose"
+        ],
+        "v2-translation": [
+          "scripts/rrcapture_consistency_v2.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "--config",
+          "configs/rrcapture-consistency-v2.json",
+          "--perturb",
+          "translate_alternate_5cm"
+        ]
+      }
+    },
+    "evaluation_invocation_record_sha256": "32654304ddd8346e4d8de3abc317ef0c4a28713cae5c3c5a3c3fb6253edcb235",
+    "pixel_audit_script_path_git_ignored": "capture-data/out/54e6649e-physical-protocol-v2/physical-point-audit.py (main worktree)",
+    "pixel_audit_invocation_record": {
+      "kind": "diagnostic only; no acceptance override",
+      "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+      "command": "PYTHONPATH=. uv run --python 3.12 python /Users/takeshimiura/workspace/robot-reconstruction/capture-data/out/54e6649e-physical-protocol-v2/physical-point-audit.py",
+      "script_sha256": "ee4b93dd0a45ffff2ab4bad1a554a1c1a4715b93307628b003622e1e1d1bcd1b"
+    }
+  },
+  "final_freeze": {
+    "recorded_at_utc": "2026-10-04T08:10:12.183868+00:00",
+    "implementation_commit": "aab909ccfe9469224ffe72d64e2ea8268c7333ac",
+    "metric_files_sha256": {
+      "scripts/rrcapture_consistency_v2.py": "e3246f0e49449d5028a53387dcd948af324e06661c19610dc8ad0b88d3e49deb",
+      "configs/rrcapture-consistency-v2.json": "b480f6eccab6d0db46ec450912b3d01b39ca6a46c34e5c889fd6c032158cc949",
+      "scripts/rrcapture_consistency.py": "1368d265c89f4f2b29aea9ace8bdb01d721b9f03dadaabb5cc2aa727b8705793",
+      "configs/rrcapture-consistency-v1.json": "2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44"
+    },
+    "physical_protocol_version": 2,
+    "physical_protocol_commit": "f3bf4474ce2acdba0e8db01ba3b67b3489972fd2",
+    "physical_validation_session_uuid": "54e6649e-f1b9-45c2-bb4a-bdab47ecc162",
+    "physical_validation_capture_hash_sha256": "4b992b4be2c97b49cdc8930b1463463804c764c3f61a0b1d567657fce047d0ff",
+    "physical_validation_result": "PASS",
+    "locked_scope": "implementation and shared validation dependencies, all config values, T=0.02 m, acceptance/support thresholds, bidirectional semantics, pair policy, negative controls, physical protocol v2",
+    "freeze_record_commit_location": "Git history of this record; exact record commit also published in Issue #124 before retrospective A/B evaluation",
+    "historical_attempt_1_result": "INCONCLUSIVE; retained",
+    "retrospective_scope": "Capture A/B only after this record is committed; supplemental, not independent validation"
+  }
 }
