@@ -1,0 +1,43 @@
+{
+  "schema_version": "rrcapture-consistency-v2",
+  "description": "Precommitted visibility-aware consistency thresholds for scripts/rrcapture_consistency_v2.py (M9-04). Chosen from synthetic geometry, binomial statistics and the M9-02 (v1) design only; robot Captures A/B were not used. Do not tune per capture; change only through a new config version.",
+  "rationale": {
+    "visibility.tolerance_m": "0.02 m retained from v1 within_tolerance_m; not derived from any robot capture",
+    "min_confidence / pixel_stride / pair_gaps / pair_start_step / level_* / plane_band_m": "unchanged from v1 (M9-02) so v2 differs from v1 only in visibility semantics and acceptance",
+    "min_pair_valid_fraction": "0.2 = v1 min_pair_overlap: a pair is eligible when >= 20% of attempted reprojections land on valid target depth",
+    "min_pair_visible_count": "100 visible comparisons per supported pair: binomial standard error of a per-pair fraction <= 5%",
+    "min_visible_count": "2000 pooled visible comparisons: standard error <= 0.7% at p = 0.90 and <= 0.5% at p = 0.05, resolving both fraction thresholds",
+    "min_pairs": "5 supported pairs, as v1 min_pairs",
+    "visible_consistency_fraction_min": "0.90 = v1 reprojection_within_fraction_min applied to the visible denominator (occluded excluded); exact synthetic scenes reach >= 0.996",
+    "visible_contradiction_fraction_max": "0.05: nearest-pixel quantization at depth edges yields 0.29-0.45% false contradictions on exact synthetic scenes (>= 10x margin); a synthetic free-space violation (object present in only half the frames) yields 14.9%",
+    "control_median_ratio_min / discrimination_floor_m": "unchanged from v1: wrong conventions must be >= 3x worse in median |r| or the result is inconclusive",
+    "level_spread_m_max / plane_tilt_deg_max / plane_rms_m_max / min_plane_fraction": "unchanged from v1"
+  },
+  "depth_stream": "depth_raw",
+  "min_confidence": 2,
+  "pixel_stride": 4,
+  "pair_gaps": [5, 15, 30, 60],
+  "pair_start_step": 20,
+  "level_frame_step": 5,
+  "level_bin_m": 0.002,
+  "level_search_m": 0.05,
+  "min_level_points": 50,
+  "plane_band_m": 0.015,
+  "visibility": {
+    "tolerance_m": 0.02
+  },
+  "thresholds": {
+    "min_pairs": 5,
+    "min_pair_valid_fraction": 0.2,
+    "min_pair_visible_count": 100,
+    "min_visible_count": 2000,
+    "visible_consistency_fraction_min": 0.9,
+    "visible_contradiction_fraction_max": 0.05,
+    "control_median_ratio_min": 3.0,
+    "discrimination_floor_m": 0.001,
+    "level_spread_m_max": 0.015,
+    "plane_tilt_deg_max": 2.0,
+    "plane_rms_m_max": 0.01,
+    "min_plane_fraction": 0.05
+  }
+}

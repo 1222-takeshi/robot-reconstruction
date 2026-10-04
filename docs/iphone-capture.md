@@ -269,3 +269,64 @@ Package digest `fef66ed48a3956f7f20c571797549925317ed5a56317e4fe0e9b70ef84a1682e
 config sha256 `2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44`.
 The capture itself is not committed (personal imagery), so this is a recorded
 reference rather than a re-runnable test.
+
+## Visibility-aware consistency (v2, M9-04)
+
+`rrcapture-consistency-v1` counts every residual beyond 2 cm against the
+capture, so legitimate occlusion in 360° object scans fails it (M9-03 robot
+capture: `reprojection_within_fraction` 0.846 < 0.90; that FAIL stands).
+`scripts/rrcapture_consistency_v2.py` with `configs/rrcapture-consistency-v2.json`
+adds a visibility model; v1 is unchanged and remains available.
+
+For each source-frame point reprojected into a target frame,
+`r = z_obs − z_pred` with fixed `T = 0.02 m` (the v1 tolerance):
+
+| class | rule | meaning |
+| --- | --- | --- |
+| CONSISTENT | \|r\| ≤ T | target depth agrees with the predicted surface |
+| OCCLUDED | r < −T | target sees a nearer surface; the source point may be hidden |
+| CONTRADICTION | r > +T | target sees farther: the predicted point sits in observed-empty space |
+| INVALID | — | behind camera, outside image, invalid or low-confidence target depth (counted per reason, never folded into another class) |
+
+`visible = consistent + contradiction`. Reported: attempted / valid / per-class
+counts, fractions over all valid and over visible, per-pair gap, baseline and
+view angle, and source filtering statistics.
+
+Precommitted acceptance (rationale per value is in the config `rationale`):
+
+- **insufficient evidence → INCONCLUSIVE**: fewer than 5 supported pairs (≥ 100
+  visible comparisons each) or fewer than 2000 pooled visible comparisons;
+- **visible_consistency_fraction ≥ 0.90** and **visible_contradiction_fraction ≤ 0.05**;
+- **arkit_best_fitting_convention**: the documented convention must fit at
+  least as well as u-mirror / v-flip; controls ≥ 3× worse or INCONCLUSIVE (v1 rule);
+- horizontal level, spread, tilt and RMS checks reused unchanged from v1.
+
+A depth-discontinuity exclusion was evaluated on synthetic scenes and rejected:
+a 3×3 depth-range test also discards smooth oblique surfaces (S1 lost 95 % of
+valid comparisons), while without it nearest-pixel edge effects cause only
+0.29–0.45 % false contradictions.
+
+Synthetic suite (`tests/test_rrcapture_consistency_v2.py`, 256×192 depth):
+S1 visible scene PASS; S2 foreground occluder → OCCLUDED (≈15 %), contradiction
+< 1 %, PASS (v1 FAILs the same scene); S3 object present in only half the frames
+→ contradiction ≈ 15 %, FAIL; S4–S6 u-mirror / v-flip / transposed pose FAIL;
+S7 no overlap and S8 too few visible comparisons INCONCLUSIVE; S9 invalid depth
+tracked separately; S10 byte-identical output across processes.
+
+**Scientific leakage rule.** The M9-03 robot capture (A) motivated v2 and the
+upside-down robot capture (B) was taken after the v1 failure, so neither is
+validation data for v2; both are evaluated only after v2 is frozen. The
+independent real-world validation is a new simple scene captured after the
+thresholds above were fixed:
+
+- static floor or table, a rigid box, a deliberate foreground occluder that
+  hides part of the box/background from some viewpoints, and asymmetric printed
+  text; one continuous session, about 10–20 s, moving around the occluder.
+- run `verify_rrcapture.py`, `rrcapture_consistency.py` (v1) and
+  `rrcapture_consistency_v2.py`; v2 must PASS with thresholds unchanged. If it
+  fails, diagnose and stop.
+
+**Reproducibility.** Reports are byte-identical for the same inputs and Python
+version. Python 3.12 changed float `sum()` to compensated summation, so values
+can differ in the last ulp between 3.10 and 3.12; the v1 regression test
+compares reports canonicalised to 12 significant digits.
