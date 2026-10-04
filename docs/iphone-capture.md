@@ -10,6 +10,8 @@ ARKit world frame. Reconstruction happens offline.
 - Schema: `schemas/rrcapture-v1.schema.json` (session.json + frame record)
 - Verifier: `scripts/verify_rrcapture.py` (stdlib only, Python >= 3.10; macOS and WSL)
 - Point-cloud smoke test: `scripts/rrcapture_to_pointcloud.py` (stdlib only)
+- Coordinate-consistency check: `scripts/rrcapture_consistency.py` with
+  precommitted thresholds in `configs/rrcapture-consistency-v1.json`
 
 ## Build and run (Mac + Xcode)
 
@@ -191,16 +193,37 @@ they test), so the convention is validated on real data:
    L-shaped marker). Move slowly with clear yaw changes; keep tracking normal.
    Hold the phone in portrait (the JPEG and camera frame stay sensor-landscape).
 2. Verify the package; generate a single-frame and an accumulated cloud.
-3. Numeric checks: floor points have world Y below every camera Y; points lie
-   in front of the camera (negative camera Z, i.e. along the −Z column of
-   `camera_transform`); the floor's world-Y spread across frames is about 1 cm or
-   less; camera positions move in the physically executed direction.
+3. Numeric checks: run the consistency tool (exit 0 pass, 1 fail,
+   3 inconclusive, 4 error):
+
+   ```bash
+   python3 scripts/rrcapture_consistency.py capture-data/<id>.rrcapture \
+     --output capture-data/out/<id>-consistency.json
+   ```
+
+   It uses frames with normal tracking and checks, against the precommitted
+   v1 thresholds:
+   - cross-frame depth reprojection (frame j's points projected into frame i's
+     depth) under the documented convention: median ≤ 10 mm and ≥ 90 % of
+     residuals within 2 cm;
+   - the same under control conventions (u mirrored, v flipped) must be at
+     least 3× worse, otherwise the result is `inconclusive` (too little
+     parallax or 3D structure — a single plane is mirror-symmetric and cannot
+     discriminate);
+   - the dominant horizontal level is below every camera, varies ≤ 15 mm across
+     frames, and its plane fit tilts ≤ 2° from world +Y with RMS ≤ 10 mm
+     (`inconclusive` when no horizontal plane dominates).
+
+   Nearest-pixel depth lookup at ARKit's 256×192 resolution has a quantization
+   floor of about 3 mm on exact synthetic data, so a few millimetres of median
+   residual is expected even for perfect data. Thresholds are not tuned per
+   capture; change them only through a new config version.
 4. Visual checks (any PLY viewer): planes coincide and floor is horizontal,
    walls vertical, no doubled geometry, and the asymmetric object/text is
    **not mirrored**. Optionally reproject points through K into the RGB frame
    to confirm u/v orientation.
-5. Record observations (including the 0.5 pixel-centre assumption) in the
-   Issue. If geometry is mirrored or doubled, stop and diagnose the convention
+5. Record the consistency report digest and observations (including the
+   0.5 pixel-centre assumption) in the Issue. If geometry is mirrored or doubled, stop and diagnose the convention
    instead of guessing axis flips.
 
 ## Privacy
@@ -213,3 +236,12 @@ uses `completeUntilFirstUserAuthentication` file protection. `device.model_ident
 string (e.g. `iPhone16,1`), not a unique device identifier. Captures contain
 camera imagery of whatever is in view; treat them as personal data and keep
 them out of git.
+
+## Reference result (M9-01 smoke capture)
+
+iPhone 17 Pro, iOS 26.5.2, 29.4 s static indoor scene (wall, floor, box,
+mouse), 148 saved frames, 0 dropped. `rrcapture_consistency.py` with
+`rrcapture-consistency-v1`: **pass** — reprojection median 3.1 mm (98.6 %
+within 2 cm) vs controls u-mirror 77.7 mm and v-flip 29.2 mm over 26 pairs;
+floor level −0.697 m below all cameras, spread 10 mm, tilt 0.33°, RMS 3.4 mm.
+The capture itself is not committed.
