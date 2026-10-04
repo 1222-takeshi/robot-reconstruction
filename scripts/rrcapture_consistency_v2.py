@@ -378,6 +378,7 @@ def reprojection(frames: list[Frame], config: dict) -> dict:
         result[name] = {
             "pairs": len(per_pair),
             "supported_pairs": len(supported),
+            "dropped_unsupported_pairs": len(per_pair) - len(supported),
             "counts": counts,
             "counts_all_eligible": _pool(per_pair),
             **_fractions(counts),
@@ -400,7 +401,34 @@ def reprojection(frames: list[Frame], config: dict) -> dict:
             stats[name] += value
     stats["source_frames"] = len(sources)
     result["source_filtering_arkit"] = stats
+    result["loop_closure_diagnostic"] = loop_closure(frames, config, cache)
     return result
+
+
+def loop_closure(frames: list[Frame], config: dict, cache: dict) -> dict:
+    """Report-only (never gates): first frames vs last frames, both directions.
+
+    Depth reprojection is weakly sensitive to lateral drift (see docs), so the
+    start/end comparison of a closed loop is reported for human review.
+    """
+    n = len(frames)
+    count = min(5, n // 4)
+    pairs = []
+    for i in range(count):
+        a, b = i, n - 1 - i
+        if b - a > max(config["pair_gaps"]):
+            pairs += [(a, b), (b, a)]
+    per_pair = [
+        evaluate_pair(frames, pair, CONVENTIONS["arkit"], config, cache)
+        for pair in pairs
+    ]
+    counts = _pool(per_pair)
+    return {
+        "gates_result": False,
+        "pairs": [p["pair"] for p in per_pair],
+        "counts": counts,
+        **_fractions(counts),
+    }
 
 
 def evaluate(reproj: dict, level: dict, thresholds: dict) -> tuple[str, list, list]:
@@ -420,14 +448,16 @@ def evaluate(reproj: dict, level: dict, thresholds: dict) -> tuple[str, list, li
             f" visible), {visible} visible comparisons (need "
             f"{thresholds['min_visible_count']})"
         )
-    elif arkit["occluded_fraction_all_valid"] > thresholds["max_occluded_fraction"]:
-        inconclusive.append(
-            f"occlusion dominates: occluded fraction "
-            f"{arkit['occluded_fraction_all_valid']:.3f} > "
-            f"{thresholds['max_occluded_fraction']} of valid comparisons, so the "
-            "visible minority cannot vouch for the capture"
-        )
-    if not inconclusive:
+    else:
+        # Occlusion dominance only prevents PASS: strong contradiction evidence
+        # among the visible comparisons still FAILs.
+        if arkit["occluded_fraction_all_valid"] > thresholds["max_occluded_fraction"]:
+            inconclusive.append(
+                f"occlusion dominates: occluded fraction "
+                f"{arkit['occluded_fraction_all_valid']:.3f} > "
+                f"{thresholds['max_occluded_fraction']} of valid comparisons, so "
+                "the visible minority cannot vouch for the capture"
+            )
         consistency = arkit["visible_consistency_fraction"]
         contradiction = arkit["visible_contradiction_fraction"]
         check(

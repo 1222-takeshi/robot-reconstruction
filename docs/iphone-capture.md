@@ -301,9 +301,11 @@ angle, and source filtering statistics.
 Precommitted acceptance (rationale per value is in the config `rationale`;
 none was derived from the robot captures):
 
-- **INCONCLUSIVE** when evidence is insufficient: fewer than 5 supported pairs,
-  fewer than 2000 pooled visible comparisons, or occlusion dominating (more than
-  50 % of valid comparisons OCCLUDED — an a-priori majority rule);
+- **INCONCLUSIVE** when evidence is insufficient: fewer than 5 supported pairs
+  or fewer than 2000 pooled visible comparisons (no checks are evaluated); or
+  occlusion dominating (more than 50 % of valid comparisons OCCLUDED — an
+  a-priori majority rule), which prevents PASS but still lets the checks below
+  FAIL on strong contradiction;
 - **visible_contradiction_fraction ≤ 0.05** (equivalently
   visible_consistency_fraction ≥ 0.95; the two are complements on the visible
   denominator, and v1's 0.90 over all valid comparisons is not comparable);
@@ -312,9 +314,12 @@ none was derived from the robot captures):
 - horizontal level, spread, tilt and RMS checks reused unchanged from v1.
 
 Synthetic evidence (`tests/test_rrcapture_consistency_v2.py`, 256×192 depth,
-bidirectional):
+bidirectional). The *expected* column is asserted by the tests; the
+*observed* percentages come from a development sweep and are informational
+(the tests assert looser bounds). The 0.05 cap was placed after seeing these
+synthetic sweeps — synthetic data only, never the robot captures:
 
-| scene | expected | observed |
+| scene | expected (asserted) | observed (informational) |
 | --- | --- | --- |
 | S1 fully visible | PASS | contradiction 0.35 % |
 | S2 foreground occluder | PASS, hidden → OCCLUDED | occluded 13 %, contradiction 0.34 % (v1 FAILs this scene) |
@@ -328,10 +333,20 @@ bidirectional):
 | alternate-frame forward misregistration 1 / 2 / 5 cm | PASS / FAIL / FAIL | 1.4–2 % / 8–13 % / 42 % |
 | depth scale error 2 % / 5 % | PASS / FAIL | 1.6–1.9 % / 13–24 % |
 | shipped default sampling, 66-frame walk with occluder | PASS | |
+| 66-frame walk: frames 30–39 shifted 5 cm laterally | PASS (known limitation) | pooled contradiction 1.4 %, worst pair 8 % |
+| 66-frame walk: lateral drift 1 mm/frame (6.5 cm at end) | PASS (known limitation) | pooled contradiction 1.7 % |
 
 Operating envelope: with T = 2 cm and a 5 % cap the gate assumes real depth
-noise well below 1 cm and detects misregistration of about 2 cm or a 5 % scale
-error; 1 cm / 2 % errors are below detection. Binomial standard errors quoted
+noise well below 1 cm and detects forward misregistration of about 2 cm or a
+5 % scale error; 1 cm / 2 % errors are below detection. Because each error lands
+OCCLUDED in one direction and CONTRADICTION in the other, only about half of
+the erroneous comparisons count against the capture. **Known limitation:**
+depth reprojection is weakly sensitive to lateral translation (a lateral shift
+over a smooth surface barely changes depth), so localized segment corruption
+and slow lateral drift can PASS (pinned by
+`test_documented_limitation_lateral_segment_and_drift`). A report-only
+`loop_closure_diagnostic` (first vs last frames, both directions; never gates)
+is included for human review of drift; per-pair sampling is unchanged from v1. Binomial standard errors quoted
 for the support counts assume independent samples and are optimistic for
 spatially correlated pixels. A 3×3 depth-discontinuity exclusion was tried on
 synthetic scenes during development and rejected because it also discards
@@ -365,7 +380,9 @@ protocol:
   negative controls (`--perturb transpose_pose`, `--perturb
   translate_alternate_5cm`) must not PASS;
 - if v2 FAILs or is INCONCLUSIVE, diagnose and stop: no threshold change and no
-  robot retrospective evaluation.
+  robot retrospective evaluation. A FAIL caused by real depth noise exceeding
+  the synthetic envelope (σ ≈ 1 cm already fails) means v2 is **not validated**
+  for real iPhone captures; it says nothing about capture corruption.
 
 The freeze commit and the SHA-256 of the v2 script and config are recorded in
 #124 before the physical capture.

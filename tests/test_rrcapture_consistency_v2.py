@@ -419,7 +419,8 @@ def test_in_memory_negative_controls_do_not_pass(tmp_path, perturbation) -> None
     before = (package / "checksums.sha256").read_bytes()
     report = v2.check_package(package, _config(tmp_path), perturbation)
     assert report["negative_control"] is True
-    assert report["status"] != "pass"
+    assert report["status"] == "fail"
+    assert "visible_contradiction_fraction" in _failed(report)
     assert (package / "checksums.sha256").read_bytes() == before
 
 
@@ -456,3 +457,66 @@ def test_shipped_sampling_config_on_long_sequence(tmp_path: Path) -> None:
         report["inconclusive_reasons"],
     )
     assert set(_arkit(report)["gap_distribution"]) == {"5", "15", "30", "60"}
+
+
+@pytest.mark.parametrize(
+    ("case", "offset"),
+    [
+        ("segment_frames_30_39_lateral_5cm", lambda i: 0.05 if 30 <= i < 40 else 0.0),
+        ("linear_lateral_drift_1mm_per_frame", lambda i: 0.001 * i),
+    ],
+)
+def test_documented_limitation_lateral_segment_and_drift(
+    tmp_path, case, offset
+) -> None:
+    """KNOWN LIMITATION (docs, Operating envelope): depth reprojection is weakly
+    sensitive to lateral translation, so a 5 cm lateral shift of 10/66 frames
+    or 1 mm/frame lateral drift still PASSes with the shipped config. This test
+    pins that behaviour so a future change in sensitivity is noticed."""
+    walk = tuple(
+        pose(
+            -30 + i,
+            -28 + 6 * math.sin(i / 7),
+            (0.6 * math.sin(i / 20) + offset(i), 1.3, 0.8 + 0.2 * math.cos(i / 15)),
+        )
+        for i in range(66)
+    )
+    true_walk = tuple(
+        pose(
+            -30 + i,
+            -28 + 6 * math.sin(i / 7),
+            (0.6 * math.sin(i / 20), 1.3, 0.8 + 0.2 * math.cos(i / 15)),
+        )
+        for i in range(66)
+    )
+    true_of = {json.dumps(r): t for r, t in zip(walk, true_walk)}
+    package = build_package(
+        tmp_path,
+        walk,
+        rgb_size=RGB,
+        depth_size=DEPTH,
+        k=K,
+        confidence_fn=lambda i: 2,
+        depth_fn=lambda r: scene_depth(
+            true_of[json.dumps(r)], ROOM, RGB, DEPTH, K, boxes=(OCCLUDER,)
+        ),
+    )
+    report = v2.check_package(package, v2.DEFAULT_CONFIG)
+    assert report["status"] == "pass", case
+
+
+def test_loop_closure_diagnostic_is_report_only(tmp_path: Path) -> None:
+    report = _status(tmp_path)
+    loop = report["reprojection"]["loop_closure_diagnostic"]
+    assert loop["gates_result"] is False
+    assert all(c["name"] != "loop_closure" for c in report["checks"])
+    assert loop["counts"]["attempted"] >= 0
+
+
+def test_occlusion_majority_does_not_hide_strong_contradiction(tmp_path: Path) -> None:
+    """Dominant occlusion blocks PASS but must not turn a FAIL into INCONCLUSIVE."""
+    package = _package(tmp_path, boxes_for=lambda i: (OCCLUDER,))
+    report = v2.check_package(package, _config(tmp_path), "transpose_pose")
+    assert _arkit(report)["occluded_fraction_all_valid"] > 0.5
+    assert report["status"] == "fail"
+    assert any("occlusion dominates" in r for r in report["inconclusive_reasons"])
