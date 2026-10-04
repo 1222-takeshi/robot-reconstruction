@@ -4,8 +4,10 @@ Refs #129 / Parent #126. WSL2 Ubuntu 24.04, RTX 4070 SUPER (not used: all
 runs are CPU). Parameters were committed in
 [`configs/m10-02-baseline-v1.json`](../configs/m10-02-baseline-v1.json)
 (commit `6fe3425`) before any ROI render, smoke or baseline output existed.
-Reported runs, ROI validation and smoke use code commit `d2678ab` with a clean
-working tree (recorded in every manifest/check JSON). A first execution at
+Reported runs, ROI validation and smoke use code commit `d2678ab`. Candidate
+manifests record the commit and a clean-tree check (runs refuse a dirty tree);
+the ROI/smoke JSONs record only the commit and were run immediately after
+`git status --porcelain` was confirmed empty. A first execution at
 `e9d8ab8` (before review fixes) produced byte-identical geometry and identical
 metrics; it is superseded, kept only in git-ignored results.
 
@@ -134,22 +136,22 @@ both captures in `configs/m10-gate3-baselines-v1.json`, e.g.
 `B-candidate/arkit-lidar-raw/full/high-confidence-raw` → `442659c1…`.
 L1 is never the reference.
 
-Disclosure for every later lane: L0 includes discontinuity streaks and stray
-points, so its sector coverage can overstate true robot coverage, most
-visibly for B. A later gate-3 FAIL on B must be read with this in mind; the
+Disclosure for every later lane: L0 keeps every high-confidence pixel,
+including stray points; streaks from the body to the pedestal were observed
+in B L0 (their cause is a hypothesis, above). Such points can make L0 sector
+coverage overstate true robot coverage, most visibly for B. A later gate-3 FAIL on B must be read with this in mind; the
 reference cannot change without a contract v2. The B reference carries a
 blind gate-4 FAIL (recorded in the pin file).
 
 ## Outcome
 
-**Outcome B — partial baseline.** Capture A has a fully usable metric
-baseline: L0 and L1 pass every applicable gate and L0 is pinned as reference.
-Capture B has coherent geometry in both forms (gate 2 PASS), but its
-contractual reference L0 fails blind gate 4, and B L1 fails gate 3 against it.
-The narrower precommitted Outcome-A wording (L0 gates 1–2 and one coherent
-body) is met for both captures; Outcome B is declared because the B reference
-is not clean enough to serve as a comparison reference without a bounded
-diagnosis.
+**Outcome A — usable metric baseline (as precommitted), with a recorded B
+condition.** The precommitted Outcome-A rule ("L0 passes gates 1–2 and blind
+review shows one coherent robot body") holds for both captures, and the
+Gate-3 baselines are pinned. Condition carried forward: the B reference (L0)
+fails blind gate 4 (thick walls, rim ghost arc, streaks) and B L1 fails gate 3
+against it, so B-side gate-3 results of later lanes must be read with the
+disclosure above. Capture A is clean on every applicable gate.
 
 ## Not claimed
 
