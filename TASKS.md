@@ -35,7 +35,7 @@ for individual item state.
 | M7 | #49 Evaluation | common scale-free metrics and geometry validation | In Progress; common scale-free metrics are available, physical validation awaits user measurements |
 | M8 | #50 Fusion export | CAD-reference mesh output | Backlog; awaits an accepted reconstruction and physical scale |
 | M9 | #118 iPhone RGB + LiDAR capture | one continuous ARKit metric capture (RGB, depth, confidence, pose, intrinsics) | Done; capture pipeline GO for per-capture reconstruction (#125) |
-| M10 | #126 Reconstruction Strategy Bake-off | compare reconstruction strategies on frozen Captures A/B, each capture independently | In Progress; #127 frozen inputs and common evaluation contract |
+| M10 | #126 Reconstruction Strategy Bake-off | compare reconstruction strategies on frozen Captures A/B, each capture independently | In Progress; #127 contract frozen; #129 ARKit LiDAR/TSDF metric baseline (Outcome A; B reference carries a blind gate-4 FAIL) |
 
 Current M3 position: #83/#75 established that deterministic R116 is 116/125
 registered but geometrically inconsistent, not promoted, and not dense-

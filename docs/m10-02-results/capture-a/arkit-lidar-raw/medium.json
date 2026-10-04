@@ -1,0 +1,116 @@
+{
+  "artifact_hashes": {
+    "camera_poses": {
+      "bytes": 6813,
+      "sha256": "e125f9fac8e72daf8dedacd5b7ca1f848a85f04e6a5a2aa32e13b8cf4ff48daf"
+    },
+    "dense_points": {
+      "bytes": 13444724,
+      "sha256": "7540330c0eac23aeabd64ce1639957a48ccd5e084592aefa36ee6d0d3d2d41f3"
+    },
+    "logs": {
+      "bytes": 225,
+      "sha256": "68a56b7c2e98e5704c357d125c5e10aa6cd7c72e76ec6012af486fe2d4b38d10"
+    },
+    "mesh": {
+      "unavailable": "not produced by this baseline"
+    },
+    "sparse_points": {
+      "unavailable": "no sparse stage"
+    }
+  },
+  "candidate_id": "A-candidate/arkit-lidar-raw/medium/high-confidence-raw",
+  "candidate_manifest_sha256": "ada1143a72cba6d50fe2ce30a4ed2730ad3efe948aa0241e557eff25404de40a",
+  "capture": "capture-a",
+  "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+  "coordinate_frame": "ARKIT_WORLD",
+  "evaluation_frame": {
+    "fitted_scale": 1.0,
+    "method": "identity (ARKIT_WORLD)",
+    "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+    "paired_cameras": 32,
+    "pose_alignment_rms_m": 0.0,
+    "rotation_residual_deg_median": 0.0,
+    "scale_free_fitted_scale": 1.0
+  },
+  "frozen_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "input_tier": "medium",
+  "input_views": 32,
+  "label": "A",
+  "method": {
+    "commit": "d2678ab07f6a73545bf0cf5ec552320302110ea6",
+    "name": "arkit-lidar-raw",
+    "version": "high-confidence-raw"
+  },
+  "metrics": {
+    "dense_points_count": 790856,
+    "density_comparable": true,
+    "finite_points": 790856,
+    "geometry_source": "dense_points",
+    "mesh": {
+      "unavailable": "no mesh artifact"
+    },
+    "nonfinite_points": 0,
+    "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 2,
+      "isolated_voxel_fraction": 0.000622,
+      "largest_component_fraction": 0.972334,
+      "normalized_voxel_count": 6434,
+      "occupied_voxels": {
+        "0.005": 6434,
+        "0.01": 1431
+      },
+      "raw_density": {
+        "local_thickness_mm_p50_p90": [
+          0.8548,
+          1.9761
+        ],
+        "noise_voxels": 1101,
+        "points_per_voxel_p10_p50_p90": [
+          4.0,
+          28.0,
+          93.0
+        ]
+      },
+      "robust_extent_m_p1_p99": [
+        0.262961,
+        0.093093,
+        0.239879
+      ],
+      "sector_coverage_fraction": 0.666667,
+      "significant_component_count": 2
+    },
+    "robot_band_points": 56989,
+    "roi_point_fraction": 0.28616,
+    "roi_points": 226311
+  },
+  "notes": "camera poses are the native ARKit poses (placement residual is 0 by construction)",
+  "registered_views": 32,
+  "renders": {
+    "back_neg_z.png": "173b384b199fd570cda77904e23a69df53e0d18bbade82235c39b3fe072db522",
+    "front_pos_z.png": "6af1b13ec3fa7817a7c40e9ec3b57412104fb5ecc62271f7778e1cca4ae2b952",
+    "overview.png": "33ca4e4009d491aa122478648e7a9880e8b5cd86a2ba9bd502519b5391239ec1",
+    "side_neg_x.png": "47d75474edd61cd906b036478e99f92add9f0f47fc88958556431748494638d6",
+    "side_pos_x.png": "1570eeaa43d643b7d1e0d72dc0cd0b2299b24c4407e0fa4d0f28760d29739c77",
+    "slice_020mm.png": "c69647ccfb210c044e47f409476ff9eec38567d8decffc3f68e8000d01a593ff",
+    "slice_050mm.png": "3399510b62038808680ad6e063081789fa783cba1ede43089dc8ebb3a1f869e3",
+    "slice_080mm.png": "74add2f89112fd5c2fe260da75419e24f2310befbe269edd914d6281b59c098a",
+    "slice_110mm.png": "d447a70042a93afd0a481352b86b76e36e668978a457c969d47f66ffd1c08343",
+    "top.png": "f326a8cf14d267623782eb5f93bffa023220a5e4766f72c28c0886858d3fcf32"
+  },
+  "result_version": "m10-result-v1",
+  "runtime": {
+    "gpu_time_s": {
+      "unavailable": "CPU only"
+    },
+    "peak_cpu_ram_mb": 99.5,
+    "peak_vram_mb": {
+      "unavailable": "CPU only; no GPU used"
+    },
+    "wall_clock_s": 0.363
+  },
+  "scale_class": "METRIC_NATIVE",
+  "status": "COMPLETED",
+  "view_fraction": 1.0
+}

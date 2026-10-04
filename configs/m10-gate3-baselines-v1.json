@@ -1,0 +1,48 @@
+{
+  "capture-a": {
+    "full": {
+      "candidate_id": "A-candidate/arkit-lidar-raw/full/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/full.json",
+      "result_sha256": "1cc75aaa303d893be73dba3d12c0f11f3cf53d6d4b70a90c5c1c1b529663a5ab",
+      "review_status": "blind gate-2 PASS, gate-4 PASS with observation"
+    },
+    "large": {
+      "candidate_id": "A-candidate/arkit-lidar-raw/large/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/large.json",
+      "result_sha256": "c4e087a25981db60591136339857e390395264680bd6495d2f2ee8e71aeaf44e"
+    },
+    "medium": {
+      "candidate_id": "A-candidate/arkit-lidar-raw/medium/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/medium.json",
+      "result_sha256": "6cfb9dce12174a312047185a3d75812e27d9749d1c368ec8e1aae138c9c136fc"
+    },
+    "small": {
+      "candidate_id": "A-candidate/arkit-lidar-raw/small/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/small.json",
+      "result_sha256": "4e3f73b93fe841a338ae30e2e77ee4a439448bb59a6c09d8dfae7cc308ee8a28"
+    }
+  },
+  "capture-b": {
+    "full": {
+      "candidate_id": "B-candidate/arkit-lidar-raw/full/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/full.json",
+      "result_sha256": "442659c12134525cfbf4cc526eac2540a343bf0e0239810ca420ebd411ad7a9d",
+      "review_status": "blind gate-4 FAIL (thick walls, rim ghost arc, streaks); contractual reference kept; bounded diagnosis recommended before learned-lane comparison on B"
+    },
+    "large": {
+      "candidate_id": "B-candidate/arkit-lidar-raw/large/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/large.json",
+      "result_sha256": "b2c3c2f55f2c7f7c977612a675acda8d36312cf1cea59dcac7c29cd020c47d4c"
+    },
+    "medium": {
+      "candidate_id": "B-candidate/arkit-lidar-raw/medium/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/medium.json",
+      "result_sha256": "8de42180f6be895e5ce071f45fa7b39b0663ff8335932a5b764c2d948a50c45c"
+    },
+    "small": {
+      "candidate_id": "B-candidate/arkit-lidar-raw/small/high-confidence-raw",
+      "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/small.json",
+      "result_sha256": "0367a4bbfee8a9c22d52bc56cbfaf401dd262f356fa27dd25649438c1d8db87b"
+    }
+  }
+}
