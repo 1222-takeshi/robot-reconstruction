@@ -1,0 +1,65 @@
+{
+    "capture": "capture-b",
+    "candidate_id": "B-candidate/vggt-omega-1b-512/medium/primary",
+    "checkpoint": {
+        "access_approval": "HF gated access approved; authenticated user 1222-takeshi",
+        "bytes": 4576706117,
+        "filename": "vggt_omega_1b_512.pt",
+        "hf_repository": "facebook/VGGT-Omega",
+        "hf_revision": "1041e80fc0e911235d3426b0a3d9a81075111a53",
+        "sha256": "c02da418b18bb01d0392598d3f6147366bcde1bb70fd08a5e3bf7925b0667934"
+    },
+    "frozen_protocol_sha256": "86ce0b30c2b50130a697a30822846527f430fe97bf367b16ed9c87d9d827bed3",
+    "memory_ladder": {
+        "selected_production_tier": "medium",
+        "reference": "capture-a 16→32→64 profile; 64 stopped at 11927 MiB > 11.5 GiB"
+    },
+    "preprocessing": {
+        "mode": "balanced",
+        "image_resolution": 512,
+        "network_input_hw": [448, 592],
+        "crop": "none"
+    },
+    "runtime": {
+        "wall_clock_s": 13.02167,
+        "peak_allocated_gib": 6.711778,
+        "peak_reserved_gib": 7.791016,
+        "peak_total_gpu_used_mib": 8847.0
+    },
+    "scale_class": "ARBITRARY_SCALE",
+    "coordinate_frame": "CANDIDATE_LOCAL",
+    "evaluation": {
+        "fitted_scale": 0.642039783,
+        "pose_alignment_rms_m": 0.016104,
+        "rotation_residual_deg_median": 2.0493,
+        "robot_band_sector_coverage_fraction": 0.921296,
+        "robot_band_largest_component_fraction": 0.999889,
+        "robot_band_component_count": 3,
+        "gate3_caveat": "Frozen B L0 baseline may overstate coverage because of stray or ambiguous LiDAR points; it is not modified."
+    },
+    "reproducibility": {
+        "primary_and_rerun_byte_identical": true,
+        "arrays": [
+            "depth.npy",
+            "depth_conf.npy",
+            "extrinsic.npy",
+            "intrinsic.npy",
+            "poses.jsonl",
+            "dense.ply"
+        ]
+    },
+    "execution_provenance": {
+        "candidate_manifest_sha256": "b547335ccb008fc407f87645b712124c110232c507e680d12c0d33749c0117b2",
+        "evaluator_result_sha256": "c6b6049f81a1f54d34a2cdf2bc230afb5b365354507a45c579460b8581f90d22",
+        "canonical_dataset_manifest_sha256": "0fe943d212b0bf8e752d9d5d058f0d606f9fe97771d6e993a0b46d8fa3f40228",
+        "m10_config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+        "frozen_inputs_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+        "native_array_sha256": {"depth": "4a7abc6c3c0c042f0abf5e2e419dcca0e1b9ceaab1f671a4ee53a039db9d4511", "depth_conf": "4affe37a69e0d457de1c88ba5eaa05154ca88083d82f07cc88cf86f4ecc51f90", "extrinsic": "67877233cf1ebf88c2952e6d6bf3036311167e2be1fbb598b52c44ed75859ecf", "intrinsic": "793bb0655b12010b32603ffb9e715fff63491b0b93549ed8e0c3f83513bf302b"},
+        "environment": {"python": "3.12.3", "torch": "2.14.0+cu130", "platform": "WSL2 / Ubuntu 24.04 / RTX 4070 SUPER"}
+    },
+    "failure_evidence": {"64_view": "capture-a profile stopped at 11927 MiB > 11.5 GiB", "export_jsonl": "four malformed JSONL export attempts isolated outside Git; corrected same-parameter candidates evaluated"},
+    "artifact_hashes": {
+        "camera_poses": "6bb745a70b2abd0f8b2acd159aa38b8308567dc796fd283f8f2a27e3fb767e3b",
+        "dense_points": "b5534a25a67971b9225fdc5b252fe4ce60b04ba9c6136c38a6a01a02abb1a0f7"
+    }
+}
