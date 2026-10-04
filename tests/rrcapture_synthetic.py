@@ -81,8 +81,12 @@ def scene_depth(
     k: list[list[float]] | None = None,
     mirror_u: bool = False,
     flip_v: bool = False,
+    boxes=(),
 ) -> list[float]:
-    """Analytic z-depth of the nearest plane for every depth pixel centre.
+    """Analytic z-depth of the nearest plane or box for every depth pixel centre.
+
+    boxes are axis-aligned ((xmin, ymin, zmin), (xmax, ymax, zmax)) solids,
+    e.g. a foreground occluder.
 
     mirror_u / flip_v render with a deliberately wrong camera convention, used
     to build packages that a correct consistency check must reject.
@@ -108,9 +112,29 @@ def scene_depth(
                 t = (offset - sum(n * c for n, c in zip(normal, centre))) / denom
                 if 0 < t < best:
                     best = t
+            for low, high in boxes:
+                t = _ray_box(centre, direction, low, high)
+                if t is not None and t < best:
+                    best = t
             # ray has camera z = -1, so the ray parameter t is the z-depth.
             values.append(best if math.isfinite(best) else math.nan)
     return values
+
+
+def _ray_box(origin, direction, low, high) -> float | None:
+    """Entry parameter of a ray into an axis-aligned box (slab method)."""
+    t_near, t_far = -math.inf, math.inf
+    for axis in range(3):
+        if abs(direction[axis]) < 1e-12:
+            if not low[axis] <= origin[axis] <= high[axis]:
+                return None
+            continue
+        t1 = (low[axis] - origin[axis]) / direction[axis]
+        t2 = (high[axis] - origin[axis]) / direction[axis]
+        t_near, t_far = max(t_near, min(t1, t2)), min(t_far, max(t1, t2))
+    if t_near > t_far or t_far <= 0:
+        return None
+    return t_near if t_near > 0 else None
 
 
 def floor_depth(transform: list[list[float]]) -> list[float]:

@@ -1,0 +1,287 @@
+{
+  "record_version": "m9-04-retrospective-v1",
+  "evidence_role": "RETROSPECTIVE / SUPPLEMENTAL; never independent validation",
+  "freeze_record_commit": "8564acbd2b4eab84ee6dc19854c8ae0aac063e52",
+  "freeze_published_before_evaluation": "https://github.com/1222-takeshi/robot-reconstruction/issues/124#issuecomment-5978015107",
+  "implementation_commit": "aab909ccfe9469224ffe72d64e2ea8268c7333ac",
+  "config_sha256": "b480f6eccab6d0db46ec450912b3d01b39ca6a46c34e5c889fd6c032158cc949",
+  "physical_freeze_record": "docs/m9-04-physical-validation-provenance.json (immutable freeze-time snapshot; A/B not run at that time)",
+  "report_directory_git_ignored": "capture-data/out/m9-04-frozen-v2-8564acb (main worktree)",
+  "captures": {
+    "A": {
+      "session_uuid": "b4a417d5-b249-44e9-9ae6-8ed232281ff7",
+      "package_digest_sha256": "ce3fb654af16d5af10dd06694895e7fc98783167ed9f43b0e860666fab3fe6da",
+      "frames": 420,
+      "ar_duration_seconds": 83.8008515420006,
+      "tracking_states": {
+        "normal": 420
+      },
+      "dropped": 0,
+      "skipped": 0,
+      "verifier_result": "PASS",
+      "frozen_v2_result": "PASS",
+      "config_sha256": "b480f6eccab6d0db46ec450912b3d01b39ca6a46c34e5c889fd6c032158cc949",
+      "checks": {
+        "all_passed": true,
+        "names": [
+          "visible_consistency_fraction",
+          "visible_contradiction_fraction",
+          "arkit_best_fitting_convention",
+          "level_below_all_cameras",
+          "level_spread_m",
+          "plane_tilt_deg",
+          "plane_rms_m"
+        ]
+      },
+      "inconclusive_reasons": [],
+      "visible_contradiction_fraction": 0.02560556130180646,
+      "occluded_fraction_all_valid": 0.13909712155725823,
+      "counts": {
+        "attempted": 183237,
+        "consistent": 81017,
+        "contradiction": 2129,
+        "invalid": {
+          "behind_camera": 1703,
+          "invalid_target_depth": 0,
+          "low_target_confidence": 35401,
+          "outside_image": 49553
+        },
+        "occluded": 13434
+      },
+      "supported_directed_pairs": 122,
+      "dropped_unsupported_pairs": 4,
+      "correct_median_abs_residual_m": 0.005196267574967078,
+      "wrong_convention_medians_m": {
+        "control_mirror_u": 0.08391500430801735,
+        "control_flip_v": 0.037340375344473486
+      },
+      "loop_diagnostic_report_only": {
+        "gates_result": false,
+        "visible_contradiction_fraction": 0.008656937917388079,
+        "occluded_fraction_all_valid": 0.07057471264367816,
+        "visible_count": 8086,
+        "valid": 8700,
+        "valid_fraction_of_attempted": 0.49876741386229434,
+        "counts": {
+          "attempted": 17443,
+          "consistent": 8016,
+          "contradiction": 70,
+          "invalid": {
+            "behind_camera": 0,
+            "invalid_target_depth": 0,
+            "low_target_confidence": 3446,
+            "outside_image": 5297
+          },
+          "occluded": 614
+        }
+      },
+      "worst_supported_contradiction_pair": {
+        "pair": [
+          335,
+          320
+        ],
+        "visible_contradiction_fraction": 0.3249211356466877,
+        "visible_count": 634,
+        "counts": {
+          "attempted": 1362,
+          "consistent": 428,
+          "contradiction": 206,
+          "invalid": {
+            "behind_camera": 0,
+            "invalid_target_depth": 0,
+            "low_target_confidence": 394,
+            "outside_image": 299
+          },
+          "occluded": 35
+        }
+      },
+      "report_sha256": {
+        "verifier": "e7d2d7677b2d9124bb8f49c84618781b44d8aa4e74316532d53788e3a89f0d4e",
+        "v2": "48630a0f142148c72d72f12f15cd93883f5eaac03a68c8228f45433aa4eb963d"
+      },
+      "diagnostic_point_audit_sha256": "b5d168afa8e7823fd9b7098bbe39cbe64ef81e1396084226ea7adc5571813e43",
+      "original_v1_history": {
+        "result": "FAIL",
+        "within_fraction": 0.8461538461538461,
+        "unchanged_threshold": 0.9,
+        "issue_123_result": "Partial",
+        "evidence_sha256": "5cd996fe0b5f31063e40c9a21354082c452d871807b94f25181e28ed8102fe9a"
+      }
+    },
+    "B": {
+      "session_uuid": "423dca5c-3ff3-45c7-95df-219b666699b4",
+      "package_digest_sha256": "fb97b21ea36ece1671c18f1a610b2d84893cd5fd8479cbc9e1e4c466250e6d75",
+      "frames": 370,
+      "ar_duration_seconds": 73.81277529200088,
+      "tracking_states": {
+        "normal": 370
+      },
+      "dropped": 0,
+      "skipped": 0,
+      "verifier_result": "PASS",
+      "frozen_v2_result": "PASS",
+      "config_sha256": "b480f6eccab6d0db46ec450912b3d01b39ca6a46c34e5c889fd6c032158cc949",
+      "checks": {
+        "all_passed": true,
+        "names": [
+          "visible_consistency_fraction",
+          "visible_contradiction_fraction",
+          "arkit_best_fitting_convention",
+          "level_below_all_cameras",
+          "level_spread_m",
+          "plane_tilt_deg",
+          "plane_rms_m"
+        ]
+      },
+      "inconclusive_reasons": [],
+      "visible_contradiction_fraction": 0.016295595715855933,
+      "occluded_fraction_all_valid": 0.14268495792426367,
+      "counts": {
+        "attempted": 177628,
+        "consistent": 76967,
+        "contradiction": 1275,
+        "invalid": {
+          "behind_camera": 552,
+          "invalid_target_depth": 0,
+          "low_target_confidence": 37493,
+          "outside_image": 48319
+        },
+        "occluded": 13022
+      },
+      "supported_directed_pairs": 113,
+      "dropped_unsupported_pairs": 4,
+      "correct_median_abs_residual_m": 0.004409811683676157,
+      "wrong_convention_medians_m": {
+        "control_mirror_u": 0.11362041026860165,
+        "control_flip_v": 0.06196534796200437
+      },
+      "loop_diagnostic_report_only": {
+        "gates_result": false,
+        "visible_contradiction_fraction": 0.18140144073346431,
+        "occluded_fraction_all_valid": 0.4963720316622691,
+        "visible_count": 1527,
+        "valid": 3032,
+        "valid_fraction_of_attempted": 0.158271128047189,
+        "counts": {
+          "attempted": 19157,
+          "consistent": 1250,
+          "contradiction": 277,
+          "invalid": {
+            "behind_camera": 87,
+            "invalid_target_depth": 0,
+            "low_target_confidence": 3748,
+            "outside_image": 12290
+          },
+          "occluded": 1505
+        }
+      },
+      "worst_supported_contradiction_pair": {
+        "pair": [
+          90,
+          60
+        ],
+        "visible_contradiction_fraction": 0.15428571428571428,
+        "visible_count": 350,
+        "counts": {
+          "attempted": 1859,
+          "consistent": 296,
+          "contradiction": 54,
+          "invalid": {
+            "behind_camera": 0,
+            "invalid_target_depth": 0,
+            "low_target_confidence": 628,
+            "outside_image": 542
+          },
+          "occluded": 339
+        }
+      },
+      "report_sha256": {
+        "verifier": "2ef44980f0aa8b2553a0df2f228003a67ed65da286067e638b6adf1d30007ab5",
+        "v2": "7c709c420bcf0502fc14ab735a31b2622749a91509780d5cb11b1e267ced4af7"
+      },
+      "diagnostic_point_audit_sha256": "f0ed2c505bac0197c5b45a0040320f88b1d971f812f301eb103393c1eced52ec"
+    }
+  },
+  "m9_decision": {
+    "status": "GO to downstream per-capture reconstruction experiments only",
+    "basis": "synthetic and independent physical PASS; exact frozen A/B PASS; controls discriminate; no material robot corruption or major drift evidence found in reviewed diagnostics; original failure preserved",
+    "limits": [
+      "B endpoint diagnostic is not a matched-view loop closure and does not bound loop drift.",
+      "Local background/seat-boundary contradictions are retained and not tuned away.",
+      "Lateral translation, localized corruption and slow drift sensitivity limitations remain.",
+      "No dimensional accuracy, A/B alignment, mesh completeness, Fusion suitability or metrology claim."
+    ],
+    "next_environment": "WSL only for a separately scoped reconstruction bake-off; no WSL work executed here"
+  },
+  "evaluation_invocations": {
+    "python": "3.12.15 (main, Oct  1 2026, 20:49:34) [Clang 22.1.3 ]",
+    "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+    "freeze_record_commit": "8564acbd2b4eab84ee6dc19854c8ae0aac063e52",
+    "evidence_role": "RETROSPECTIVE / SUPPLEMENTAL; independent physical validation already PASS",
+    "invocations": [
+      {
+        "capture": "A",
+        "evaluation": "verifier",
+        "argv": [
+          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "scripts/verify_rrcapture.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/b4a417d5-b249-44e9-9ae6-8ed232281ff7.rrcapture"
+        ],
+        "exit_code": 0,
+        "report_sha256": "e7d2d7677b2d9124bb8f49c84618781b44d8aa4e74316532d53788e3a89f0d4e"
+      },
+      {
+        "capture": "A",
+        "evaluation": "v2",
+        "argv": [
+          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "scripts/rrcapture_consistency_v2.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/b4a417d5-b249-44e9-9ae6-8ed232281ff7.rrcapture",
+          "--config",
+          "configs/rrcapture-consistency-v2.json"
+        ],
+        "exit_code": 0,
+        "report_sha256": "48630a0f142148c72d72f12f15cd93883f5eaac03a68c8228f45433aa4eb963d"
+      },
+      {
+        "capture": "B",
+        "evaluation": "verifier",
+        "argv": [
+          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "scripts/verify_rrcapture.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/423dca5c-3ff3-45c7-95df-219b666699b4.rrcapture"
+        ],
+        "exit_code": 0,
+        "report_sha256": "2ef44980f0aa8b2553a0df2f228003a67ed65da286067e638b6adf1d30007ab5"
+      },
+      {
+        "capture": "B",
+        "evaluation": "v2",
+        "argv": [
+          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "scripts/rrcapture_consistency_v2.py",
+          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/423dca5c-3ff3-45c7-95df-219b666699b4.rrcapture",
+          "--config",
+          "configs/rrcapture-consistency-v2.json"
+        ],
+        "exit_code": 0,
+        "report_sha256": "7c709c420bcf0502fc14ab735a31b2622749a91509780d5cb11b1e267ced4af7"
+      }
+    ]
+  },
+  "invocations_sha256": "60106260876699900e66202ccec1d624215dfb9d287ddf5e25a5169672a75532",
+  "diagnostic_invocations": {
+    "script_path_git_ignored": "capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py (main worktree)",
+    "script_sha256": "8589eef0780806750c8b0f0f1f2169074cceab4c2618f0a7570794b795ac970a",
+    "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+    "commands": [
+      "PYTHONPATH=. uv run --python 3.12 python /Users/takeshimiura/workspace/robot-reconstruction/capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py A",
+      "PYTHONPATH=. uv run --python 3.12 python /Users/takeshimiura/workspace/robot-reconstruction/capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py B"
+    ],
+    "scope": "A worst supported contradiction pair; B shipped endpoint diagnostic pairs; no acceptance changes"
+  },
+  "diagnostic_overlay_artifacts_git_ignored": {
+    "A-contradiction-locations.png": "bbeba095011e7e1616fa49cee1e3544e72ce225d71614b47232527ba7ea99836",
+    "B-contradiction-locations.png": "e0ef9dd8f81fd7437e93926ab1a3de607813013ace2d761eaf4817d696bb2fa7"
+  }
+}
