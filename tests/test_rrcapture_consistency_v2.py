@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import re
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -42,21 +42,43 @@ def _package(
     mirror_u=False,
     flip_v=False,
     transposed=False,
+    shift_m=0.0,
+    depth_scale=1.0,
+    noise_m=0.0,
 ) -> Path:
+    """shift_m: record alternate frames shifted along the camera forward axis
+    (a misregistered pose); depth_scale / noise_m corrupt the recorded depth."""
     index = {json.dumps(p): i for i, p in enumerate(poses)}
-    recorded = (
-        tuple(v1_tests._transpose_rotation(t) for t in poses) if transposed else poses
-    )
 
-    def depth(t):
-        true_pose = v1_tests._transpose_rotation(t) if transposed else t
-        boxes = boxes_for(index[json.dumps(true_pose)])
+    def record(i, t):
+        if transposed:
+            return v1_tests._transpose_rotation(t)
+        if shift_m and i % 2:
+            shifted = [row[:] for row in t]
+            for k in range(3):
+                shifted[k][3] -= shift_m * t[k][2]
+            return shifted
+        return t
+
+    recorded = tuple(record(i, t) for i, t in enumerate(poses))
+    true_of = {json.dumps(r): t for r, t in zip(recorded, poses)}
+
+    def depth(recorded_pose):
+        true_pose = true_of[json.dumps(recorded_pose)]
+        frame_index = index[json.dumps(true_pose)]
+        boxes = boxes_for(frame_index)
         key = (json.dumps(true_pose), boxes, mirror_u, flip_v)
         if key not in _CACHE:
             _CACHE[key] = scene_depth(
                 true_pose, ROOM, RGB, DEPTH, K, mirror_u, flip_v, boxes=boxes
             )
         values = _CACHE[key]
+        if depth_scale != 1.0 or noise_m:
+            rng = random.Random(1000 + frame_index)
+            values = [
+                v * depth_scale + (rng.gauss(0.0, noise_m) if noise_m else 0.0)
+                for v in values
+            ]
         if invalid_fn is None:
             return values
         return [math.nan if invalid_fn(k) else v for k, v in enumerate(values)]
@@ -107,7 +129,7 @@ def _run(*args: str) -> subprocess.CompletedProcess[str]:
 
 # Precommitted config digest: any threshold edit must be deliberate.
 DEFAULT_CONFIG_SHA256 = (
-    "587e38337de8b822f05e53d8fa29f57a66d502e378f1122490814582bf08e718"
+    "b480f6eccab6d0db46ec450912b3d01b39ca6a46c34e5c889fd6c032158cc949"
 )
 
 
@@ -124,7 +146,8 @@ def test_s1_fully_visible_scene_passes(tmp_path: Path) -> None:
     assert report["status"] == "pass", report["inconclusive_reasons"]
     assert arkit["visible_consistency_fraction"] > 0.99
     assert arkit["occluded_fraction_all_valid"] < 0.01
-    assert arkit["visible_contradiction_fraction"] < 0.01
+    # Quoted in the config rationale: 0.3-0.4% edge-quantization contradictions.
+    assert arkit["visible_contradiction_fraction"] < 0.006
 
 
 def test_s2_foreground_occluder_is_occluded_not_contradiction(tmp_path: Path) -> None:
@@ -132,8 +155,8 @@ def test_s2_foreground_occluder_is_occluded_not_contradiction(tmp_path: Path) ->
     report = v2.check_package(package, _config(tmp_path))
     arkit = _arkit(report)
     assert report["status"] == "pass", report["inconclusive_reasons"]
-    assert arkit["occluded_fraction_all_valid"] > 0.10
-    assert arkit["visible_contradiction_fraction"] < 0.01
+    assert 0.10 < arkit["occluded_fraction_all_valid"] < 0.20
+    assert arkit["visible_contradiction_fraction"] < 0.006
     # v1 has no visibility model and penalises the same legitimate occlusion.
     v1_report = v1.check_package(package, v1_tests._config(tmp_path))
     assert v1_report["status"] == "fail"
@@ -145,7 +168,7 @@ def test_s3_free_space_contradiction_fails(tmp_path: Path) -> None:
     report = v2.check_package(package, _config(tmp_path))
     assert report["status"] == "fail"
     assert "visible_contradiction_fraction" in _failed(report)
-    assert _arkit(report)["visible_contradiction_fraction"] > 0.10
+    assert 0.10 < _arkit(report)["visible_contradiction_fraction"] < 0.30
 
 
 @pytest.mark.parametrize(
@@ -332,45 +355,104 @@ def test_output_inside_package_refused(tmp_path: Path) -> None:
     assert run.returncode == v2.EXIT_CODES["error"]
 
 
-def _canonical(value):
-    """Round floats to 12 significant digits: Python 3.12 changed float sum()
-    to compensated summation, so last-ulp differences between interpreter
-    versions must not mask (or fake) a semantic change in v1."""
-    if isinstance(value, float):
-        return float(f"{value:.12g}")
-    if isinstance(value, str):  # reasons embed full-precision floats
-        return re.sub(
-            r"\d+\.\d+(?:e-?\d+)?", lambda m: f"{float(m.group()):.12g}", value
-        )
-    if isinstance(value, dict):
-        return {k: _canonical(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_canonical(v) for v in value]
-    return value
+# v1 must stay byte-identical to main 34276e0 (M9-02); its FAIL on M9-03 stands.
+V1_SCRIPT_SHA256 = "1368d265c89f4f2b29aea9ace8bdb01d721b9f03dadaabb5cc2aa727b8705793"
+V1_CONFIG_SHA256 = "2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44"
 
 
-# v1 reports (canonicalised) from the unchanged v1 code of main 34276e0.
-V1_GOLDEN = {
-    "room": (
-        "pass",
-        "2d3e5861852189a176e006a8e5e26e6a9f241a61ea9df12c73b7d28f75425bdb",
-    ),
-    "mirror": (
-        "fail",
-        "2cf0024a19ea9ebe1a4a3da87c9a4991052af6e54d90002346cd9286f87b0d9b",
-    ),
-}
+def test_v1_script_and_config_unchanged() -> None:
+    script = (ROOT / "scripts" / "rrcapture_consistency.py").read_bytes()
+    config = v1.DEFAULT_CONFIG.read_bytes()
+    assert hashlib.sha256(script).hexdigest() == V1_SCRIPT_SHA256
+    assert hashlib.sha256(config).hexdigest() == V1_CONFIG_SHA256
 
 
-def _v1_digest(tmp_path: Path, name: str) -> tuple[str, str]:
-    kwargs = {"mirror_u": True} if name == "mirror" else {}
-    report = v1.check_package(
-        v1_tests._package(tmp_path, **kwargs), v1_tests._config(tmp_path)
+def _status(tmp_path: Path, **kwargs) -> dict:
+    return v2.check_package(_package(tmp_path, **kwargs), _config(tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("case", "kwargs", "expected"),
+    [
+        ("noise_5mm_occluder", {"noise_m": 0.005, "occluder": True}, "pass"),
+        ("noise_10mm", {"noise_m": 0.010}, "fail"),
+        ("shift_1cm_occluder", {"shift_m": 0.01, "occluder": True}, "pass"),
+        ("shift_2cm_occluder", {"shift_m": 0.02, "occluder": True}, "fail"),
+        ("shift_5cm", {"shift_m": 0.05}, "fail"),
+        ("scale_2pct", {"depth_scale": 1.02}, "pass"),
+        ("scale_5pct_occluder", {"depth_scale": 1.05, "occluder": True}, "fail"),
+    ],
+)
+def test_noise_and_bias_operating_envelope(tmp_path, case, kwargs, expected) -> None:
+    """Documents the detection power and noise envelope quoted in the config:
+    one-sided pose/scale biases are caught (also behind an occluder) because
+    each pair is evaluated in both directions; sigma 10 mm noise exceeds the
+    envelope of T = 2 cm with a 5% contradiction cap."""
+    if kwargs.pop("occluder", False):
+        kwargs["boxes_for"] = lambda i: (OCCLUDER,)
+    report = _status(tmp_path, **kwargs)
+    assert report["status"] == expected, (case, report["checks"])
+
+
+def test_pairs_are_evaluated_in_both_directions(tmp_path: Path) -> None:
+    report = _status(tmp_path)
+    pairs = {tuple(p["pair"]) for p in _arkit(report)["per_pair"]}
+    assert report["reprojection"]["candidate_pairs"] == 2 * 18
+    assert all((j, i) in pairs for i, j in pairs)
+
+
+def test_occlusion_majority_rule_is_inconclusive(tmp_path: Path) -> None:
+    package = _package(tmp_path, boxes_for=lambda i: (OCCLUDER,))
+    report = v2.check_package(package, _config(tmp_path, max_occluded_fraction=0.1))
+    assert report["status"] == "inconclusive"
+    assert any("occlusion dominates" in r for r in report["inconclusive_reasons"])
+
+
+def test_min_pairs_gates_pass(tmp_path: Path) -> None:
+    report = v2.check_package(_package(tmp_path), _config(tmp_path, min_pairs=100))
+    assert report["status"] == "inconclusive"
+
+
+@pytest.mark.parametrize("perturbation", ["transpose_pose", "translate_alternate_5cm"])
+def test_in_memory_negative_controls_do_not_pass(tmp_path, perturbation) -> None:
+    package = _package(tmp_path, boxes_for=lambda i: (OCCLUDER,))
+    before = (package / "checksums.sha256").read_bytes()
+    report = v2.check_package(package, _config(tmp_path), perturbation)
+    assert report["negative_control"] is True
+    assert report["status"] != "pass"
+    assert (package / "checksums.sha256").read_bytes() == before
+
+
+def test_cli_perturb_flag(tmp_path: Path) -> None:
+    package = _package(tmp_path)
+    run = _run(
+        str(package), "--config", str(_config(tmp_path)), "--perturb", "transpose_pose"
     )
-    canonical = json.dumps(_canonical(report), sort_keys=True).encode()
-    return report["status"], hashlib.sha256(canonical).hexdigest()
+    assert run.returncode == v2.EXIT_CODES["fail"]
+    assert json.loads(run.stdout)["perturbation"] == "transpose_pose"
+    bad = _run(str(package), "--perturb", "unknown")
+    assert bad.returncode == 2  # argparse usage error
 
 
-@pytest.mark.parametrize("name", sorted(V1_GOLDEN))
-def test_v1_reports_unchanged(tmp_path: Path, name: str) -> None:
-    assert _v1_digest(tmp_path, name) == V1_GOLDEN[name]
+def test_duplicate_pair_gaps_rejected(tmp_path: Path) -> None:
+    with pytest.raises(CaptureError, match="unique"):
+        v2.load_config(_config(tmp_path, pair_gaps=[1, 1]))
+
+
+def test_shipped_sampling_config_on_long_sequence(tmp_path: Path) -> None:
+    """The precommitted default config, unmodified, on a 66-frame walk."""
+    walk = tuple(
+        pose(
+            -30 + i,
+            -28 + 6 * math.sin(i / 7),
+            (0.6 * math.sin(i / 20), 1.3, 0.8 + 0.2 * math.cos(i / 15)),
+        )
+        for i in range(66)
+    )
+    package = _package(tmp_path, walk, boxes_for=lambda i: (OCCLUDER,))
+    report = v2.check_package(package, v2.DEFAULT_CONFIG)
+    assert report["status"] == "pass", (
+        report["checks"],
+        report["inconclusive_reasons"],
+    )
+    assert set(_arkit(report)["gap_distribution"]) == {"5", "15", "30", "60"}

@@ -13,8 +13,14 @@ point into a target frame with r = z_obs - z_pred and one fixed tolerance T:
   INVALID        behind camera, outside image, or missing/invalid or
                  low-confidence target depth
 
-Acceptance uses only visible comparisons (consistent + contradiction) plus the
-retained v1 safeguards (wrong-convention controls, horizontal level, plane).
+Every frame pair is evaluated in both directions (source j -> target i and
+i -> j): genuine occlusion is asymmetric (the hidden surface is visible from
+the other side), whereas a one-sided pose/scale bias that hides errors as
+OCCLUDED in one direction produces CONTRADICTION in the reverse direction.
+Acceptance pools visible comparisons (consistent + contradiction) over pairs
+with sufficient visible support, requires that occlusion does not dominate
+the valid comparisons, and keeps the v1 safeguards (wrong-convention
+controls, horizontal level, plane).
 Thresholds are precommitted in configs/rrcapture-consistency-v2.json.
 v1 semantics and outputs are unchanged. Standard library only.
 """
@@ -88,6 +94,7 @@ THRESHOLD_KEYS = {
     "min_pair_valid_fraction",
     "min_pair_visible_count",
     "min_visible_count",
+    "max_occluded_fraction",
     "visible_consistency_fraction_min",
     "visible_contradiction_fraction_max",
     "control_median_ratio_min",
@@ -98,8 +105,10 @@ THRESHOLD_KEYS = {
     "min_plane_fraction",
 }
 INTEGER_THRESHOLDS = {"min_pairs", "min_pair_visible_count", "min_visible_count"}
+PERTURBATIONS = ("none", "transpose_pose", "translate_alternate_5cm")
 FRACTION_THRESHOLDS = {
     "min_pair_valid_fraction",
+    "max_occluded_fraction",
     "visible_consistency_fraction_min",
     "visible_contradiction_fraction_max",
     "min_plane_fraction",
@@ -142,8 +151,9 @@ def load_config(path: Path) -> dict:
         not isinstance(config["pair_gaps"], list)
         or not config["pair_gaps"]
         or any(type(g) is not int or g <= 0 for g in config["pair_gaps"])
+        or len(set(config["pair_gaps"])) != len(config["pair_gaps"])
     ):
-        raise CaptureError("config pair_gaps must be positive integers")
+        raise CaptureError("config pair_gaps must be unique positive integers")
     for key in ("level_bin_m", "level_search_m", "plane_band_m"):
         _require_positive(config[key], key)
     visibility = config["visibility"]
@@ -211,7 +221,11 @@ def classify(
     tolerance = config["visibility"]["tolerance_m"]
     r, t = frame.rotation, frame.translation
     rel = [point[k] - t[k] for k in range(3)]
-    ax, ay, az = (sum(r[k][c] * rel[k] for k in range(3)) for c in range(3))
+    # Explicit expansion (not sum()) keeps results bit-stable across Python
+    # versions (3.12 changed float sum() to compensated summation).
+    ax = r[0][0] * rel[0] + r[1][0] * rel[1] + r[2][0] * rel[2]
+    ay = r[0][1] * rel[0] + r[1][1] * rel[1] + r[2][1] * rel[2]
+    az = r[0][2] * rel[0] + r[1][2] * rel[1] + r[2][2] * rel[2]
     z_pred = -az
     if z_pred <= MIN_CAMERA_DEPTH_M:
         return "behind_camera", None
@@ -266,7 +280,7 @@ def _fractions(counts: dict) -> dict:
 def _pair_geometry(frames: list[Frame], i: int, j: int) -> dict:
     fi = [-frames[i].rotation[k][2] for k in range(3)]
     fj = [-frames[j].rotation[k][2] for k in range(3)]
-    dot = max(-1.0, min(1.0, sum(a * b for a, b in zip(fi, fj))))
+    dot = max(-1.0, min(1.0, fi[0] * fj[0] + fi[1] * fj[1] + fi[2] * fj[2]))
     return {
         "baseline_m": math.dist(frames[i].translation, frames[j].translation),
         "view_angle_deg": math.degrees(math.acos(dot)),
@@ -280,7 +294,7 @@ def evaluate_pair(
     config: dict,
     source_cache: dict,
 ) -> dict:
-    i, j = pair
+    i, j = pair  # target i, source j
     key = (j, sign)
     if key not in source_cache:
         source_cache[key] = source_samples(frames[j], sign, config)
@@ -297,7 +311,7 @@ def evaluate_pair(
             abs_residuals.append(abs(residual))
     return {
         "pair": [i, j],
-        "gap": j - i,
+        "gap": abs(j - i),
         "counts": counts,
         "median_abs_residual_m": median(abs_residuals) if abs_residuals else None,
         **_fractions(counts),
@@ -322,13 +336,14 @@ def _summary(values: list[float]) -> dict:
 
 
 def reprojection(frames: list[Frame], config: dict) -> dict:
-    """Pairs are chosen once from the documented convention, then reused."""
+    """Directed pairs (target, source) in both directions; eligibility is
+    decided once from the documented convention and reused for the controls.
+    Pooled fractions use only pairs with sufficient visible support."""
     thresholds = config["thresholds"]
-    candidates = [
-        (i, i + gap)
-        for gap in config["pair_gaps"]
-        for i in range(0, len(frames) - gap, config["pair_start_step"])
-    ]
+    candidates = []
+    for gap in config["pair_gaps"]:
+        for i in range(0, len(frames) - gap, config["pair_start_step"]):
+            candidates += [(i, i + gap), (i + gap, i)]
     cache: dict = {}
     arkit_all = [
         evaluate_pair(frames, pair, CONVENTIONS["arkit"], config, cache)
@@ -341,14 +356,20 @@ def reprojection(frames: list[Frame], config: dict) -> dict:
         and p["valid_fraction_of_attempted"] >= thresholds["min_pair_valid_fraction"]
     ]
     pairs = [tuple(p["pair"]) for p in eligible]
-    result: dict = {"candidate_pairs": len(candidates), "eligible_pairs": len(pairs)}
+    result: dict = {
+        "candidate_pairs": len(candidates),
+        "eligible_pairs": len(pairs),
+        "directions": "both (target, source) orders per frame pair",
+    }
+    minimum = thresholds["min_pair_visible_count"]
     for name, sign in CONVENTIONS.items():
         per_pair = (
             eligible
             if name == "arkit"
             else [evaluate_pair(frames, pair, sign, config, cache) for pair in pairs]
         )
-        counts = _pool(per_pair)
+        supported = [p for p in per_pair if p["visible_count"] >= minimum]
+        counts = _pool(supported)
         medians = [
             p["median_abs_residual_m"]
             for p in per_pair
@@ -356,11 +377,9 @@ def reprojection(frames: list[Frame], config: dict) -> dict:
         ]
         result[name] = {
             "pairs": len(per_pair),
-            "supported_pairs": sum(
-                p["visible_count"] >= thresholds["min_pair_visible_count"]
-                for p in per_pair
-            ),
+            "supported_pairs": len(supported),
             "counts": counts,
+            "counts_all_eligible": _pool(per_pair),
             **_fractions(counts),
             "median_of_pair_median_abs_residual_m": median(medians)
             if medians
@@ -401,7 +420,14 @@ def evaluate(reproj: dict, level: dict, thresholds: dict) -> tuple[str, list, li
             f" visible), {visible} visible comparisons (need "
             f"{thresholds['min_visible_count']})"
         )
-    else:
+    elif arkit["occluded_fraction_all_valid"] > thresholds["max_occluded_fraction"]:
+        inconclusive.append(
+            f"occlusion dominates: occluded fraction "
+            f"{arkit['occluded_fraction_all_valid']:.3f} > "
+            f"{thresholds['max_occluded_fraction']} of valid comparisons, so the "
+            "visible minority cannot vouch for the capture"
+        )
+    if not inconclusive:
         consistency = arkit["visible_consistency_fraction"]
         contradiction = arkit["visible_contradiction_fraction"]
         check(
@@ -481,7 +507,23 @@ def evaluate(reproj: dict, level: dict, thresholds: dict) -> tuple[str, list, li
     return "pass", checks, inconclusive
 
 
-def check_package(package: Path, config_path: Path) -> dict:
+def apply_perturbation(frames: list[Frame], perturbation: str) -> None:
+    """In-memory negative controls for validation runs; files are not touched."""
+    if perturbation == "transpose_pose":
+        for frame in frames:
+            frame.rotation = [list(col) for col in zip(*frame.rotation)]
+    elif perturbation == "translate_alternate_5cm":
+        for index, frame in enumerate(frames):
+            if index % 2:
+                forward = [-frame.rotation[k][2] for k in range(3)]
+                frame.translation = [
+                    frame.translation[k] + 0.05 * forward[k] for k in range(3)
+                ]
+    elif perturbation != "none":
+        raise CaptureError(f"unknown perturbation {perturbation!r}")
+
+
+def check_package(package: Path, config_path: Path, perturbation: str = "none") -> dict:
     config = load_config(config_path)
     verification = verify_package(package)
     records = load_frames(package)
@@ -489,7 +531,8 @@ def check_package(package: Path, config_path: Path) -> dict:
     if not tracked:
         raise CaptureError("no frames with normal tracking")
     frames = [Frame(package, r, config["depth_stream"]) for r in tracked]
-    cameras_y = [r["camera_transform"][1][3] for r in tracked]
+    apply_perturbation(frames, perturbation)
+    cameras_y = [frame.translation[1] for frame in frames]
     reproj = reprojection(frames, config)
     # Level/plane safeguards reuse the v1 implementation unchanged.
     level = levels(frames, cameras_y, config)
@@ -497,6 +540,8 @@ def check_package(package: Path, config_path: Path) -> dict:
     return {
         "status": outcome,
         "schema_version": SCHEMA_VERSION,
+        "perturbation": perturbation,
+        "negative_control": perturbation != "none",
         "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
         "package_digest_sha256": verification["package_digest_sha256"],
         "session_id": verification["session_id"],
@@ -517,13 +562,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("package", type=Path, help="path to <session>.rrcapture")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--output", type=Path, help="also write the JSON report here")
+    parser.add_argument(
+        "--perturb",
+        choices=PERTURBATIONS,
+        default="none",
+        help="in-memory negative control (expected not to pass); data untouched",
+    )
     args = parser.parse_args(argv)
     try:
         if args.output is not None and args.output.resolve().is_relative_to(
             args.package.resolve()
         ):
             raise CaptureError("--output must not be inside the capture package")
-        report = check_package(args.package, args.config)
+        report = check_package(args.package, args.config, args.perturb)
         text = json.dumps(report, indent=2, sort_keys=True)
         if args.output is not None:
             args.output.parent.mkdir(parents=True, exist_ok=True)

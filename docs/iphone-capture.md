@@ -276,7 +276,8 @@ reference rather than a re-runnable test.
 capture, so legitimate occlusion in 360° object scans fails it (M9-03 robot
 capture: `reprojection_within_fraction` 0.846 < 0.90; that FAIL stands).
 `scripts/rrcapture_consistency_v2.py` with `configs/rrcapture-consistency-v2.json`
-adds a visibility model; v1 is unchanged and remains available.
+adds a visibility model; v1 is unchanged (its script and config are pinned by
+SHA-256 in the tests) and remains available.
 
 For each source-frame point reprojected into a target frame,
 `r = z_obs − z_pred` with fixed `T = 0.02 m` (the v1 tolerance):
@@ -288,45 +289,88 @@ For each source-frame point reprojected into a target frame,
 | CONTRADICTION | r > +T | target sees farther: the predicted point sits in observed-empty space |
 | INVALID | — | behind camera, outside image, invalid or low-confidence target depth (counted per reason, never folded into another class) |
 
-`visible = consistent + contradiction`. Reported: attempted / valid / per-class
-counts, fractions over all valid and over visible, per-pair gap, baseline and
-view angle, and source filtering statistics.
+Every frame pair is evaluated **in both directions**. Genuine occlusion is
+asymmetric (the hidden surface is visible from the other side); a one-sided
+pose or depth-scale bias that hides errors as OCCLUDED in one direction shows
+up as CONTRADICTION in the reverse direction. `visible = consistent +
+contradiction`; pooled fractions use only directed pairs with ≥ 100 visible
+comparisons. Reported: attempted / valid / per-class and per-reason counts,
+fractions over all valid and over visible, per-pair gap, baseline and view
+angle, and source filtering statistics.
 
-Precommitted acceptance (rationale per value is in the config `rationale`):
+Precommitted acceptance (rationale per value is in the config `rationale`;
+none was derived from the robot captures):
 
-- **insufficient evidence → INCONCLUSIVE**: fewer than 5 supported pairs (≥ 100
-  visible comparisons each) or fewer than 2000 pooled visible comparisons;
-- **visible_consistency_fraction ≥ 0.90** and **visible_contradiction_fraction ≤ 0.05**;
+- **INCONCLUSIVE** when evidence is insufficient: fewer than 5 supported pairs,
+  fewer than 2000 pooled visible comparisons, or occlusion dominating (more than
+  50 % of valid comparisons OCCLUDED — an a-priori majority rule);
+- **visible_contradiction_fraction ≤ 0.05** (equivalently
+  visible_consistency_fraction ≥ 0.95; the two are complements on the visible
+  denominator, and v1's 0.90 over all valid comparisons is not comparable);
 - **arkit_best_fitting_convention**: the documented convention must fit at
   least as well as u-mirror / v-flip; controls ≥ 3× worse or INCONCLUSIVE (v1 rule);
 - horizontal level, spread, tilt and RMS checks reused unchanged from v1.
 
-A depth-discontinuity exclusion was evaluated on synthetic scenes and rejected:
-a 3×3 depth-range test also discards smooth oblique surfaces (S1 lost 95 % of
-valid comparisons), while without it nearest-pixel edge effects cause only
-0.29–0.45 % false contradictions.
+Synthetic evidence (`tests/test_rrcapture_consistency_v2.py`, 256×192 depth,
+bidirectional):
 
-Synthetic suite (`tests/test_rrcapture_consistency_v2.py`, 256×192 depth):
-S1 visible scene PASS; S2 foreground occluder → OCCLUDED (≈15 %), contradiction
-< 1 %, PASS (v1 FAILs the same scene); S3 object present in only half the frames
-→ contradiction ≈ 15 %, FAIL; S4–S6 u-mirror / v-flip / transposed pose FAIL;
-S7 no overlap and S8 too few visible comparisons INCONCLUSIVE; S9 invalid depth
-tracked separately; S10 byte-identical output across processes.
+| scene | expected | observed |
+| --- | --- | --- |
+| S1 fully visible | PASS | contradiction 0.35 % |
+| S2 foreground occluder | PASS, hidden → OCCLUDED | occluded 13 %, contradiction 0.34 % (v1 FAILs this scene) |
+| S3 object present in half the frames | FAIL | contradiction ≈ 18 % |
+| S4–S6 u-mirror / v-flip / transposed pose | FAIL | |
+| S7 no overlap, S8 too few visible | INCONCLUSIVE | |
+| S9 invalid depth | tracked as INVALID | deterministic |
+| S10 two processes | byte-identical | |
+| depth noise σ 5 mm (with occluder) | PASS | contradiction 1.4–1.8 % |
+| depth noise σ 10 mm | FAIL | contradiction 10–11 % |
+| alternate-frame forward misregistration 1 / 2 / 5 cm | PASS / FAIL / FAIL | 1.4–2 % / 8–13 % / 42 % |
+| depth scale error 2 % / 5 % | PASS / FAIL | 1.6–1.9 % / 13–24 % |
+| shipped default sampling, 66-frame walk with occluder | PASS | |
 
-**Scientific leakage rule.** The M9-03 robot capture (A) motivated v2 and the
-upside-down robot capture (B) was taken after the v1 failure, so neither is
-validation data for v2; both are evaluated only after v2 is frozen. The
-independent real-world validation is a new simple scene captured after the
-thresholds above were fixed:
+Operating envelope: with T = 2 cm and a 5 % cap the gate assumes real depth
+noise well below 1 cm and detects misregistration of about 2 cm or a 5 % scale
+error; 1 cm / 2 % errors are below detection. Binomial standard errors quoted
+for the support counts assume independent samples and are optimistic for
+spatially correlated pixels. A 3×3 depth-discontinuity exclusion was tried on
+synthetic scenes during development and rejected because it also discards
+smooth oblique surfaces (most valid comparisons in S1); it is not part of v2.
+The S2 occluder is a box placed between the cameras and the back wall to create
+substantial occlusion; its size was chosen geometrically, not from any capture.
 
-- static floor or table, a rigid box, a deliberate foreground occluder that
-  hides part of the box/background from some viewpoints, and asymmetric printed
-  text; one continuous session, about 10–20 s, moving around the occluder.
-- run `verify_rrcapture.py`, `rrcapture_consistency.py` (v1) and
-  `rrcapture_consistency_v2.py`; v2 must PASS with thresholds unchanged. If it
-  fails, diagnose and stop.
+`--perturb transpose_pose|translate_alternate_5cm` applies an in-memory
+negative control (files untouched); such runs are labelled
+`negative_control: true` and are expected not to PASS.
+
+### Scientific leakage rule and independent physical validation
+
+The M9-03 robot capture (A) motivated v2 and the upside-down robot capture (B)
+was taken after the v1 failure, so neither is validation data for v2; both are
+evaluated only after v2 is frozen. The independent real-world validation is a
+new simple scene, captured after the thresholds above were fixed. Precommitted
+protocol:
+
+- scene: static floor or table, a rigid box, a deliberate foreground occluder
+  that hides part of the box/background from some viewpoints, and asymmetric
+  printed text; one continuous session, about 10–20 s, moving around the occluder;
+- at most 2 attempts, all reported; a retake is allowed only for an operator or
+  session problem shown by the verifier (failed verification, interruption,
+  limited tracking), never because of a v2 result;
+- the capture counts as occlusion-exercising only if v2 reports
+  `occluded_fraction_all_valid ≥ 0.05`; otherwise the physical validation is
+  INCONCLUSIVE and v2 is not frozen;
+- expectations: `verify_rrcapture.py` PASS; v2 PASS with the config above
+  unchanged; v1 is run and reported but has no required outcome; both in-memory
+  negative controls (`--perturb transpose_pose`, `--perturb
+  translate_alternate_5cm`) must not PASS;
+- if v2 FAILs or is INCONCLUSIVE, diagnose and stop: no threshold change and no
+  robot retrospective evaluation.
+
+The freeze commit and the SHA-256 of the v2 script and config are recorded in
+#124 before the physical capture.
 
 **Reproducibility.** Reports are byte-identical for the same inputs and Python
-version. Python 3.12 changed float `sum()` to compensated summation, so values
-can differ in the last ulp between 3.10 and 3.12; the v1 regression test
-compares reports canonicalised to 12 significant digits.
+version. v2 uses explicit arithmetic instead of float `sum()` for vector
+products, but Python 3.12's compensated `sum()` can still change last-ulp values
+in shared v1 helpers between 3.10 and 3.12.
