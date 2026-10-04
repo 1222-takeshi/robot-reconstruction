@@ -363,8 +363,8 @@ negative control (files untouched); such runs are labelled
 The M9-03 robot capture (A) motivated v2 and the upside-down robot capture (B)
 was taken after the v1 failure, so neither is validation data for v2; both are
 evaluated only after v2 is frozen. The independent real-world validation is a
-new simple scene, captured after the thresholds above were fixed. Precommitted
-protocol:
+new simple scene, captured after the thresholds above were fixed. Historical
+physical acquisition protocol v1 (Attempt 1; retained unchanged below):
 
 - scene: static floor or table, a rigid box, a deliberate foreground occluder
   that hides part of the box/background from some viewpoints, and asymmetric
@@ -384,8 +384,12 @@ protocol:
   the synthetic envelope (σ ≈ 1 cm already fails) means v2 is **not validated**
   for real iPhone captures; it says nothing about capture corruption.
 
-The freeze commit and the SHA-256 of the v2 script and config are recorded in
-#124 before the physical capture.
+The pre-validation implementation commit and SHA-256 of the v2 script and
+config were recorded in #124 before Attempt 1. This is not the final freeze.
+Attempt 1 was INCONCLUSIVE (0.63 % occlusion, below 5 %), despite verifier/v2
+PASS. Roadmap Option 2 replaces only the acquisition protocol with
+[physical protocol v2](m9-04-physical-validation-v2.md); the metric is unchanged.
+The old attempt policy above is historical, not permission for another v1 attempt.
 
 **Reproducibility.** Reports are byte-identical for the same inputs and Python
 version. v2 uses explicit arithmetic instead of float `sum()` for vector

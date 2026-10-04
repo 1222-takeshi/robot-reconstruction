@@ -1,0 +1,48 @@
+{
+  "record_version": "m9-04-physical-validation-provenance-v1",
+  "issue": "https://github.com/1222-takeshi/robot-reconstruction/issues/124",
+  "pull_request": "https://github.com/1222-takeshi/robot-reconstruction/pull/125",
+  "state": "pre-validation; not frozen; awaiting physical protocol v2 primary capture",
+  "metric_baseline_commit": "aab909ccfe9469224ffe72d64e2ea8268c7333ac",
+  "metric_files_sha256": {
+    "scripts/rrcapture_consistency_v2.py": "e3246f0e49449d5028a53387dcd948af324e06661c19610dc8ad0b88d3e49deb",
+    "configs/rrcapture-consistency-v2.json": "b480f6eccab6d0db46ec450912b3d01b39ca6a46c34e5c889fd6c032158cc949",
+    "scripts/rrcapture_consistency.py": "1368d265c89f4f2b29aea9ace8bdb01d721b9f03dadaabb5cc2aa727b8705793",
+    "configs/rrcapture-consistency-v1.json": "2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44"
+  },
+  "historical_attempt_1": {
+    "physical_protocol_version": 1,
+    "source_issue_comment": "https://github.com/1222-takeshi/robot-reconstruction/issues/124#issuecomment-5977738638",
+    "session_uuid": "9898c2e6-51bf-4182-a8ea-41f8aafeba51",
+    "capture_hash_definition": "SHA-256 of checksums.sha256",
+    "capture_hash_sha256": "8640f9a8346da9d0cb81e4ef45b1a535c13c39b7ce90347da663e9a170276b14",
+    "physical_validation_result": "INCONCLUSIVE",
+    "reason": "occlusion evidence below the unchanged 0.05 requirement; not an operational failure",
+    "verifier_result": "PASS",
+    "metric_v1_result": "PASS",
+    "metric_v2_result": "PASS",
+    "occluded_fraction_all_valid": 0.006340991810737034,
+    "visible_contradiction_fraction": 0.0003433967663471169,
+    "negative_controls": {
+      "transpose_pose": "FAIL",
+      "translate_alternate_5cm": "FAIL"
+    },
+    "saved_frames": 56,
+    "duration_s_rounded": 11.0,
+    "dropped": 0,
+    "skipped": 0,
+    "tracking_normal_frames": 56
+  },
+  "roadmap_decision": {
+    "option": 2,
+    "change": "version physical acquisition protocol only; no metric/config change",
+    "authorization": "user Roadmap Director instruction in this session",
+    "physical_protocol_version": 2,
+    "protocol_document": "docs/m9-04-physical-validation-v2.md",
+    "primary_capture_attempts": 1,
+    "retake_policy": "documented operational failure only; never metric PASS/FAIL/INCONCLUSIVE",
+    "minimum_occlusion_fraction_unchanged": 0.05
+  },
+  "physical_protocol_v2_capture": null,
+  "final_freeze": null
+}
