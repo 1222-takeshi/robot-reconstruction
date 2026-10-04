@@ -8,6 +8,7 @@ from scripts.m10_vggt_omega import (
     filter_points,
     homogeneous_extrinsics,
     pixel_center_unproject,
+    write_failure,
 )
 
 
@@ -41,3 +42,16 @@ def test_checkpoint_provenance_fails_closed_for_missing_or_wrong_name(tmp_path):
     wrong.write_bytes(b"x")
     with pytest.raises(ValueError, match="filename"):
         checkpoint_provenance(wrong)
+
+
+def test_failure_evidence_is_compact_and_durable(tmp_path):
+    from argparse import Namespace
+
+    write_failure(
+        tmp_path / "failure",
+        Namespace(capture="capture-a", tier="large", profile=True, checkpoint="x"),
+        RuntimeError("VRAM safety limit exceeded"),
+    )
+    record = __import__("json").loads((tmp_path / "failure/failure.json").read_text())
+    assert record["error"] == "VRAM safety limit exceeded"
+    assert record["capture"] == "capture-a"

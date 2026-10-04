@@ -62,6 +62,16 @@
             "dense.ply"
         ]
     },
+    "execution_provenance": {
+        "candidate_manifest_sha256": "db6375c451d935726892b7ce71a16ff2197c5a3963e451c1b66d5281f4530b58",
+        "evaluator_result_sha256": "a98fc27dea037fe787ba059574082bdae76379495bf1a2eeabf95e83b7cfecdc",
+        "canonical_dataset_manifest_sha256": "bdf97e705e4680d8c244046ab8cc80be087575ba9eb1977ea0ccac6fcae0d4d6",
+        "m10_config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+        "frozen_inputs_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+        "native_array_sha256": {"depth": "90a69b791c675a957f2d87dad1a814ea846ef8f01f5f585725264cb715d6f800", "depth_conf": "b7bcc95324e5635040e0fbef459a8037cbe8b3751be912ba791bdd3c6dc2b21e", "extrinsic": "de5d48394c5c5b44f7a3f7cdd52e0e3f6f1348fd5ea6b1d42558a2186de9a61a", "intrinsic": "7366d8b49f52eb3eda7f42a956920b55fea6dbb80cbc433ea71fff5e857ebbd4"},
+        "environment": {"python": "3.12.3", "torch": "2.14.0+cu130", "platform": "WSL2 / Ubuntu 24.04 / RTX 4070 SUPER"}
+    },
+    "failure_evidence": {"64_view": "stopped at 11927 MiB > 11.5 GiB", "export_jsonl": "four malformed JSONL export attempts isolated outside Git; corrected same-parameter candidates evaluated"},
     "artifact_hashes": {
         "camera_poses": "2c96bd13364bfbb40e8b2941fe85decd248b34a0273e443cb8d1e82b588f3e62",
         "dense_points": "efed820ed18f5d8d8e55253f4209adec20fe8d6019f0dd2ddd5c237fdf1d5256"

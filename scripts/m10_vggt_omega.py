@@ -153,6 +153,8 @@ def image_paths(
 class GpuMonitor:
     def __init__(self) -> None:
         self.peak_mb = 0.0
+        self.sample_count = 0
+        self.error: str | None = None
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._sample, daemon=True)
 
@@ -172,8 +174,15 @@ class GpuMonitor:
                     .splitlines()[0]
                 )
                 self.peak_mb = max(self.peak_mb, float(used))
-            except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
-                pass
+                self.sample_count += 1
+            except (
+                OSError,
+                subprocess.CalledProcessError,
+                ValueError,
+                IndexError,
+            ) as error:
+                self.error = str(error)
+                return
             self.stop.wait(0.1)
 
     def __enter__(self):
@@ -183,6 +192,34 @@ class GpuMonitor:
     def __exit__(self, *_):
         self.stop.set()
         self.thread.join()
+
+    def require_sample(self) -> None:
+        if self.error is not None or self.sample_count == 0:
+            raise RuntimeError(
+                f"nvidia-smi monitoring failed: {self.error or 'no sample'}"
+            )
+
+
+def write_failure(
+    path: Path | None, args: argparse.Namespace, error: Exception
+) -> None:
+    """Persist non-scientific execution failure evidence when an output is named."""
+    if path is None:
+        return
+    path.mkdir(parents=True, exist_ok=True)
+    record = {
+        "record_version": "m10-vggt-omega-failure-v1",
+        "capture": args.capture,
+        "tier": args.tier,
+        "profile": args.profile,
+        "checkpoint_path": str(args.checkpoint),
+        "error_type": type(error).__name__,
+        "error": str(error),
+        "protocol_sha256": common.sha256_file(
+            ROOT / "configs" / "m10-03-vggt-omega-v1.json"
+        ),
+    }
+    (path / "failure.json").write_text(common.dump_json(record), encoding="utf-8")
 
 
 def run(args: argparse.Namespace) -> dict:
@@ -216,8 +253,8 @@ def run(args: argparse.Namespace) -> dict:
         state = state.get("model", state.get("state_dict", state))
     model = VGGTOmega().eval()
     model.load_state_dict(state, strict=True)
-    model = model.to("cuda")
     with GpuMonitor() as monitor, torch.inference_mode():
+        model = model.to("cuda")
         prediction = model(images.to("cuda"))
         extrinsic, intrinsic = encoding_to_camera(
             prediction["pose_enc"], prediction["images"].shape[-2:]
@@ -226,6 +263,7 @@ def run(args: argparse.Namespace) -> dict:
         confidence = prediction["depth_conf"].detach().float().cpu().numpy()[0]
         extrinsic = extrinsic.detach().float().cpu().numpy()[0]
         intrinsic = intrinsic.detach().float().cpu().numpy()[0]
+    monitor.require_sample()
     allocated = torch.cuda.max_memory_allocated() / 2**30
     reserved = torch.cuda.max_memory_reserved() / 2**30
     runtime = {
@@ -357,12 +395,14 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--datasets", type=Path, default=Path("results/m10/datasets"))
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--failure-out", type=Path)
     args = parser.parse_args()
     if not args.profile and args.out is None:
         parser.error("--out is required without --profile")
     try:
         print(common.dump_json(run(args)), end="")
     except (OSError, RuntimeError, ValueError) as error:
+        write_failure(args.failure_out or args.out, args, error)
         print(f"m10_vggt_omega: {error}", file=sys.stderr)
         return 1
     return 0
