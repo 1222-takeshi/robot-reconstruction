@@ -399,9 +399,11 @@ def main() -> int:
     args = parser.parse_args()
     if not args.profile and args.out is None:
         parser.error("--out is required without --profile")
+    if args.profile and args.failure_out is None:
+        parser.error("--failure-out is required with --profile")
     try:
         print(common.dump_json(run(args)), end="")
-    except (OSError, RuntimeError, ValueError) as error:
+    except Exception as error:  # noqa: BLE001 - persist all runtime failures
         write_failure(args.failure_out or args.out, args, error)
         print(f"m10_vggt_omega: {error}", file=sys.stderr)
         return 1

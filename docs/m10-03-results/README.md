@@ -29,4 +29,7 @@ The corrected runner also verifies the complete canonical dataset manifest
 (all file hashes and no unlisted files), frozen identity and view selection
 before inference. A malformed JSONL export during the first A/B attempts was
 isolated as an infrastructure failure; the final candidates were regenerated
-with the same frozen parameters. No heavy or private artifact is committed.
+with the same frozen parameters. Future profile invocations require an explicit
+failure-evidence destination; all `Exception` failures (including imports) are
+persisted as compact `failure.json` records. No heavy or private artifact is
+committed.

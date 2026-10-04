@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from scripts import m10_vggt_omega as adapter
 from scripts.m10_vggt_omega import (
     depth_edge,
     filter_points,
@@ -55,3 +56,40 @@ def test_failure_evidence_is_compact_and_durable(tmp_path):
     record = __import__("json").loads((tmp_path / "failure/failure.json").read_text())
     assert record["error"] == "VRAM safety limit exceeded"
     assert record["capture"] == "capture-a"
+
+
+def test_gpu_monitor_fails_closed_when_nvidia_smi_is_unavailable(monkeypatch):
+    monitor = adapter.GpuMonitor()
+    monkeypatch.setattr(
+        adapter.subprocess,
+        "check_output",
+        lambda *args, **kwargs: (_ for _ in ()).throw(OSError("unavailable")),
+    )
+    monitor._sample()
+    with pytest.raises(RuntimeError, match="nvidia-smi monitoring failed"):
+        monitor.require_sample()
+
+
+def test_cli_preserves_import_failure(monkeypatch, tmp_path):
+    out = tmp_path / "out"
+    monkeypatch.setattr(
+        adapter, "run", lambda args: (_ for _ in ()).throw(ImportError("no vggt"))
+    )
+    monkeypatch.setattr(
+        adapter.sys,
+        "argv",
+        [
+            "m10",
+            "--capture",
+            "capture-a",
+            "--tier",
+            "small",
+            "--checkpoint",
+            "x",
+            "--out",
+            str(out),
+        ],
+    )
+    assert adapter.main() == 1
+    record = __import__("json").loads((out / "failure.json").read_text())
+    assert record["error_type"] == "ImportError"
