@@ -1,0 +1,89 @@
+{
+  "version": "m10-03-vggt-omega-v1",
+  "description": "Precommitted M10-03 VGGT-Omega protocol. Written before the checkpoint was available and before any profiling or inference. Change only through a new version.",
+  "contract": {
+    "bakeoff_config": "configs/m10-bakeoff-v1.json",
+    "frozen_inputs": "configs/m10-frozen-inputs-v1.json",
+    "gate3_baselines": "configs/m10-gate3-baselines-v1.json",
+    "carried_limitation": "B L0 Gate-3 reference may overstate coverage (stray points); B reference carries a blind gate-4 FAIL"
+  },
+  "upstream": {
+    "repository": "https://github.com/facebookresearch/vggt-omega",
+    "commit": "48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6",
+    "tags": "none at this commit",
+    "license": "FAIR Noncommercial Research License v1 (2024-10-16) incl. FAIR Acceptable Use Policy",
+    "use_class": "RESEARCH-COMPARISON-ONLY (no commercial use; not a product candidate)"
+  },
+  "checkpoint": {
+    "primary": {
+      "name": "VGGT-Omega-1B-512",
+      "hf_repository": "facebook/VGGT-Omega",
+      "filename": "vggt_omega_1b_512.pt",
+      "record_at_download": ["hf revision (commit sha)", "file size", "sha256", "access approval provenance"]
+    },
+    "secondary": {
+      "name": "VGGT-Omega-1B-416-Reproduction",
+      "filename": "vggt_omega_1b_416_reproduce.pt",
+      "policy": "not run in M10-03; never selected post hoc"
+    },
+    "mirrors": "forbidden; official HF repository only"
+  },
+  "environment": {
+    "path": "~/.venvs/vggt-omega",
+    "python": "3.12.3",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.1+cu130",
+    "requirements": "configs/m10-vggt-omega-requirements.txt",
+    "upstream_install": "pip install -e <clone at upstream.commit>"
+  },
+  "preprocessing": {
+    "function": "vggt_omega.utils.load_fn.load_and_preprocess_images",
+    "mode": "balanced",
+    "image_resolution": 512,
+    "expected_network_input_hw": [448, 592],
+    "source": "canonical results/m10/datasets/<capture>/rgb/<frame>.jpg (original 1920x1440 JPEG, no crop expected at aspect 0.75)",
+    "ordering": "frozen tier frame_index ascending; first image (frame 0) defines the model world frame",
+    "rationale": "official default mode and the README memory table setting; not changed after viewing outputs"
+  },
+  "gpu_preflight": {
+    "ladder_tiers": ["small", "medium", "large"],
+    "ladder_frames": [16, 32, 64],
+    "ladder_note": "only frozen M10 tiers are usable candidate inputs, so no intermediate counts (e.g. 50) are profiled",
+    "profile_capture": "capture-a frames of each tier (memory depends on count and resolution, not content); profile predictions are discarded unsaved and never inspected",
+    "safety_limit": "stop at the first tier where torch.cuda.max_memory_reserved > 10.0 GiB, nvidia-smi total used > 11.5 GiB, or any CUDA OOM/driver error",
+    "primary_tier_rule": "largest ladder tier that completed within the safety limit",
+    "record": ["input tensor shape", "dtype/autocast", "max_memory_allocated", "max_memory_reserved", "nvidia-smi used", "wall time"]
+  },
+  "inference": {
+    "per_capture_primary_runs": 1,
+    "repeat_runs": 1,
+    "seed": 0,
+    "settings": "model.eval(); torch.inference_mode(); upstream default autocast (bf16 on this GPU); torch.manual_seed(seed); torch.backends.cudnn.benchmark = False",
+    "retry_policy": "infrastructure failure may be retried with identical parameters after preserving the failure log"
+  },
+  "export": {
+    "cameras": "encoding_to_camera(pose_enc, image hw): OpenCV camera-from-world; camera_to_world = inverse; contract poses = camera_to_world @ diag(1,-1,-1,1) (ARKit camera axes), positions unchanged",
+    "unprojection": "training convention (dataset_util.depth_to_cam_coords_points): pixel centres u+0.5, v+0.5; demo uses integer pixel coordinates (0.5 px difference) - recorded, training convention used",
+    "point_filter": "official demo defaults: drop depth_edge(rtol=0.03) pixels, drop depth_conf below its 20th percentile (over finite points of the run), conf > 1e-5; no background/sky masking; no subsampling",
+    "native_outputs_saved": ["extrinsic", "intrinsic", "depth", "depth_conf", "input image order and preprocessing metadata"],
+    "coordinate_frame": "CANDIDATE_LOCAL (model world = first input camera)",
+    "scale_class": "ARBITRARY_SCALE (training normalizes scenes to the first camera and unit mean point distance; RGB-only)",
+    "candidate_id": "<A|B>-candidate/vggt-omega-1b-512/<tier>/primary"
+  },
+  "evaluation": {
+    "evaluator": "scripts/m10_evaluate.py unchanged",
+    "placement": "M10-01 contract: Umeyama similarity from predicted camera centres to ARKit centres; diagnostic placement only, candidate files never modified; no BA, ICP, pose replacement",
+    "pose_diagnostics": ["pose_alignment_rms_m", "rotation_residual_deg_median", "fitted_scale"],
+    "blind_review": "anonymized contact sheets of the VGGT candidates and the frozen M10-02 full-tier L0/L1 of each capture, independent reviewer, mapping kept outside the reviewer's view",
+    "gate3_comparison": "against the pinned L0 baseline of the same capture and tier"
+  },
+  "reproducibility": {
+    "rule": "byte identity of exported arrays is reported if observed; otherwise numeric equivalence: depth relative difference p99 <= 1e-3, camera centre difference <= 1e-3 x scene scale, identical gate verdicts"
+  },
+  "outcomes": {
+    "A": "both captures produce coherent candidates passing the required M10 gates -> viable research finalist; next: a different reconstruction family",
+    "B": "one capture passes, the other does not -> partial evidence; no capture-specific tuning; next: a different family",
+    "C": "candidates materially fail geometry/coverage gates -> not competitive under this protocol; next: a different family",
+    "D": "checkpoint/license/environment/hardware prevents reproducible execution -> state the exact blocker"
+  }
+}
