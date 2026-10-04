@@ -1,0 +1,72 @@
+{
+  "version": "m10-02-baseline-v1",
+  "description": "Precommitted M10-02 metric baseline parameters. Written and committed before any L0/L1 output, ROI-validation render or smoke geometry was inspected. Change only through a new version.",
+  "contract": {
+    "bakeoff_config": "configs/m10-bakeoff-v1.json",
+    "frozen_inputs": "configs/m10-frozen-inputs-v1.json"
+  },
+  "gate3_reference": {
+    "rule": "M10-01 gate3 text fixes the reference as the raw ARKit LiDAR candidate (L0, method arkit-lidar-raw) of the same capture and tier. L1 TSDF is never the Gate-3 reference.",
+    "pinned_tiers": ["small", "medium", "large", "full"],
+    "pin_file": "configs/m10-gate3-baselines-v1.json"
+  },
+  "l0_raw": {
+    "method": "arkit-lidar-raw",
+    "depth_stream": "depth_raw",
+    "confidence_stream": "confidence_raw",
+    "min_confidence": 2,
+    "min_confidence_rationale": "high confidence on raw sceneDepth = M9 converter/consistency semantics; medium/low counts are reported as diagnostics only and never promoted",
+    "max_depth_m": null,
+    "frame_tiers": ["small", "medium", "large", "full"],
+    "primary_tier": "full",
+    "primary_tier_rationale": "L0 is computationally trivial (about 20M depth pixels per capture), so all saved frames are the primary baseline; other tiers exist only as same-tier Gate-3 references",
+    "point_order": "frame_index ascending, then depth row-major",
+    "color": "none (geometry independent of RGB)",
+    "ply_fields": "x y z float32 meters (ARKit world), confidence uchar, frame_index uint32"
+  },
+  "l1_tsdf": {
+    "method": "arkit-rgbd-tsdf",
+    "implementation": "Open3D 0.19.0 legacy pipelines.integration.ScalableTSDFVolume, CPU, color_type NoColor (dummy constant color image; geometry independent of RGB)",
+    "depth_stream": "depth_smoothed",
+    "confidence_stream": "confidence_smoothed",
+    "depth_stream_rationale": "smoothedSceneDepth is ARKit's temporally filtered depth intended for surface reconstruction; raw sceneDepth is retained as one predeclared diagnostic run that is never promoted",
+    "min_confidence": 2,
+    "voxel_length_m": 0.004,
+    "sdf_trunc_m": 0.016,
+    "max_depth_m": 1.0,
+    "parameter_rationale": {
+      "voxel_length_m": "depth pixel footprint 1.7-2.8 mm at 0.3-0.5 m (fx_depth about 181 px); M9 median reprojection residual 4.4-5.2 mm; 4 mm is about 1.5-2 pixel footprints and about the noise level",
+      "sdf_trunc_m": "4 voxels (standard 3-5 voxel band), above 2-3 sigma of the 5 mm residual",
+      "max_depth_m": "camera horizontal distance to the ROI axis is <= 0.43 m and ROI radius 0.22 m, so the robot is < 0.8 m from every camera; 1.0 m adds margin and drops far walls at 1.6-2.0 m where LiDAR noise grows"
+    },
+    "frame_tier": "full",
+    "integration_order": "frame_index ascending",
+    "intrinsics": "RGB K scaled to depth resolution; Open3D pixel centres are integer, so cx,cy are shifted by -0.5 from the M9 (col+0.5) convention",
+    "extrinsic": "inverse(camera_transform @ diag(1,-1,-1,1)) (ARKit camera -> OpenCV camera, world-to-camera)",
+    "mesh_extraction": "extract_triangle_mesh() once; no smoothing, decimation, cluster removal or hole filling",
+    "artifacts": "mesh only (dense_points unavailable: the evaluator samples the mesh surface)",
+    "diagnostic_runs": [
+      {
+        "name": "raw-depth",
+        "depth_stream": "depth_raw",
+        "confidence_stream": "confidence_raw",
+        "note": "same parameters; reported as diagnostic, never a reference or primary"
+      }
+    ]
+  },
+  "smoke": {
+    "frames": "first 5 frames of the frozen small tier (by frame_index)",
+    "checks": "TSDF mesh vs L0 high-confidence points from the same frames inside the ROI: median nearest-vertex distance <= 0.01 m; dominant mesh normal of the support band within 10 deg of +Y; ROI extent of both below 0.5 m (meters, not mm)",
+    "stop_rule": "any failed check stops M10-02 (convention problem)"
+  },
+  "reproducibility": {
+    "repeats": 2,
+    "rule": "byte-identical geometry artifacts expected (single-process CPU); if not, point/vertex/face counts within 1% (M10-01 gate1) and evaluation metrics equal to 1e-6 relative, reported as numeric equivalence"
+  },
+  "outcomes": {
+    "A": "both captures have a coherent metric baseline (L0 passes gates 1-2 automatic checks and blind review shows one coherent robot body); pin Gate-3 baselines",
+    "B": "only one capture or one baseline form is coherent; keep usable candidates, diagnose exactly one bounded issue",
+    "C": "raw depth and TSDF geometry materially incoherent; classify depth/pose/ROI/TSDF cause, one bounded next experiment",
+    "D": "protocol or tool cannot execute reproducibly; state blocker"
+  }
+}
