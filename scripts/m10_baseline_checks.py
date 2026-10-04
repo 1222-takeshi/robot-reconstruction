@@ -64,6 +64,7 @@ def roi_validation(dataset: Path, key: str, out_dir: Path) -> dict:
     plt.close(fig)
     summary = {
         "capture": key,
+        "code_commit": baseline.git_state()[0],
         "sample_points": len(sample),
         "roi_fraction": round(float(inside.mean()), 6),
         "robot_band_fraction": round(float(robot.mean()), 6),
@@ -89,9 +90,7 @@ def smoke(dataset: Path, key: str, out_dir: Path) -> dict:
     capture, frames = baseline.load_capture(dataset, key)
     small = capture["view_selection"]["tiers"]["small"]["frame_indices"][:5]
     records = [frames[i] for i in small]
-    mesh = baseline.tsdf_mesh(
-        dataset, records, config["l1_tsdf"], config["l1_tsdf"]["depth_stream"]
-    )
+    mesh = baseline.tsdf_mesh(dataset, records, config["l1_tsdf"])
     cloud, _ = baseline.l0_points(dataset, records, config["l0_raw"])
     roi = capture["roi"]
     points = cloud["xyz"].astype(np.float64)
@@ -105,22 +104,26 @@ def smoke(dataset: Path, key: str, out_dir: Path) -> dict:
     support = (np.abs(centre[:, 1] - roi["support_y_m"]) < 0.01) & common.roi_masks(
         centre, roi
     )[0]
-    flipped = np.where(normal[support, 1:2] < 0, -1, 1) * normal[support]
-    mean = flipped.sum(axis=0)
-    angle = float(np.degrees(np.arccos(abs(mean[1]) / np.linalg.norm(mean))))
+    # signed: Open3D TSDF triangles face the observing cameras, so an upward
+    # support surface seen from above must give a mean normal close to +Y.
+    mean = normal[support].sum(axis=0)
+    angle = float(np.degrees(np.arccos(mean[1] / np.linalg.norm(mean))))
     mesh_inside, _ = common.roi_masks(mesh["vertices"], roi)
     extent = np.ptp(mesh["vertices"][mesh_inside], axis=0)
     result = {
         "capture": key,
+        "code_commit": baseline.git_state()[0],
         "frames": small,
         "l0_roi_points": int(inside.sum()),
         "mesh_vertices": len(mesh["vertices"]),
         "median_l0_to_mesh_m": round(float(np.median(distance)), 6),
-        "support_normal_angle_from_y_deg": round(angle, 3),
+        "support_normal_angle_from_plus_y_deg": round(angle, 3),
+        "support_triangles": int(support.sum()),
         "roi_mesh_extent_m": [round(float(v), 4) for v in extent],
     }
     result["pass"] = bool(
         result["median_l0_to_mesh_m"] <= 0.01
+        and support.sum() > 0
         and angle <= 10
         and np.all(extent < 0.5)
         and np.all(extent > 0.01)

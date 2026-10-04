@@ -75,17 +75,17 @@ def load_capture(dataset: Path, key: str) -> tuple[dict, list[dict]]:
 
 
 def read_depth(
-    dataset: Path, record: dict, stream: str
+    dataset: Path, record: dict, stream: str, conf_stream: str
 ) -> tuple[np.ndarray, np.ndarray]:
     """(depth float32 meters, confidence uint8) for one frame; sizes checked."""
     info = record[stream]
     width, height = info["width"], info["height"]
     name = Path(info["path"]).name
     depth_path = dataset / STREAM_DIRS[stream] / name
-    conf_stream = stream.replace("depth", "confidence")
     if record.get(conf_stream) is None:
         raise common.ContractError(f"frame {record['frame_index']}: no {conf_stream}")
-    conf_path = dataset / STREAM_DIRS[conf_stream] / name.replace(".f32", ".u8")
+    conf_name = Path(record[conf_stream]["path"]).name
+    conf_path = dataset / STREAM_DIRS[conf_stream] / conf_name
     depth_bytes, conf_bytes = depth_path.read_bytes(), conf_path.read_bytes()
     if len(depth_bytes) != width * height * 4 or len(conf_bytes) != width * height:
         raise common.ContractError(f"frame {record['frame_index']}: malformed depth")
@@ -111,7 +111,9 @@ def l0_points(dataset: Path, records: list[dict], params: dict) -> tuple[dict, d
     chunks, stats = [], {"pixels": 0, "invalid_depth": 0, "confidence_counts": {}}
     hist = np.zeros(3, dtype=np.int64)
     for record in records:
-        depth, confidence = read_depth(dataset, record, params["depth_stream"])
+        depth, confidence = read_depth(
+            dataset, record, params["depth_stream"], params["confidence_stream"]
+        )
         valid = np.isfinite(depth) & (depth > 0)
         hist += np.bincount(confidence[valid], minlength=3)
         stats["pixels"] += depth.size
@@ -183,34 +185,51 @@ def open3d_camera(record: dict, depth_shape: tuple[int, int]):
     return intrinsic, common.invert_rigid(c2w)
 
 
-def tsdf_mesh(dataset: Path, records: list[dict], params: dict, stream: str) -> dict:
+def new_volume(params: dict):
     import open3d as o3d
 
-    volume = o3d.pipelines.integration.ScalableTSDFVolume(
+    return o3d.pipelines.integration.ScalableTSDFVolume(
         voxel_length=params["voxel_length_m"],
         sdf_trunc=params["sdf_trunc_m"],
         color_type=o3d.pipelines.integration.TSDFVolumeColorType.NoColor,
     )
-    for record in sorted(records, key=lambda r: r["frame_index"]):
-        depth, confidence = read_depth(dataset, record, stream)
-        masked = np.where(
-            np.isfinite(depth) & (confidence >= params["min_confidence"]), depth, 0.0
-        ).astype(np.float32)
-        color = np.zeros((*masked.shape, 3), dtype=np.uint8)  # geometry only
-        rgbd = o3d.geometry.RGBDImage.create_from_color_and_depth(
-            o3d.geometry.Image(color),
-            o3d.geometry.Image(masked),
-            depth_scale=1.0,
-            depth_trunc=params["max_depth_m"],
-            convert_rgb_to_intensity=False,
-        )
-        intrinsic, extrinsic = open3d_camera(record, masked.shape)
-        volume.integrate(rgbd, intrinsic, extrinsic)
+
+
+def integrate_frame(volume, depth, confidence, record: dict, params: dict) -> None:
+    """Integrate one confidence-masked depth map with its native ARKit pose."""
+    import open3d as o3d
+
+    masked = np.where(
+        np.isfinite(depth) & (confidence >= params["min_confidence"]), depth, 0.0
+    ).astype(np.float32)
+    color = np.zeros((*masked.shape, 3), dtype=np.uint8)  # geometry only
+    rgbd = o3d.geometry.RGBDImage.create_from_color_and_depth(
+        o3d.geometry.Image(color),
+        o3d.geometry.Image(masked),
+        depth_scale=1.0,
+        depth_trunc=params["max_depth_m"],
+        convert_rgb_to_intensity=False,
+    )
+    intrinsic, extrinsic = open3d_camera(record, masked.shape)
+    volume.integrate(rgbd, intrinsic, extrinsic)
+
+
+def extract_mesh(volume) -> dict:
     mesh = volume.extract_triangle_mesh()
     return {
         "vertices": np.asarray(mesh.vertices, dtype=np.float64),
         "faces": np.asarray(mesh.triangles, dtype=np.int64),
     }
+
+
+def tsdf_mesh(dataset: Path, records: list[dict], params: dict) -> dict:
+    volume = new_volume(params)
+    for record in sorted(records, key=lambda r: r["frame_index"]):
+        depth, confidence = read_depth(
+            dataset, record, params["depth_stream"], params["confidence_stream"]
+        )
+        integrate_frame(volume, depth, confidence, record, params)
+    return extract_mesh(volume)
 
 
 def write_mesh_ply(path: Path, mesh: dict) -> None:
@@ -237,7 +256,7 @@ def git_state() -> tuple[str, bool]:
     ).stdout.strip()
     dirty = bool(
         subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
+            ["git", "status", "--porcelain"],
             capture_output=True,
             text=True,
             check=True,
@@ -287,6 +306,8 @@ def candidate_manifest(
         "python": platform.python_version(),
         "numpy": numpy.__version__,
         "venv": Path(sys.prefix).name,
+        "platform": platform.platform(),
+        "machine": platform.machine(),
         "parameters": parameters,
         "baseline_config_sha256": common.sha256_file(BASELINE_PATH),
     }
@@ -328,36 +349,47 @@ def candidate_manifest(
     }
 
 
-def run(args: argparse.Namespace) -> Path:
+def resolve_params(config: dict, method: str, variant: str) -> dict:
+    if method == "l0":
+        return dict(config["l0_raw"])
+    params = dict(config["l1_tsdf"])
+    if variant != "primary":
+        diagnostics = {d["name"]: d for d in params["diagnostic_runs"]}
+        if variant not in diagnostics:
+            raise common.ContractError(f"unknown variant {variant!r}")
+        params.update(
+            depth_stream=diagnostics[variant]["depth_stream"],
+            confidence_stream=diagnostics[variant]["confidence_stream"],
+        )
+    return params
+
+
+def run(args: argparse.Namespace, argv: list[str]) -> Path:
+    start = time.perf_counter()  # wall clock covers verification through writing
     config = load_baseline_config()
+    params = resolve_params(config, args.method, args.variant)
     commit, dirty = git_state()
     if dirty and not args.allow_dirty:
-        raise common.ContractError("tracked files modified; commit before final runs")
-    dataset = args.datasets / args.capture
-    capture, frames = load_capture(dataset, args.capture)
-    records = tier_frames(capture, frames, args.tier)
+        raise common.ContractError("working tree modified; commit before final runs")
     run_dir = args.out
     if run_dir.exists():
         raise common.ContractError(f"{run_dir} already exists")
+    dataset = args.datasets / args.capture
+    capture, frames = load_capture(dataset, args.capture)
+    records = tier_frames(capture, frames, args.tier)
     run_dir.mkdir(parents=True)
     unavailable = {"unavailable": "not produced by this baseline"}
-    start = time.perf_counter()
     if args.method == "l0":
-        params = config["l0_raw"]
         cloud, stats = l0_points(dataset, records, params)
         write_points_ply(run_dir / "cloud.ply", cloud)
         method, variant = params["method"], "high-confidence-raw"
         produced = {"dense_points": artifact(run_dir, "cloud.ply"), "mesh": unavailable}
-        parameters = {k: params[k] for k in ("depth_stream", "min_confidence")}
+        parameters = {
+            k: params[k]
+            for k in ("depth_stream", "confidence_stream", "min_confidence")
+        }
     else:
-        params = dict(config["l1_tsdf"])
-        if args.variant != "primary":
-            diagnostic = {d["name"]: d for d in params["diagnostic_runs"]}[args.variant]
-            params.update(
-                depth_stream=diagnostic["depth_stream"],
-                confidence_stream=diagnostic["confidence_stream"],
-            )
-        mesh = tsdf_mesh(dataset, records, params, params["depth_stream"])
+        mesh = tsdf_mesh(dataset, records, params)
         write_mesh_ply(run_dir / "mesh.ply", mesh)
         stats = {"vertices": len(mesh["vertices"]), "faces": len(mesh["faces"])}
         method, variant = params["method"], args.variant
@@ -369,6 +401,7 @@ def run(args: argparse.Namespace) -> Path:
             k: params[k]
             for k in (
                 "depth_stream",
+                "confidence_stream",
                 "min_confidence",
                 "voxel_length_m",
                 "sdf_trunc_m",
@@ -376,8 +409,8 @@ def run(args: argparse.Namespace) -> Path:
                 "integration_order",
             )
         }
-    runtime = time.perf_counter() - start
     write_poses(run_dir / "poses.jsonl", records)
+    runtime = time.perf_counter() - start
     (run_dir / "run_log.json").write_text(
         common.dump_json({"stats": stats, "tracked_tree_dirty": dirty}),
         encoding="utf-8",
@@ -398,7 +431,7 @@ def run(args: argparse.Namespace) -> Path:
         runtime_s=runtime,
         parameters=parameters,
         commit=commit + ("-dirty" if dirty else ""),
-        argv=[Path(sys.argv[0]).as_posix(), *sys.argv[1:]],
+        argv=argv,
         notes=(
             "camera poses are the native ARKit poses (placement residual is 0 by "
             "construction); diagnostic run, never a reference"
@@ -425,7 +458,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.method == "l0":
         args.variant = "high-confidence-raw"
     try:
-        print(run(args))
+        command = ["scripts/m10_baseline.py", *(sys.argv[1:] if argv is None else argv)]
+        print(run(args, command))
     except (OSError, KeyError, ValueError) as error:
         print(f"m10_baseline: {error}", file=sys.stderr)
         return 1
