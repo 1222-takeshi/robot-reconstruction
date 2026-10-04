@@ -20,7 +20,7 @@
     }
   },
   "candidate_id": "B-candidate/arkit-rgbd-tsdf/full/primary",
-  "candidate_manifest_sha256": "5c537c1e6a3a786ee5db567bb04d63fe9cd54f32716be2c4823876ccbed45290",
+  "candidate_manifest_sha256": "78fb8e88b0c85c9437f893a8f75623c422c5d851f7d56adee19bcfb26dd9de96",
   "capture": "capture-b",
   "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
   "coordinate_frame": "ARKIT_WORLD",
@@ -38,7 +38,7 @@
   "input_views": 370,
   "label": "B",
   "method": {
-    "commit": "e9d8ab82cf1e38d7b276710225605b154d377384",
+    "commit": "d2678ab07f6a73545bf0cf5ec552320302110ea6",
     "name": "arkit-rgbd-tsdf",
     "version": "primary"
   },
@@ -108,11 +108,11 @@
     "gpu_time_s": {
       "unavailable": "CPU only"
     },
-    "peak_cpu_ram_mb": 942.1,
+    "peak_cpu_ram_mb": 935.4,
     "peak_vram_mb": {
       "unavailable": "CPU only; no GPU used"
     },
-    "wall_clock_s": 2.086
+    "wall_clock_s": 2.335
   },
   "scale_class": "METRIC_NATIVE",
   "status": "COMPLETED",

@@ -20,7 +20,7 @@
     }
   },
   "candidate_id": "A-candidate/arkit-lidar-raw/medium/high-confidence-raw",
-  "candidate_manifest_sha256": "5d30d87e19d6ca489a8caabecb84bf3a37ea5fe914db1fb4222e6f13611d0fba",
+  "candidate_manifest_sha256": "ada1143a72cba6d50fe2ce30a4ed2730ad3efe948aa0241e557eff25404de40a",
   "capture": "capture-a",
   "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
   "coordinate_frame": "ARKIT_WORLD",
@@ -38,7 +38,7 @@
   "input_views": 32,
   "label": "A",
   "method": {
-    "commit": "e9d8ab82cf1e38d7b276710225605b154d377384",
+    "commit": "d2678ab07f6a73545bf0cf5ec552320302110ea6",
     "name": "arkit-lidar-raw",
     "version": "high-confidence-raw"
   },
@@ -104,11 +104,11 @@
     "gpu_time_s": {
       "unavailable": "CPU only"
     },
-    "peak_cpu_ram_mb": 113.3,
+    "peak_cpu_ram_mb": 99.5,
     "peak_vram_mb": {
       "unavailable": "CPU only; no GPU used"
     },
-    "wall_clock_s": 0.084
+    "wall_clock_s": 0.363
   },
   "scale_class": "METRIC_NATIVE",
   "status": "COMPLETED",

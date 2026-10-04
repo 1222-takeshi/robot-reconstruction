@@ -3,44 +3,46 @@
     "full": {
       "candidate_id": "A-candidate/arkit-lidar-raw/full/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/full.json",
-      "result_sha256": "14ebb38e25b5325f28ed7defab95ccb84104ab768bf9d902907bb07e976bf126"
+      "result_sha256": "1cc75aaa303d893be73dba3d12c0f11f3cf53d6d4b70a90c5c1c1b529663a5ab",
+      "review_status": "blind gate-2 PASS, gate-4 PASS with observation"
     },
     "large": {
       "candidate_id": "A-candidate/arkit-lidar-raw/large/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/large.json",
-      "result_sha256": "f5822039086ab4d1e6fc8c4112930421af5fb41b0021925446732d397dc87486"
+      "result_sha256": "c4e087a25981db60591136339857e390395264680bd6495d2f2ee8e71aeaf44e"
     },
     "medium": {
       "candidate_id": "A-candidate/arkit-lidar-raw/medium/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/medium.json",
-      "result_sha256": "673fa4cd448a6cc8130b26ff4c4065d9bc583b740c9148ca776cd21df37899a0"
+      "result_sha256": "6cfb9dce12174a312047185a3d75812e27d9749d1c368ec8e1aae138c9c136fc"
     },
     "small": {
       "candidate_id": "A-candidate/arkit-lidar-raw/small/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-a/arkit-lidar-raw/small.json",
-      "result_sha256": "49426eb8e668febaabe6774f6919ce2355d97ff79d58ff0555ece0b6908ec014"
+      "result_sha256": "4e3f73b93fe841a338ae30e2e77ee4a439448bb59a6c09d8dfae7cc308ee8a28"
     }
   },
   "capture-b": {
     "full": {
       "candidate_id": "B-candidate/arkit-lidar-raw/full/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/full.json",
-      "result_sha256": "18e5818a0f3e9b41b494388d6624fc260aa28c93d657106da1884d9e5fa493f7"
+      "result_sha256": "442659c12134525cfbf4cc526eac2540a343bf0e0239810ca420ebd411ad7a9d",
+      "review_status": "blind gate-4 FAIL (thick walls, rim ghost arc, streaks); contractual reference kept; bounded diagnosis recommended before learned-lane comparison on B"
     },
     "large": {
       "candidate_id": "B-candidate/arkit-lidar-raw/large/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/large.json",
-      "result_sha256": "01945b306e9b3b667f6a7e1297ef7bc0c4ef80358b60e9fa2a6b578f0e7a123d"
+      "result_sha256": "b2c3c2f55f2c7f7c977612a675acda8d36312cf1cea59dcac7c29cd020c47d4c"
     },
     "medium": {
       "candidate_id": "B-candidate/arkit-lidar-raw/medium/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/medium.json",
-      "result_sha256": "cb5d8e438c395155b8ff1ac84f1dd2f4596d690f3856198f24af8b009bf416a5"
+      "result_sha256": "8de42180f6be895e5ce071f45fa7b39b0663ff8335932a5b764c2d948a50c45c"
     },
     "small": {
       "candidate_id": "B-candidate/arkit-lidar-raw/small/high-confidence-raw",
       "result_path": "docs/m10-02-results/capture-b/arkit-lidar-raw/small.json",
-      "result_sha256": "ce50fa31c68da75ed222309ae54befa1f567bcbf23907e6e96a03f2e36578272"
+      "result_sha256": "0367a4bbfee8a9c22d52bc56cbfaf401dd262f356fa27dd25649438c1d8db87b"
     }
   }
 }

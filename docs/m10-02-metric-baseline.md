@@ -3,8 +3,11 @@
 Refs #129 / Parent #126. WSL2 Ubuntu 24.04, RTX 4070 SUPER (not used: all
 runs are CPU). Parameters were committed in
 [`configs/m10-02-baseline-v1.json`](../configs/m10-02-baseline-v1.json)
-(commit `6fe3425`) before any ROI render, smoke or baseline output existed;
-runs used code commit `e9d8ab8` with a clean tracked tree.
+(commit `6fe3425`) before any ROI render, smoke or baseline output existed.
+Reported runs, ROI validation and smoke use code commit `d2678ab` with a clean
+working tree (recorded in every manifest/check JSON). A first execution at
+`e9d8ab8` (before review fixes) produced byte-identical geometry and identical
+metrics; it is superseded, kept only in git-ignored results.
 
 - Runner: `scripts/m10_baseline.py` (`.venv-m10-rgbd`, Python 3.12.3, Open3D
   0.19.0 CPU, [`configs/m10-rgbd-requirements.txt`](../configs/m10-rgbd-requirements.txt))
@@ -19,16 +22,16 @@ runs used code commit `e9d8ab8` with a clean tracked tree.
 .venv-m10-rgbd/bin/python scripts/m10_baseline.py l1 --capture capture-a --tier full \
   --variant primary --out results/m10/m10-02/candidates/capture-a/arkit-rgbd-tsdf/full-primary/run1
 .venv-m10/bin/python scripts/m10_evaluate.py evaluate <run>/candidate.json --out <eval dir>
-.venv-m10/bin/python scripts/m10_evaluate.py summarize docs/m10-02-results/*/*/*.json \
+.venv-m10/bin/python scripts/m10_evaluate.py summarize $(find docs/m10-02-results -name '*.json') \
   --baselines configs/m10-gate3-baselines-v1.json
 ```
 
 ## Inputs and integrity
 
 Every run re-verified the canonical dataset (all file hashes, no unlisted
-files), the package identity, the poses hash, ROI and tiers against the frozen
-record, and that the bake-off config hash equals the frozen one. Packages were
-not touched. A and B were processed separately; nothing was registered or merged.
+files), package identity, poses hash, ROI and tiers against the frozen record,
+and that the bake-off config hash equals the frozen one. Packages were not
+touched. A and B were processed separately; nothing was registered or merged.
 
 ## Frozen ROI validation (before reconstruction)
 
@@ -41,90 +44,116 @@ Sparse native LiDAR sample (every 5th frame, high confidence, 300k points):
 
 Observation: the robot stands on a round pedestal (top ≈ support −0.4075 m,
 radius ≈ 0.15 m); the floor (≈ −0.91 m) is outside the ROI. The robot is
-inside the cylinder and not clipped; background inside the ROI is limited to
-the pedestal and, in B, a thin vertical structure near the cylinder edge and
-a small point cluster about 0.2 m above the support. ROI unchanged.
+inside the cylinder and not clipped. Background inside the ROI: the pedestal
+and, in B, a thin vertical structure near the cylinder edge and a small point
+cluster about 0.2 m above the support. ROI unchanged.
 
 ## Convention smoke (5 frames of the small tier)
 
 | | A | B |
 | --- | --- | --- |
 | median L0 point → TSDF vertex | 2.2 mm | 2.5 mm |
-| support normal vs +Y | 0.5° | 1.6° |
+| signed support normal vs +Y | 0.9° | 2.4° |
 | ROI mesh extent | 0.32 × 0.13 × 0.28 m | 0.30 × 0.14 × 0.29 m |
 
-PASS: TSDF (Open3D, integer pixel centres, OpenCV extrinsic) agrees with the
-M9-validated back-projection; not mirrored, not upside-down, meters.
+PASS. The L0 back-projection is the M9-validated convention; the TSDF
+(Open3D, integer pixel centres, OpenCV extrinsic) agrees with it within a
+few mm, so the TSDF path is not mirrored or rotated relative to it. The signed
+normal test (TSDF triangles face the observing cameras) shows the support
+surface faces +Y, i.e. upright with cameras above. The precommitted extent
+bound (< 0.5 m) is structurally implied by the ROI and is weak evidence only.
+Synthetic tests pin the −0.5 px shift (slanted plane: residual minimum at the
+used convention, about 2× worse at ±0.5 px) and the normal orientation.
 
 ## Measured results (robot band, frozen evaluator)
 
-| candidate | points / faces | 5 mm voxels | extent p1–p99 m (x/y/z) | sector cov | components (largest) | thickness p50/p90 mm | runtime s | peak RAM MB |
+| candidate | points / faces | 5 mm voxels | extent p1–p99 m (x/y/z) | sector cov | components (largest) | thickness p50/p90 mm | wall s | peak RAM MB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A L0 full | 10.05M pts | 13558 | 0.257/0.098/0.253 | 0.704 | 1 (1.000) | 1.43/2.39 | 1.2 | 952 |
-| A L1 full | 716k faces | 3035 | 0.201/0.088/0.225 | 0.667 | 2 (0.974) | 0.24/0.84 | 2.1 | 868 |
-| B L0 full | 9.14M pts | 13704 | 0.219/0.217/0.236 | 0.750 | 3 (0.978) | 1.42/2.45 | 1.0 | 722 |
-| B L1 full | 697k faces | 2988 | 0.169/0.221/0.191 | 0.565 | 3 (0.940) | 0.24/0.88 | 2.1 | 942 |
+| A L0 full | 10.05M pts | 13558 | 0.257/0.098/0.253 | 0.704 | 1 (1.000) | 1.43/2.39 | 1.4 | 923 |
+| A L1 full | 716k faces | 3035 | 0.201/0.088/0.225 | 0.667 | 2 (0.974) | 0.24/0.84 | 2.2 | 861 |
+| B L0 full | 9.14M pts | 13704 | 0.219/0.217/0.236 | 0.750 | 3 (0.978) | 1.42/2.45 | 1.3 | 854 |
+| B L1 full | 697k faces | 2988 | 0.169/0.221/0.191 | 0.565 | 3 (0.940) | 0.24/0.88 | 2.3 | 935 |
 
+Wall clock: whole `run()` (dataset verification through writing). Peak RAM:
+process `ru_maxrss` (includes verification and imports). GPU: none.
 L0 keeps 48.7 % (A) / 50.3 % (B) of depth pixels (high confidence); no
 invalid depth. L1 meshes have 0 non-manifold edges and ≤ 0.008 % degenerate
-ROI faces; most faces are background within 1 m (ROI faces: 25.7k / 25.3k).
-Voxel counts of a thick point cloud and a thin surface are not comparable
-counts of "detail". Raw-depth TSDF diagnostics are within 5 % of primary on
-every tabulated metric (never promoted). L0 small/medium/large tiers are in
-the compact results as same-tier Gate-3 references.
+ROI faces; most faces are background within 1 m (ROI faces 25.7k / 25.3k).
+Voxel counts and sector coverage of a thick point cloud and a thin sampled
+surface are not comparable measures of detail: a cloud with stray points
+occupies more cells. Raw-depth TSDF diagnostics are within 5 % of primary on
+every tabulated metric (never promoted). L0 small/medium/large results are the
+same-tier Gate-3 references.
 
-## Visual review (all frozen renders, both candidates per capture)
+## Blind visual review (gates 2 and 4)
 
-The reviewer knew candidate identities (point cloud vs mesh is visually
-obvious), so the review was not blind.
+An independent read-only reviewer saw only six anonymized contact sheets (all
+frozen renders) and the precommitted checklist; the code→candidate mapping
+was kept outside its view. Point clouds vs meshes remain visually
+distinguishable, and the reviewer inferred the two sessions from axis ranges.
 
-- A: a single coherent body (rectangular column about 0.06 × 0.12 m, top
-  plate about 0.15 m wide, small side parts at 5 cm); slices show one wall per
-  side, no doubled walls or ghost copies; L1 is thinner and cleaner.
-- B: a coherent body; at 2–5 cm the +x wall is about 1 cm thick in L0 and
-  the −x wall is sparsely covered; L0 shows streaks from the body to the
-  pedestal edge (likely depth-discontinuity pixels); L1 shows a single +x wall
-  and a partial −x wall. No ghost copy of the body was seen. A thickened wall
-  is consistent with mild smear or with oblique-view noise; the data here
-  cannot separate them (B loop closure was not established in M9).
+| candidate | gate 2 | gate 4 | reviewer observations |
+| --- | --- | --- | --- |
+| A L0 | PASS | PASS with observation | walls about 5 mm thick, partly doubled near corners at 5 cm; thick pedestal rim |
+| A L1 | PASS | PASS | single thin walls at 2/5/8 cm; small sliver just outside the pedestal |
+| B L0 | PASS | **FAIL** | walls about 1 cm thick at 2/5 cm (+x side) with strays; second offset arc at the pedestal rim (ghost-like); diagonal streaks from body to pedestal |
+| B L1 | PASS | PASS with observation | single thin wall at 2 cm with a gap on −x; ragged 5 cm slice; floating cluster above robot |
+| A L1 raw-depth (diag.) | PASS | PASS | as A L1 |
+| B L1 raw-depth (diag.) | PASS | PASS with observation | as B L1 |
+
+The reviewer called B L0 FAIL vs A L0 PASS-with-observation borderline and did
+not count small floaters/slivers as gate-2 failures (none resembles a copy of
+the robot).
 
 ## Gate status (frozen gates)
 
 | | gate 1 | gate 2 | gate 3 | gate 4 | gate 5 |
 | --- | --- | --- | --- | --- | --- |
-| A L0 | PASS (byte-identical repeat) | PASS (review) | BASELINE | PASS | N/A (no mesh) |
-| A L1 | PASS (byte-identical repeat) | PASS (review) | REVIEW → PASS (ratio 0.947) | PASS | PASS |
-| B L0 | PASS (byte-identical repeat) | PASS (review) | BASELINE | PASS with observation | N/A (no mesh) |
-| B L1 | PASS (byte-identical repeat) | PASS (review) | **FAIL** (ratio 0.753 < 0.8) | PASS with observation | PASS |
+| A L0 | PASS | PASS | BASELINE | PASS (obs.) | N/A (no mesh) |
+| A L1 | PASS | PASS | PASS (ratio 0.947 ≥ 0.8; automatic check, then review) | PASS | PASS |
+| B L0 | PASS | PASS | BASELINE | **FAIL** | N/A (no mesh) |
+| B L1 | PASS | PASS | **FAIL** (ratio 0.753 < 0.8) | PASS (obs.) | PASS |
 
-Pose residuals are 0 by construction (native ARKit poses); this is the
-documented asymmetry, not evidence of accuracy. Interpretation of the B L1
-gate-3 FAIL (hypothesis, not measured): L0 sector coverage also counts
-discontinuity streaks and sparse stray points that TSDF fusion removes, so the
-L0 reference may overstate coverage; the frozen rule is applied unchanged.
+Gate 1: every candidate (all tiers, both captures, diagnostics) was run twice;
+all geometry, pose and log artifacts were byte-identical and all evaluation
+metrics equal. Pose residuals are 0 by construction (native ARKit poses), the
+documented asymmetry, not evidence of accuracy.
+
+Hypothesis (not measured): B L0's thick walls, rim arc and streaks come from
+depth-discontinuity pixels and/or slow pose drift in B (loop closure was not
+established in M9); the same stray points raise L0 sector coverage, which
+would explain B L1's gate-3 FAIL against L0. The frozen rules were applied
+unchanged.
 
 ## Gate-3 baseline identity
 
 Per the M10-01 contract the reference is L0 (`arkit-lidar-raw`) of the same
 capture and tier, pinned by candidate_id + result SHA-256 for all four tiers of
-both captures in `configs/m10-gate3-baselines-v1.json`; for example
-`A-candidate/arkit-lidar-raw/full/high-confidence-raw` →
-`14ebb38e…bf126`. L1 is never the reference.
+both captures in `configs/m10-gate3-baselines-v1.json`, e.g.
+`A-candidate/arkit-lidar-raw/full/high-confidence-raw` → `1cc75aaa…` and
+`B-candidate/arkit-lidar-raw/full/high-confidence-raw` → `442659c1…`.
+L1 is never the reference.
 
-## Reproducibility
-
-Repeat runs (L0 full, L1 primary, both captures) produced byte-identical
-`cloud.ply` / `mesh.ply` / `poses.jsonl` / logs, and identical evaluation
-metrics. Determinism is verified on this machine and environment only.
+Disclosure for every later lane: L0 includes discontinuity streaks and stray
+points, so its sector coverage can overstate true robot coverage, most
+visibly for B. A later gate-3 FAIL on B must be read with this in mind; the
+reference cannot change without a contract v2. The B reference carries a
+blind gate-4 FAIL (recorded in the pin file).
 
 ## Outcome
 
-**Outcome A — usable metric baseline**: both captures have a coherent L0
-metric baseline (gates 1–2 pass, one coherent body in review), pinned as the
-Gate-3 reference. L1 is coherent for both; B L1 fails gate 3 against L0.
+**Outcome B — partial baseline.** Capture A has a fully usable metric
+baseline: L0 and L1 pass every applicable gate and L0 is pinned as reference.
+Capture B has coherent geometry in both forms (gate 2 PASS), but its
+contractual reference L0 fails blind gate 4, and B L1 fails gate 3 against it.
+The narrower precommitted Outcome-A wording (L0 gates 1–2 and one coherent
+body) is met for both captures; Outcome B is declared because the B reference
+is not clean enough to serve as a comparison reference without a bounded
+diagnosis.
 
 ## Not claimed
 
-METRIC_NATIVE means geometry comes directly from metric ARKit depth and
-poses; no fitted scale was applied. No dimensional or absolute accuracy, no
-Fusion suitability, no A/B alignment is established.
+METRIC_NATIVE means geometry comes directly from metric ARKit depth and poses;
+no fitted scale was applied. No dimensional or absolute accuracy, no Fusion
+suitability, no A/B alignment is established. Determinism is verified on this
+machine and environment only.
