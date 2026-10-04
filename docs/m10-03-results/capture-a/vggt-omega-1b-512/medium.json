@@ -1,0 +1,69 @@
+{
+    "capture": "capture-a",
+    "candidate_id": "A-candidate/vggt-omega-1b-512/medium/primary",
+    "checkpoint": {
+        "access_approval": "HF gated access approved; authenticated user 1222-takeshi",
+        "bytes": 4576706117,
+        "filename": "vggt_omega_1b_512.pt",
+        "hf_repository": "facebook/VGGT-Omega",
+        "hf_revision": "1041e80fc0e911235d3426b0a3d9a81075111a53",
+        "sha256": "c02da418b18bb01d0392598d3f6147366bcde1bb70fd08a5e3bf7925b0667934"
+    },
+    "frozen_protocol_sha256": "86ce0b30c2b50130a697a30822846527f430fe97bf367b16ed9c87d9d827bed3",
+    "memory_ladder": {
+        "16": {
+            "allocated_gib": 5.887448,
+            "reserved_gib": 6.572266,
+            "total_gpu_used_mib": 8299.0,
+            "wall_clock_s": 11.705681
+        },
+        "32": {
+            "allocated_gib": 6.711778,
+            "reserved_gib": 7.791016,
+            "total_gpu_used_mib": 9547.0,
+            "wall_clock_s": 15.021831
+        },
+        "64": {
+            "status": "STOPPED",
+            "reason": "total GPU usage 11927 MiB exceeded frozen 11.5 GiB limit"
+        },
+        "selected_production_tier": "medium"
+    },
+    "preprocessing": {
+        "mode": "balanced",
+        "image_resolution": 512,
+        "network_input_hw": [448, 592],
+        "crop": "none"
+    },
+    "runtime": {
+        "wall_clock_s": 13.570258,
+        "peak_allocated_gib": 6.711778,
+        "peak_reserved_gib": 7.791016,
+        "peak_total_gpu_used_mib": 8847.0
+    },
+    "scale_class": "ARBITRARY_SCALE",
+    "coordinate_frame": "CANDIDATE_LOCAL",
+    "evaluation": {
+        "fitted_scale": 0.721519677,
+        "pose_alignment_rms_m": 0.01275,
+        "rotation_residual_deg_median": 1.4596,
+        "robot_band_sector_coverage_fraction": 0.907407,
+        "robot_band_largest_component_fraction": 0.999885,
+        "robot_band_component_count": 3
+    },
+    "reproducibility": {
+        "primary_and_rerun_byte_identical": true,
+        "arrays": [
+            "depth.npy",
+            "depth_conf.npy",
+            "extrinsic.npy",
+            "intrinsic.npy",
+            "poses.jsonl",
+            "dense.ply"
+        ]
+    },
+    "artifact_hashes": {
+        "camera_poses": "2c96bd13364bfbb40e8b2941fe85decd248b34a0273e443cb8d1e82b588f3e62",
+        "dense_points": "efed820ed18f5d8d8e55253f4209adec20fe8d6019f0dd2ddd5c237fdf1d5256"
+    }
+}
