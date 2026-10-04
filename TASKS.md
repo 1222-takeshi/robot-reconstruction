@@ -9,7 +9,7 @@ or Issue detail here.
 
 ```text
 GitHub Project
-  -> Phase / Epic Parent Issue (M1-M9)
+  -> Phase / Epic Parent Issue (M1-M10)
     -> implementation or experiment Sub-Issue
       -> Pull Request
 ```
@@ -34,7 +34,8 @@ for individual item state.
 | M6 | #48 Optional masking | evidence-based masking evaluation | Conditional; remain Backlog absent candidate evidence |
 | M7 | #49 Evaluation | common scale-free metrics and geometry validation | In Progress; common scale-free metrics are available, physical validation awaits user measurements |
 | M8 | #50 Fusion export | CAD-reference mesh output | Backlog; awaits an accepted reconstruction and physical scale |
-| M9 | #118 iPhone RGB + LiDAR capture | one continuous ARKit metric capture (RGB, depth, confidence, pose, intrinsics) | In Progress; #119 capture app + rrcapture-v1 offline tools |
+| M9 | #118 iPhone RGB + LiDAR capture | one continuous ARKit metric capture (RGB, depth, confidence, pose, intrinsics) | Done; capture pipeline GO for per-capture reconstruction (#125) |
+| M10 | #126 Reconstruction Strategy Bake-off | compare reconstruction strategies on frozen Captures A/B, each capture independently | In Progress; #127 frozen inputs and common evaluation contract |
 
 Current M3 position: #83/#75 established that deterministic R116 is 116/125
 registered but geometrically inconsistent, not promoted, and not dense-

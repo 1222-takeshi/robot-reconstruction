@@ -1,0 +1,128 @@
+{
+  "version": "m10-bakeoff-v1",
+  "description": "Frozen M10 bake-off contract. Parameters were fixed before any reconstruction method ran; change only through a new version.",
+  "captures": {
+    "capture-a": {
+      "label": "A",
+      "orientation": "normal robot orientation",
+      "session_uuid": "b4a417d5-b249-44e9-9ae6-8ed232281ff7",
+      "package_digest_sha256": "ce3fb654af16d5af10dd06694895e7fc98783167ed9f43b0e860666fab3fe6da",
+      "saved_frames": 420
+    },
+    "capture-b": {
+      "label": "B",
+      "orientation": "same robot physically flipped upside-down",
+      "session_uuid": "423dca5c-3ff3-45c7-95df-219b666699b4",
+      "package_digest_sha256": "fb97b21ea36ece1671c18f1a610b2d84893cd5fd8479cbc9e1e4c466250e6d75",
+      "saved_frames": 370
+    }
+  },
+  "provenance_reference": "docs/m9-04-retrospective-results.json",
+  "view_selection": {
+    "rule": "pose-fps-v1",
+    "summary": "Greedy farthest-point sampling of unit view directions from the pose-only optical-axis convergence point, over normal-tracking frames whose image contains that point; start at the first eligible frame; ties to the lowest index; tiers are nested prefixes; indices stored in frame order. full = every saved frame.",
+    "tiers": {
+      "small": 16,
+      "medium": 32,
+      "large": 64,
+      "full": null
+    }
+  },
+  "roi": {
+    "policy": "pose-convergence-cylinder-v1",
+    "summary": "Vertical cylinder about the pose-only convergence point; vertical bounds relative to the support plane estimated once from native high-confidence raw LiDAR. Same ROI for every method of a capture; never tuned per method.",
+    "radius_m": 0.22,
+    "below_support_m": 0.03,
+    "above_support_m": 0.3,
+    "support_exclusion_m": 0.01,
+    "support_estimation": {
+      "depth_stream": "depth_raw",
+      "confidence_stream": "confidence_raw",
+      "min_confidence": 2,
+      "frame_stride": 5,
+      "search_below_convergence_m": [
+        0.0,
+        0.25
+      ],
+      "histogram_bin_m": 0.005
+    }
+  },
+  "metrics": {
+    "voxel_sizes_m": [
+      0.005,
+      0.01
+    ],
+    "connectivity_voxel_m": 0.01,
+    "significant_component_fraction": 0.01,
+    "noise_voxel_m": 0.01,
+    "noise_min_points": 10,
+    "sector_azimuth_bins": 36,
+    "sector_height_bins": 6,
+    "sector_height_range_m": [
+      0.01,
+      0.16
+    ],
+    "degenerate_triangle_area_m2": 1e-12,
+    "normalization_voxel_m": 0.005,
+    "isolated_min_occupied_neighbors": 2,
+    "sector_min_voxels": 2,
+    "mesh_sample_spacing_m": 0.0025,
+    "mesh_sample_max": 5000000,
+    "mesh_sample_seed": 20261004
+  },
+  "visualization": {
+    "max_points": 200000,
+    "seed": 20261004,
+    "overview_elev_deg": 30,
+    "overview_azim_deg": -60,
+    "slice_heights_above_support_m": [
+      0.02,
+      0.05,
+      0.08,
+      0.11
+    ],
+    "slice_thickness_m": 0.006
+  },
+  "gates": {
+    "gate1_reproducible_completion": {
+      "requirement": "status COMPLETED, contract valid, artifact hashes verified, exact frozen tier, exact command; one repeat run with the same command",
+      "max_count_relative_difference": 0.01,
+      "note": "point/vertex/face counts of the repeat run within 1 %; otherwise recorded as nondeterministic and reviewed"
+    },
+    "gate2_geometry_coherence": {
+      "max_pose_alignment_rms_m": 0.05,
+      "min_largest_component_fraction": 0.5,
+      "review": "slices and views show one coherent robot body",
+      "max_metric_scale_deviation": 0.05
+    },
+    "gate3_robot_coverage": {
+      "min_registered_view_fraction": 0.9,
+      "min_sector_coverage_vs_lidar_baseline": 0.8,
+      "review": "sector coverage relative to the pinned M10-02 raw ARKit LiDAR candidate of the same capture and tier (pinned by candidate_id + result sha256 before other lanes are evaluated); the baseline itself is marked BASELINE"
+    },
+    "gate4_no_duplication_or_smear": {
+      "review": "no doubled walls or ghost copies in horizontal slices; local thickness p90 reported as evidence only"
+    },
+    "gate5_downstream_practicality": {
+      "max_mesh_faces": 5000000,
+      "max_artifact_bytes": 2000000000,
+      "max_degenerate_face_fraction": 0.01,
+      "max_nonmanifold_edge_fraction": 0.01
+    },
+    "secondary_factors": [
+      "metric scale class (METRIC_NATIVE > METRIC_PRIOR_ASSISTED > ARBITRARY_SCALE > UNKNOWN)",
+      "detail (blind slice review)",
+      "peak VRAM",
+      "runtime"
+    ]
+  },
+  "evaluation_frame": {
+    "min_paired_cameras": 5,
+    "summary": "COMPLETED candidates must provide poses for exactly their registered frames; METRIC_* in ARKIT_WORLD: identity; METRIC_* in CANDIDATE_LOCAL: Kabsch rigid; otherwise Umeyama similarity. Camera centres only; geometry is never used."
+  },
+  "review_protocol": {
+    "submission": "every executed run is submitted (FAILED/OOM/TIMEOUT included); no best-of-N selection; every produced artifact is declared",
+    "comparison": "within one capture and one tier only; headline tier = largest tier supported by every finalist of that capture",
+    "blind": "gate 2/4 render and slice review uses anonymized candidate codes; verdict and reason recorded per candidate"
+  }
+}
