@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/1222-takeshi/robot-reconstruction/schemas/rrcapture-v1.schema.json",
+  "title": "robot-reconstruction-capture-v1 session.json",
+  "description": "session.json of a <session-id>.rrcapture package. Each line of frames.jsonl is a $defs/frame_record. Normative prose: docs/iphone-capture.md. Enforced by scripts/verify_rrcapture.py.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "session_id",
+    "status",
+    "capture_started_at_utc",
+    "capture_ended_at_utc",
+    "app",
+    "device",
+    "arkit",
+    "sampling",
+    "counts",
+    "formats",
+    "coordinate_convention",
+    "privacy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "robot-reconstruction-capture-v1"
+    },
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ],
+      "description": "the verifier accepts only complete; incomplete packages keep diagnostics (failure_reason) but are rejected"
+    },
+    "capture_started_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capture_ended_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "app": {
+      "type": "object",
+      "required": [
+        "bundle_version",
+        "build"
+      ],
+      "properties": {
+        "bundle_version": {
+          "type": "string"
+        },
+        "build": {
+          "type": "string"
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "model_identifier",
+        "system_version"
+      ],
+      "description": "Hardware model identifier (e.g. iPhone16,1) and OS version only. No serial numbers, UDID, vendor identifier, or device name.",
+      "properties": {
+        "model_identifier": {
+          "type": "string"
+        },
+        "system_name": {
+          "type": "string"
+        },
+        "system_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "arkit": {
+      "type": "object",
+      "required": [
+        "configuration"
+      ],
+      "properties": {
+        "configuration": {
+          "const": "ARWorldTrackingConfiguration"
+        },
+        "frame_semantics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supports_scene_depth": {
+          "type": "boolean"
+        },
+        "supports_smoothed_scene_depth": {
+          "type": "boolean"
+        },
+        "world_alignment": {
+          "type": "string"
+        },
+        "video_format": {
+          "type": "object",
+          "properties": {
+            "image_width": {
+              "type": "integer"
+            },
+            "image_height": {
+              "type": "integer"
+            },
+            "frames_per_second": {
+              "type": "integer"
+            }
+          }
+        },
+        "auto_focus_enabled": {
+          "type": "boolean"
+        },
+        "run_calls_during_recording": {
+          "type": "integer",
+          "const": 0,
+          "description": "ARSession.run calls after Start; the app never re-runs or resets during recording; enforced by the verifier"
+        },
+        "interruptions_during_recording": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "recording stops at the first interruption"
+        }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "required": [
+        "requested_saved_fps"
+      ],
+      "properties": {
+        "requested_saved_fps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "policy": {
+          "type": "string"
+        },
+        "writer_queue_capacity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "ar_frames_received",
+        "sampled_frames",
+        "saved_frames",
+        "dropped_sampled_frames",
+        "skipped_missing_depth",
+        "dropped_sample_indices",
+        "skipped_sample_indices"
+      ],
+      "properties": {
+        "ar_frames_received": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sampled_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "saved_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped_sampled_frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped_missing_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped_sample_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "skipped_sample_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "formats": {
+      "type": "object"
+    },
+    "coordinate_convention": {
+      "type": "object"
+    },
+    "privacy": {
+      "type": "object",
+      "required": [
+        "location_requested"
+      ],
+      "properties": {
+        "location_requested": {
+          "const": false
+        },
+        "statement": {
+          "type": "string"
+        }
+      }
+    },
+    "failure_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "present only for status=incomplete"
+    }
+  },
+  "$defs": {
+    "matrix4": {
+      "description": "Row-major nested array m[row][column]. Last row [0,0,0,1].",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "matrix3": {
+      "description": "Row-major nested array K[row][column] = [[fx,0,cx],[0,fy,cy],[0,0,1]] in RGB pixels.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "blob": {
+      "type": "object",
+      "required": [
+        "path",
+        "width",
+        "height",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-z_]+/[0-9]{6}\\.(jpg|f32|u8)$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "frame_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_index",
+        "sample_index",
+        "ar_timestamp",
+        "rgb",
+        "depth_raw",
+        "confidence_raw",
+        "depth_smoothed",
+        "confidence_smoothed",
+        "camera_transform",
+        "camera_intrinsics",
+        "tracking"
+      ],
+      "properties": {
+        "frame_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ar_timestamp": {
+          "type": "number",
+          "description": "ARFrame.timestamp, seconds (system uptime clock)"
+        },
+        "rgb": {
+          "$ref": "#/$defs/blob"
+        },
+        "depth_raw": {
+          "$ref": "#/$defs/blob"
+        },
+        "confidence_raw": {
+          "$ref": "#/$defs/blob"
+        },
+        "depth_smoothed": {
+          "$ref": "#/$defs/blob"
+        },
+        "confidence_smoothed": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/blob"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "camera_transform": {
+          "$ref": "#/$defs/matrix4"
+        },
+        "camera_intrinsics": {
+          "$ref": "#/$defs/matrix3"
+        },
+        "tracking": {
+          "type": "object",
+          "required": [
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "normal",
+                "limited",
+                "not_available"
+              ]
+            },
+            "reason": {
+              "enum": [
+                null,
+                "initializing",
+                "excessive_motion",
+                "insufficient_features",
+                "relocalizing",
+                "unknown"
+              ]
+            },
+            "world_mapping_status": {
+              "enum": [
+                "not_available",
+                "limited",
+                "extending",
+                "mapped",
+                "unknown"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
