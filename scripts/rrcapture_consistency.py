@@ -34,7 +34,9 @@ try:
         safe_relative_path,
         verify_package,
     )
-except ModuleNotFoundError:  # Direct execution places scripts/ on sys.path.
+except ModuleNotFoundError as exc:  # Direct execution puts scripts/ on sys.path.
+    if exc.name not in ("scripts", "scripts.verify_rrcapture"):
+        raise
     from verify_rrcapture import (  # type: ignore[no-redef]
         CaptureError,
         load_frames,
@@ -65,6 +67,12 @@ CONFIG_KEYS = {
     "min_level_points",
     "plane_band_m",
     "thresholds",
+}
+OPTIONAL_CONFIG_KEYS = {"description"}
+FRACTION_THRESHOLDS = {
+    "reprojection_within_fraction_min",
+    "min_pair_overlap",
+    "min_plane_fraction",
 }
 THRESHOLD_KEYS = {
     "within_tolerance_m",
@@ -193,36 +201,30 @@ def fit_horizontal_plane(
     n = len(points)
     if n < 3:
         return None
-    sx = sum(p[0] for p in points)
-    sz = sum(p[2] for p in points)
-    sy = sum(p[1] for p in points)
-    sxx = sum(p[0] * p[0] for p in points)
-    szz = sum(p[2] * p[2] for p in points)
-    sxz = sum(p[0] * p[2] for p in points)
-    sxy = sum(p[0] * p[1] for p in points)
-    szy = sum(p[2] * p[1] for p in points)
-    solution = _solve3([[sxx, sxz, sx], [sxz, szz, sz], [sx, sz, n]], [sxy, szy, sy])
-    if solution is None:
+    # Centre on the centroid to avoid cancellation with large world offsets.
+    mx = sum(p[0] for p in points) / n
+    my = sum(p[1] for p in points) / n
+    mz = sum(p[2] for p in points) / n
+    centred = [(p[0] - mx, p[1] - my, p[2] - mz) for p in points]
+    sxx = sum(p[0] * p[0] for p in centred)
+    szz = sum(p[2] * p[2] for p in centred)
+    sxz = sum(p[0] * p[2] for p in centred)
+    sxy = sum(p[0] * p[1] for p in centred)
+    szy = sum(p[2] * p[1] for p in centred)
+    det = sxx * szz - sxz * sxz
+    # Near-collinear footprint: the plane orientation is not determined.
+    if det <= 1e-9 * max(sxx * szz, 1e-30):
         return None
-    a, b, c = solution
+    a = (sxy * szz - szy * sxz) / det
+    b = (szy * sxx - sxy * sxz) / det
     norm = math.sqrt(1 + a * a + b * b)
-    rms = math.sqrt(sum((p[1] - (a * p[0] + b * p[2] + c)) ** 2 for p in points) / n)
+    rms = math.sqrt(sum((p[1] - (a * p[0] + b * p[2])) ** 2 for p in centred) / n)
     return math.degrees(math.atan(math.hypot(a, b))), rms / norm
 
 
-def _solve3(m: list[list[float]], rhs: list[float]) -> list[float] | None:
-    a = [row[:] + [value] for row, value in zip(m, rhs)]
-    scale = max(abs(x) for row in m for x in row) or 1.0
-    for col in range(3):
-        pivot = max(range(col, 3), key=lambda r: abs(a[r][col]))
-        if abs(a[pivot][col]) < 1e-12 * scale:
-            return None
-        a[col], a[pivot] = a[pivot], a[col]
-        for r in range(3):
-            if r != col:
-                factor = a[r][col] / a[col][col]
-                a[r] = [x - factor * y for x, y in zip(a[r], a[col])]
-    return [a[i][3] / a[i][i] for i in range(3)]
+def _require_positive(value: object, name: str) -> None:
+    if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+        raise CaptureError(f"config {name} must be a positive finite number")
 
 
 def load_config(path: Path) -> dict:
@@ -232,17 +234,42 @@ def load_config(path: Path) -> dict:
         raise CaptureError(f"invalid config JSON: {path}") from exc
     if not isinstance(config, dict) or CONFIG_KEYS - set(config):
         raise CaptureError(f"config must contain {sorted(CONFIG_KEYS)}")
+    unknown = set(config) - CONFIG_KEYS - OPTIONAL_CONFIG_KEYS
+    if unknown:
+        raise CaptureError(f"config has unknown keys {sorted(unknown)}")
     if config["schema_version"] != SCHEMA_VERSION:
         raise CaptureError(f"unsupported config schema {config['schema_version']!r}")
     if not isinstance(config["thresholds"], dict) or THRESHOLD_KEYS - set(
         config["thresholds"]
     ):
         raise CaptureError(f"config thresholds must contain {sorted(THRESHOLD_KEYS)}")
+    unknown = set(config["thresholds"]) - THRESHOLD_KEYS
+    if unknown:
+        raise CaptureError(f"config thresholds has unknown keys {sorted(unknown)}")
     if config["depth_stream"] not in ("depth_raw", "depth_smoothed"):
         raise CaptureError("config depth_stream must be depth_raw or depth_smoothed")
-    for key in ("pixel_stride", "pair_start_step", "level_frame_step"):
+    for key in (
+        "pixel_stride",
+        "pair_start_step",
+        "level_frame_step",
+        "min_level_points",
+    ):
         if type(config[key]) is not int or config[key] <= 0:
             raise CaptureError(f"config {key} must be a positive integer")
+    if (
+        type(config["min_confidence"]) is not int
+        or not 0 <= config["min_confidence"] <= 2
+    ):
+        raise CaptureError("config min_confidence must be an ARConfidenceLevel 0-2")
+    for key in ("level_bin_m", "level_search_m", "plane_band_m"):
+        _require_positive(config[key], key)
+    thresholds = config["thresholds"]
+    if type(thresholds["min_pairs"]) is not int or thresholds["min_pairs"] < 1:
+        raise CaptureError("config thresholds.min_pairs must be an integer >= 1")
+    for key in THRESHOLD_KEYS - {"min_pairs"}:
+        _require_positive(thresholds[key], f"thresholds.{key}")
+        if key in FRACTION_THRESHOLDS and thresholds[key] > 1:
+            raise CaptureError(f"config thresholds.{key} must be <= 1")
     if not config["pair_gaps"] or any(
         type(g) is not int or g <= 0 for g in config["pair_gaps"]
     ):
@@ -432,6 +459,16 @@ def evaluate(reproj: dict, level: dict, thresholds: dict) -> tuple[str, list, li
     return "pass", checks, inconclusive
 
 
+def _best_convention(reproj: dict) -> str | None:
+    """Convention with the lowest median residual (diagnoses a wrong-convention fail)."""
+    medians = {
+        name: reproj[name]["median_of_pair_medians_m"]
+        for name in CONVENTIONS
+        if reproj[name]["median_of_pair_medians_m"] is not None
+    }
+    return min(medians, key=medians.get) if medians else None
+
+
 def check_package(package: Path, config_path: Path) -> dict:
     config = load_config(config_path)
     verification = verify_package(package)
@@ -458,6 +495,7 @@ def check_package(package: Path, config_path: Path) -> dict:
         "inconclusive_reasons": reasons,
         "reprojection": reproj,
         "horizontal_level": level,
+        "best_fitting_convention": _best_convention(reproj),
     }
 
 
@@ -473,13 +511,16 @@ def main(argv: list[str] | None = None) -> int:
         ):
             raise CaptureError("--output must not be inside the capture package")
         report = check_package(args.package, args.config)
+        text = json.dumps(report, indent=2, sort_keys=True)
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(text + "\n", encoding="utf-8")
     except (CaptureError, OSError) as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))
         return EXIT_CODES["error"]
-    text = json.dumps(report, indent=2, sort_keys=True)
-    if args.output is not None:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(text + "\n", encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001 - a crash must never look like "fail"
+        print(json.dumps({"status": "error", "error": f"{type(exc).__name__}: {exc}"}))
+        return EXIT_CODES["error"]
     print(text)
     return EXIT_CODES[report["status"]]
 

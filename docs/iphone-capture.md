@@ -214,10 +214,31 @@ they test), so the convention is validated on real data:
      frames, and its plane fit tilts ≤ 2° from world +Y with RMS ≤ 10 mm
      (`inconclusive` when no horizontal plane dominates).
 
-   Nearest-pixel depth lookup at ARKit's 256×192 resolution has a quantization
-   floor of about 3 mm on exact synthetic data, so a few millimetres of median
-   residual is expected even for perfect data. Thresholds are not tuned per
-   capture; change them only through a new config version.
+   Nearest-pixel depth lookup at ARKit's 256×192 resolution leaves a few
+   millimetres of median residual even on exact synthetic data (pinned at
+   2–4.5 mm by `test_quantization_floor_at_arkit_resolution`), so a real median
+   near 3 mm is consistent with, but does not prove, a quantization-limited
+   capture.
+
+   Threshold rationale (v1). The M9-01 capture was used to choose these values,
+   so it is a calibration capture, not held-out evidence; later captures are the
+   real test and thresholds are not tuned per capture (change them only through
+   a new config version — a test pins the config digest):
+   - reprojection median ≤ 10 mm: ≈3× the M9-01 result and the quantization
+     floor, well below the ≥29 mm seen under wrong conventions;
+   - ≥ 90 % within 2 cm: M9-01 had 98.6 %, wrong conventions ≤ 37 %;
+   - controls ≥ 3× worse: M9-01 had 9× (v-flip) and 25× (u-mirror);
+   - level spread ≤ 15 mm: M9-01 had 10 mm — the tightest margin, expected to
+     be the first to need review with more captures;
+   - tilt ≤ 2° and RMS ≤ 10 mm: M9-01 had 0.33° and 3.4 mm.
+
+   Known limitations: no occlusion test (occluded points count as residuals,
+   which mainly affects the within-2 cm fraction in cluttered scenes); the
+   level is the mode of all point heights, so a dominant table top may be
+   chosen over the floor (it must still lie below every camera); the ±15 mm
+   plane band clips strongly tilted planes, which then fail on spread or
+   become `inconclusive`; pairs are positional among normal-tracking frames
+   and can span a tracking dropout.
 4. Visual checks (any PLY viewer): planes coincide and floor is horizontal,
    walls vertical, no doubled geometry, and the asymmetric object/text is
    **not mirrored**. Optionally reproject points through K into the RGB frame
@@ -244,4 +265,7 @@ mouse), 148 saved frames, 0 dropped. `rrcapture_consistency.py` with
 `rrcapture-consistency-v1`: **pass** — reprojection median 3.1 mm (98.6 %
 within 2 cm) vs controls u-mirror 77.7 mm and v-flip 29.2 mm over 26 pairs;
 floor level −0.697 m below all cameras, spread 10 mm, tilt 0.33°, RMS 3.4 mm.
-The capture itself is not committed.
+Package digest `fef66ed48a3956f7f20c571797549925317ed5a56317e4fe0e9b70ef84a1682e`,
+config sha256 `2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44`.
+The capture itself is not committed (personal imagery), so this is a recorded
+reference rather than a re-runnable test.

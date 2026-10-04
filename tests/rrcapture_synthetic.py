@@ -80,11 +80,12 @@ def scene_depth(
     depth_size: tuple[int, int] = DEPTH_SIZE,
     k: list[list[float]] | None = None,
     mirror_u: bool = False,
+    flip_v: bool = False,
 ) -> list[float]:
     """Analytic z-depth of the nearest plane for every depth pixel centre.
 
-    mirror_u renders with a deliberately mirrored camera convention, used to
-    build packages that a correct consistency check must reject.
+    mirror_u / flip_v render with a deliberately wrong camera convention, used
+    to build packages that a correct consistency check must reject.
     """
     k = k or intrinsics()
     sx, sy = depth_size[0] / rgb_size[0], depth_size[1] / rgb_size[1]
@@ -94,7 +95,8 @@ def scene_depth(
     for row in range(depth_size[1]):
         for col in range(depth_size[0]):
             x = (col + 0.5 - cx) / fx
-            ray = (-x if mirror_u else x, -((row + 0.5 - cy) / fy), -1.0)
+            y = (row + 0.5 - cy) / fy
+            ray = (-x if mirror_u else x, y if flip_v else -y, -1.0)
             direction = [
                 sum(transform[r][c] * ray[c] for c in range(3)) for r in range(3)
             ]

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import subprocess
@@ -67,15 +68,43 @@ def _config(tmp_path: Path, **overrides) -> Path:
     return path
 
 
-def _package(tmp_path: Path, poses=POSES, planes=ROOM, mirror_u=False) -> Path:
+# Pure-Python rendering is the slow part; identical renders are reused.
+_DEPTH_CACHE: dict = {}
+
+
+def _transpose_rotation(t):
+    rotation_t = [list(col) for col in zip(*[row[:3] for row in t[:3]])]
+    return [rotation_t[i] + [t[i][3]] for i in range(3)] + [list(t[3])]
+
+
+def _package(
+    tmp_path: Path,
+    poses=POSES,
+    planes=ROOM,
+    mirror_u=False,
+    flip_v=False,
+    transposed=False,
+) -> Path:
+    """transposed: record R^T while rendering with R (a serialization bug)."""
+    recorded = tuple(_transpose_rotation(t) for t in poses) if transposed else poses
+
+    def depth(t):
+        true_pose = _transpose_rotation(t) if transposed else t
+        key = (json.dumps(true_pose), planes, mirror_u, flip_v)
+        if key not in _DEPTH_CACHE:
+            _DEPTH_CACHE[key] = scene_depth(
+                true_pose, planes, RGB, DEPTH, K, mirror_u, flip_v
+            )
+        return _DEPTH_CACHE[key]
+
     return build_package(
         tmp_path,
-        poses,
+        recorded,
         rgb_size=RGB,
         depth_size=DEPTH,
         k=K,
         confidence_fn=lambda i: 2,
-        depth_fn=lambda t: scene_depth(t, planes, RGB, DEPTH, K, mirror_u=mirror_u),
+        depth_fn=depth,
     )
 
 
@@ -92,10 +121,22 @@ def _run(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_default_config_is_valid_and_precommitted() -> None:
+# Any edit to the precommitted thresholds must be a deliberate, reviewed change:
+# update this digest only together with a new config version or a documented
+# rationale in docs/iphone-capture.md.
+DEFAULT_2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44256 = (
+    "2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44"
+)
+
+
+def test_default_config_is_valid_and_pinned() -> None:
     config = load_config(DEFAULT_CONFIG)
     assert config["schema_version"] == "rrcapture-consistency-v1"
-    assert config["thresholds"]["reprojection_median_m_max"] == 0.01
+    digest = hashlib.sha256(DEFAULT_CONFIG.read_bytes()).hexdigest()
+    assert (
+        digest
+        == DEFAULT_2bf2ed3f3fe7f0cfd9f96fa7bebd56291998ec51557e7cddad27277d7c3c4c44256
+    )
 
 
 def test_consistent_room_capture_passes(tmp_path: Path) -> None:
@@ -108,6 +149,13 @@ def test_consistent_room_capture_passes(tmp_path: Path) -> None:
     arkit = max(reproj["arkit"]["median_of_pair_medians_m"], 0.001)
     assert reproj["control_mirror_u"]["median_of_pair_medians_m"] > 3 * arkit
     assert reproj["control_flip_v"]["median_of_pair_medians_m"] > 3 * arkit
+
+
+def test_quantization_floor_at_arkit_resolution(tmp_path: Path) -> None:
+    """Exact data at 256x192 depth still has a few mm nearest-pixel residual."""
+    report = check_package(_package(tmp_path), _config(tmp_path))
+    median = report["reprojection"]["arkit"]["median_of_pair_medians_m"]
+    assert 0.002 <= median <= 0.0045
 
 
 def test_floor_only_scene_cannot_discriminate_mirror(tmp_path: Path) -> None:
@@ -133,6 +181,19 @@ def test_mirrored_convention_data_fails(tmp_path: Path) -> None:
     assert not _check(report, "reprojection_median_m")["ok"]
     mirror = report["reprojection"]["control_mirror_u"]["median_of_pair_medians_m"]
     assert mirror < 0.005  # the data fits the mirrored convention instead
+    assert report["best_fitting_convention"] == "control_mirror_u"
+
+
+def test_flipped_v_convention_data_fails(tmp_path: Path) -> None:
+    report = check_package(_package(tmp_path, flip_v=True), _config(tmp_path))
+    assert report["status"] == "fail"
+    assert report["best_fitting_convention"] == "control_flip_v"
+
+
+def test_transposed_pose_serialization_fails(tmp_path: Path) -> None:
+    report = check_package(_package(tmp_path, transposed=True), _config(tmp_path))
+    assert report["status"] == "fail"
+    assert not _check(report, "reprojection_median_m")["ok"]
 
 
 def test_identical_poses_are_inconclusive(tmp_path: Path) -> None:
@@ -171,6 +232,16 @@ def test_tilted_floor_fails_gravity_check(tmp_path: Path) -> None:
     # The wide test band also catches wall points near the floor, so only the
     # threshold breach (2 deg) is asserted, not the exact 5 deg.
     assert 2.0 < tilt_check["value"] < 6.0
+
+
+def test_tilted_floor_fails_with_default_band(tmp_path: Path) -> None:
+    tilt = math.radians(5)
+    tilted_floor = ((math.sin(tilt), math.cos(tilt), 0.0), 0.0)
+    package = _package(tmp_path, planes=(tilted_floor, BACK_WALL, SIDE_WALL))
+    report = check_package(package, _config(tmp_path))
+    assert report["status"] == "fail"
+    failed = {c["name"] for c in report["checks"] if not c["ok"]}
+    assert failed & {"plane_tilt_deg", "level_spread_m"}
 
 
 def test_level_above_cameras_fails(tmp_path: Path) -> None:
@@ -246,3 +317,62 @@ def test_helpers() -> None:
     assert rms == pytest.approx(0.0, abs=1e-9)
     assert fit_horizontal_plane([(0, 0, 0), (1, 0, 0)]) is None
     assert fit_horizontal_plane([(0, 0, 0), (1, 0, 0), (2, 0, 0)]) is None
+
+
+def test_single_frame_is_inconclusive(tmp_path: Path) -> None:
+    report = check_package(_package(tmp_path, POSES[:1]), _config(tmp_path))
+    assert report["status"] == "inconclusive"
+    assert report["reprojection"]["candidate_pairs"] == 0
+
+
+def test_no_normal_tracking_frames_is_error(tmp_path: Path) -> None:
+    package = _package(tmp_path, POSES[:3])
+
+    def edit(records):
+        for record in records:
+            record["tracking"] = {"state": "limited", "reason": "relocalizing"}
+
+    rewrite(package, edit_frames=edit)
+    with pytest.raises(CaptureError, match="normal tracking"):
+        check_package(package, _config(tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "match"),
+    [
+        ("level_bin_m", 0, "level_bin_m"),
+        ("plane_band_m", -0.1, "plane_band_m"),
+        ("min_pairs", 0, "min_pairs"),
+        ("min_confidence", 3, "min_confidence"),
+        ("reprojection_median_m_max", float("nan"), "reprojection_median_m_max"),
+        ("min_plane_fraction", 1.5, "min_plane_fraction"),
+        ("depth_stream", "depth_fused", "depth_stream"),
+        ("pair_gaps", [], "pair_gaps"),
+        ("unexpected_key", 1, "unknown"),
+    ],
+)
+def test_invalid_config_values_rejected(tmp_path: Path, key, value, match) -> None:
+    with pytest.raises(CaptureError, match=match):
+        load_config(_config(tmp_path, **{key: value}))
+
+
+def test_malformed_config_json_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "broken.json"
+    path.write_text("{not json")
+    with pytest.raises(CaptureError, match="invalid config JSON"):
+        load_config(path)
+
+
+def test_cli_reports_errors_with_error_exit_code(tmp_path: Path) -> None:
+    missing = _run(str(tmp_path / "missing.rrcapture"))
+    assert missing.returncode == EXIT_CODES["error"]
+    assert json.loads(missing.stdout)["status"] == "error"
+
+
+def test_cli_output_is_byte_identical_across_processes(tmp_path: Path) -> None:
+    package = _package(tmp_path)
+    config = _config(tmp_path)
+    first, second = (_run(str(package), "--config", str(config)) for _ in range(2))
+    assert first.stdout == second.stdout
+    report = json.loads(first.stdout)
+    assert report["config_sha256"] == hashlib.sha256(config.read_bytes()).hexdigest()
