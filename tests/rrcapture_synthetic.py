@@ -1,8 +1,10 @@
 """Synthetic robot-reconstruction-capture-v1 packages for tests.
 
-The scene is an analytic floor plane (ARKit world y = 0) observed by cameras
-at known poses, so back-projected points must land on y = 0.  No real camera
-imagery is involved; the JPEG is a structurally minimal header only.
+The default scene is an analytic floor plane (ARKit world y = 0) observed by
+cameras at known poses, so back-projected points must land on y = 0.
+`scene_depth` renders arbitrary planes (e.g. floor + walls) at any resolution
+for consistency tests.  No real camera imagery is involved; the JPEG is a
+structurally minimal header only.
 """
 
 from __future__ import annotations
@@ -34,16 +36,28 @@ def minimal_jpeg(width: int, height: int, exif_gps: bool = False) -> bytes:
     return data + b"\xff\xd9"
 
 
-def pose(yaw_deg: float, pitch_deg: float, position: tuple[float, float, float]):
-    """Row-major camera-to-world: yaw about +Y, then pitch about camera +X."""
-    yaw, pitch = math.radians(yaw_deg), math.radians(pitch_deg)
+def _matmul(a, b):
+    return [
+        [sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)
+    ]
+
+
+def pose(
+    yaw_deg: float,
+    pitch_deg: float,
+    position: tuple[float, float, float],
+    roll_deg: float = 0.0,
+):
+    """Row-major camera-to-world: yaw about +Y, pitch about camera +X, then
+    roll about the camera viewing axis (camera Z)."""
+    yaw, pitch, roll = map(math.radians, (yaw_deg, pitch_deg, roll_deg))
     cy, sy = math.cos(yaw), math.sin(yaw)
     cp, sp = math.cos(pitch), math.sin(pitch)
+    cr, sr = math.cos(roll), math.sin(roll)
     ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
     rx = [[1, 0, 0], [0, cp, -sp], [0, sp, cp]]
-    r = [
-        [sum(ry[i][k] * rx[k][j] for k in range(3)) for j in range(3)] for i in range(3)
-    ]
+    rz = [[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]]
+    r = _matmul(_matmul(ry, rx), rz)
     return [
         r[0] + [position[0]],
         r[1] + [position[1]],
@@ -56,18 +70,52 @@ def intrinsics() -> list[list[float]]:
     return [[FX, 0.0, CX], [0.0, FY, CY], [0.0, 0.0, 1.0]]
 
 
+FLOOR = ((0.0, 1.0, 0.0), 0.0)  # plane n . X = offset
+
+
+def scene_depth(
+    transform: list[list[float]],
+    planes=(FLOOR,),
+    rgb_size: tuple[int, int] = RGB_SIZE,
+    depth_size: tuple[int, int] = DEPTH_SIZE,
+    k: list[list[float]] | None = None,
+    mirror_u: bool = False,
+    flip_v: bool = False,
+) -> list[float]:
+    """Analytic z-depth of the nearest plane for every depth pixel centre.
+
+    mirror_u / flip_v render with a deliberately wrong camera convention, used
+    to build packages that a correct consistency check must reject.
+    """
+    k = k or intrinsics()
+    sx, sy = depth_size[0] / rgb_size[0], depth_size[1] / rgb_size[1]
+    fx, fy, cx, cy = k[0][0] * sx, k[1][1] * sy, k[0][2] * sx, k[1][2] * sy
+    centre = [transform[r][3] for r in range(3)]
+    values = []
+    for row in range(depth_size[1]):
+        for col in range(depth_size[0]):
+            x = (col + 0.5 - cx) / fx
+            y = (row + 0.5 - cy) / fy
+            ray = (-x if mirror_u else x, y if flip_v else -y, -1.0)
+            direction = [
+                sum(transform[r][c] * ray[c] for c in range(3)) for r in range(3)
+            ]
+            best = math.inf
+            for normal, offset in planes:
+                denom = sum(n * d for n, d in zip(normal, direction))
+                if abs(denom) < 1e-12:
+                    continue
+                t = (offset - sum(n * c for n, c in zip(normal, centre))) / denom
+                if 0 < t < best:
+                    best = t
+            # ray has camera z = -1, so the ray parameter t is the z-depth.
+            values.append(best if math.isfinite(best) else math.nan)
+    return values
+
+
 def floor_depth(transform: list[list[float]]) -> list[float]:
     """Analytic z-depth of the plane y = 0 for every depth pixel centre."""
-    sx = DEPTH_SIZE[0] / RGB_SIZE[0]
-    sy = DEPTH_SIZE[1] / RGB_SIZE[1]
-    fx, fy, cx, cy = FX * sx, FY * sy, CX * sx, CY * sy
-    values = []
-    for row in range(DEPTH_SIZE[1]):
-        for col in range(DEPTH_SIZE[0]):
-            ray = ((col + 0.5 - cx) / fx, -((row + 0.5 - cy) / fy), -1.0)
-            world_y = sum(transform[1][k] * ray[k] for k in range(3))
-            values.append(-transform[1][3] / world_y if world_y < 0 else math.nan)
-    return values
+    return scene_depth(transform)
 
 
 DEFAULT_POSES = (
@@ -123,7 +171,16 @@ def build_package(
     dropped: list[int] | None = None,
     skipped: list[int] | None = None,
     smoothed_confidence: bool = True,
+    depth_fn=None,
+    rgb_size: tuple[int, int] = RGB_SIZE,
+    depth_size: tuple[int, int] = DEPTH_SIZE,
+    k: list[list[float]] | None = None,
+    confidence_fn=None,
 ) -> Path:
+    """depth_fn(transform) -> row-major depth list of depth_size."""
+    depth_fn = depth_fn or floor_depth
+    k = k or intrinsics()
+    confidence_fn = confidence_fn or (lambda i: 2 if (i % 3) else 1)
     dropped = dropped or []
     skipped = skipped or []
     package = root / "synthetic.rrcapture"
@@ -133,35 +190,35 @@ def build_package(
     sample_ids = [i for i in range(total) if i not in unavailable]
     records = []
     for index, transform in enumerate(poses):
-        depth = floor_depth(transform)
+        depth = depth_fn(transform)
         depth_bytes = struct.pack(f"<{len(depth)}f", *depth)
-        confidence = bytes(2 if (i % 3) else 1 for i in range(len(depth)))
+        confidence = bytes(confidence_fn(i) for i in range(len(depth)))
         blobs = {
-            "rgb": (f"rgb/{index:06d}.jpg", minimal_jpeg(*RGB_SIZE), RGB_SIZE),
-            "depth_raw": (f"depth_raw/{index:06d}.f32", depth_bytes, DEPTH_SIZE),
+            "rgb": (f"rgb/{index:06d}.jpg", minimal_jpeg(*rgb_size), rgb_size),
+            "depth_raw": (f"depth_raw/{index:06d}.f32", depth_bytes, depth_size),
             "depth_smoothed": (
                 f"depth_smoothed/{index:06d}.f32",
                 depth_bytes,
-                DEPTH_SIZE,
+                depth_size,
             ),
             "confidence_raw": (
                 f"confidence_raw/{index:06d}.u8",
                 confidence,
-                DEPTH_SIZE,
+                depth_size,
             ),
         }
         if smoothed_confidence:
             blobs["confidence_smoothed"] = (
                 f"confidence_smoothed/{index:06d}.u8",
                 confidence,
-                DEPTH_SIZE,
+                depth_size,
             )
         record = {
             "frame_index": index,
             "sample_index": sample_ids[index],
             "ar_timestamp": 100.0 + 0.2 * sample_ids[index],
             "camera_transform": transform,
-            "camera_intrinsics": intrinsics(),
+            "camera_intrinsics": k,
             "tracking": {"state": "normal", "reason": None},
             "confidence_smoothed": None,
         }

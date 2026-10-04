@@ -1,0 +1,27 @@
+{
+  "schema_version": "rrcapture-consistency-v1",
+  "description": "Precommitted thresholds for scripts/rrcapture_consistency.py. Set before evaluating new captures; do not tune per capture.",
+  "depth_stream": "depth_raw",
+  "min_confidence": 2,
+  "pixel_stride": 4,
+  "pair_gaps": [5, 15, 30, 60],
+  "pair_start_step": 20,
+  "level_frame_step": 5,
+  "level_bin_m": 0.002,
+  "level_search_m": 0.05,
+  "min_level_points": 50,
+  "plane_band_m": 0.015,
+  "thresholds": {
+    "within_tolerance_m": 0.02,
+    "reprojection_median_m_max": 0.01,
+    "reprojection_within_fraction_min": 0.9,
+    "min_pairs": 5,
+    "min_pair_overlap": 0.2,
+    "control_median_ratio_min": 3.0,
+    "discrimination_floor_m": 0.001,
+    "level_spread_m_max": 0.015,
+    "plane_tilt_deg_max": 2.0,
+    "plane_rms_m_max": 0.01,
+    "min_plane_fraction": 0.05
+  }
+}
