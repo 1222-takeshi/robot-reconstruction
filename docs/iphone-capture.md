@@ -42,8 +42,10 @@ If unsupported, capture is disabled and the UI says so.
   recording, recording stops immediately; saved frames all belong to one
   uninterrupted world frame: ingestion is frozen on the delegate queue at the
   interruption itself. `arkit.interruptions_during_recording` records it.
-- Start is enabled only after the session has delivered frames; a session
-  failure (e.g. camera permission denied) is shown and disables Start.
+- Start is enabled only while the session is delivering frames (it is disabled
+  during an interruption and re-enabled when frames resume); a session failure
+  (e.g. camera permission denied) is shown and disables Start until the app is
+  restarted.
 - A frame-copy or write error marks the whole capture `incomplete` (no silent
   partial success); a capture with zero saved frames is also `incomplete`.
   Incomplete packages keep `session.json` with `failure_reason` for diagnosis
@@ -144,8 +146,7 @@ The package stays inside the app until exported. Options:
    --domain-identifier <bundle id> --source Documents/Captures --destination <dir>`.
 2. Files app: *On My iPhone → RR Capture → Captures* (file sharing enabled).
 3. In the app, **Export** opens the standard share sheet with the package
-   directory (AirDrop / Save to Files). Directory sharing behaviour is confirmed
-   during the first real-device smoke; until then prefer 1 or 2.
+   directory (AirDrop / Save to Files); confirmed on device in M9-01.
 
 Transport is not trusted: always run the verifier after transfer, before
 browsing the package in Finder. Stray files such as `.DS_Store` or `._*`

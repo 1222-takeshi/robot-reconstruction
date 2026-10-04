@@ -15,6 +15,8 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
 
     /// Delivered on the main queue when the session itself fails (e.g. camera denied).
     var onSessionFailure: ((String) -> Void)?
+    /// Delivered on the main queue when the session is interrupted; frames resuming re-enable Start.
+    var onInterruption: (() -> Void)?
 
     static let requiredSemantics: ARConfiguration.FrameSemantics = [.sceneDepth, .smoothedSceneDepth]
 
@@ -102,6 +104,7 @@ final class ARCaptureDriver: NSObject, ARSessionDelegate, @unchecked Sendable {
     }
 
     func sessionWasInterrupted(_ session: ARSession) {
+        DispatchQueue.main.async { [weak self] in self?.onInterruption?() }
         guard recorder != nil else { return }
         interruptions += 1
         acceptingFrames = false
@@ -178,8 +181,9 @@ final class CaptureController: ObservableObject {
         driver.onForcedStop = { [weak self] message in self?.forceStop(message) }
         driver.onSessionFailure = { [weak self] message in
             self?.sessionRunning = false
-            self?.sessionError = "ARSession failed: \(message)"
+            self?.sessionError = "ARSession failed: \(message). Restart the app to capture again."
         }
+        driver.onInterruption = { [weak self] in self?.sessionRunning = false }
     }
 
     func onAppear() {
