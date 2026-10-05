@@ -1,0 +1,20 @@
+{
+  "byte_identical": true,
+  "equivalent": true,
+  "hashes": {
+    "fused.ply": {
+      "primary": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8",
+      "rerun": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8"
+    },
+    "poses.jsonl": {
+      "primary": "f48aba7c6b510a6366b4cb09c7e8142ea5f2526b0005c03e3122a6615993f775",
+      "rerun": "f48aba7c6b510a6366b4cb09c7e8142ea5f2526b0005c03e3122a6615993f775"
+    },
+    "sparse_points.ply": {
+      "primary": "9497c55291ae8b12b2c0d4b5f5271e94d0b82b66e77f9faa0302fd5ed93b95e7",
+      "rerun": "9497c55291ae8b12b2c0d4b5f5271e94d0b82b66e77f9faa0302fd5ed93b95e7"
+    }
+  },
+  "same_registered_set": true,
+  "same_status_category": true
+}

@@ -1,0 +1,1176 @@
+{
+  "issue": 138,
+  "run": "B-rerun",
+  "scientific_outcome": "UNDETERMINED",
+  "status": "COMPLETED",
+  "category": "OK",
+  "tier": "large",
+  "input_frame_indices": [
+    0,
+    10,
+    25,
+    30,
+    35,
+    38,
+    42,
+    45,
+    49,
+    54,
+    57,
+    61,
+    70,
+    75,
+    99,
+    108,
+    116,
+    121,
+    126,
+    130,
+    136,
+    146,
+    151,
+    154,
+    160,
+    163,
+    175,
+    176,
+    178,
+    180,
+    190,
+    193,
+    195,
+    198,
+    201,
+    203,
+    206,
+    211,
+    213,
+    216,
+    220,
+    230,
+    235,
+    238,
+    247,
+    266,
+    279,
+    283,
+    288,
+    294,
+    297,
+    303,
+    309,
+    313,
+    317,
+    326,
+    331,
+    335,
+    340,
+    346,
+    350,
+    351,
+    352,
+    360
+  ],
+  "registered_frame_indices": [
+    0,
+    10,
+    25,
+    30,
+    35,
+    38,
+    42,
+    45,
+    49,
+    54,
+    57,
+    61,
+    70,
+    75,
+    99,
+    108,
+    116,
+    121,
+    126,
+    130,
+    136,
+    146,
+    151,
+    154,
+    160,
+    163,
+    175,
+    176,
+    178,
+    180,
+    190,
+    193,
+    195,
+    198,
+    201,
+    203,
+    206,
+    211,
+    213,
+    216,
+    220,
+    230,
+    235,
+    238,
+    247,
+    266,
+    279,
+    283,
+    288,
+    294,
+    297,
+    303,
+    309,
+    313,
+    317,
+    326,
+    331,
+    335,
+    340,
+    346,
+    352,
+    360
+  ],
+  "runtime": {
+    "gpu_time_s": {
+      "unavailable": "GPU-only time not independently measured"
+    },
+    "peak_cpu_ram_mb": 4178.80078125,
+    "peak_vram_mb": 3063.0,
+    "wall_clock_s": 2069.7593272090016
+  },
+  "statistics": {
+    "baseline_min_median_max_native": [
+      0.6485736870512646,
+      5.132603167034618,
+      8.712295204911348
+    ],
+    "mean_reprojection_error_px": 0.7554095270372356,
+    "registered_frame_indices": [
+      0,
+      10,
+      25,
+      30,
+      35,
+      38,
+      42,
+      45,
+      49,
+      54,
+      57,
+      61,
+      70,
+      75,
+      99,
+      108,
+      116,
+      121,
+      126,
+      130,
+      136,
+      146,
+      151,
+      154,
+      160,
+      163,
+      175,
+      176,
+      178,
+      180,
+      190,
+      193,
+      195,
+      198,
+      201,
+      203,
+      206,
+      211,
+      213,
+      216,
+      220,
+      230,
+      235,
+      238,
+      247,
+      266,
+      279,
+      283,
+      288,
+      294,
+      297,
+      303,
+      309,
+      313,
+      317,
+      326,
+      331,
+      335,
+      340,
+      346,
+      352,
+      360
+    ],
+    "s1_s0": 0.8930225325561707,
+    "scene_scale": 3.7722725930292325,
+    "selected_model_index": 0,
+    "singular_values": [
+      20.801182691226717,
+      18.575924847082867,
+      10.222931415261844
+    ],
+    "sparse_point_count": 15567
+  },
+  "protocol_sha256": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b",
+  "adapter_sha256": "531a1e13cc6ccab5f01a15829773994f059ea29e67bdf6f65849a300c177df5f",
+  "execution_commit": "ac6f1933f6ab02bc150ba1e49188b9b6f9248399",
+  "source_run": "results/m10/colmap-m10-07/canonical/B-rerun/run.json",
+  "artifact_hashes": {
+    "candidate.json": {
+      "bytes": 19576,
+      "sha256": "904457f3a788492ee264f984d078feed2dddc93824a069958ac6fca61e95a0a3"
+    },
+    "run.json": {
+      "bytes": 39991,
+      "sha256": "2fee86af3a6e8bea7d755cc6d53c64e2a91d9d72b228bb322b55171a1fb0f236"
+    },
+    "poses.jsonl": {
+      "bytes": 19672,
+      "sha256": "f48aba7c6b510a6366b4cb09c7e8142ea5f2526b0005c03e3122a6615993f775"
+    },
+    "sparse_points.ply": {
+      "bytes": 233684,
+      "sha256": "9497c55291ae8b12b2c0d4b5f5271e94d0b82b66e77f9faa0302fd5ed93b95e7"
+    },
+    "fused.ply": {
+      "bytes": 21906279,
+      "sha256": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8"
+    },
+    "database.db": {
+      "bytes": 106700800,
+      "sha256": "7ecabebc83a40d4ee57b9407d371302a4f98778da0c01f67d6361db0031b972a"
+    },
+    "sparse/0/cameras.bin": {
+      "bytes": 64,
+      "sha256": "c12f6fa3e7014be37b8d0d21424dc8f9a71dd6cd593cf3ba5e243b7ab63c6b6a"
+    },
+    "sparse/0/frames.bin": {
+      "bytes": 5216,
+      "sha256": "fc77182c757711b22e90d5421f5e1eea88c42da857007d6627314c42be424090"
+    },
+    "sparse/0/images.bin": {
+      "bytes": 16420626,
+      "sha256": "b9f1c4bd30f7ac4b24eee105f057acdbb52bc5212066fe6ee6a9e710fea6c84a"
+    },
+    "sparse/0/points3D.bin": {
+      "bytes": 1279749,
+      "sha256": "a67f60baf350d739d3b49ac7ceb0157d2565c1d1001b20cffd9052208cde95ef"
+    },
+    "sparse/0/rigs.bin": {
+      "bytes": 24,
+      "sha256": "73e4d5f0da0a84a5711b46ae716a149f1532832f95bb09b4b01e73cf2c5afbe9"
+    }
+  },
+  "stage_records": [
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "mapper",
+        "--default_random_seed",
+        "0",
+        "--database_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/database.db",
+        "--image_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/images",
+        "--output_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/sparse",
+        "--Mapper.random_seed",
+        "0",
+        "--Mapper.num_threads",
+        "1"
+      ],
+      "experiment_storage_bytes": 17869633837,
+      "log_sha256": "4bf7d5e24c164b1cd6cb35537c100c1978e4aa870661dc2308c183207b5c429e",
+      "peak_cpu_rss_mib": 324.9921875,
+      "peak_gpu_total_mib": 706.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:12:47Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 14.033520572003908
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "model_converter",
+        "--default_random_seed",
+        "0",
+        "--input_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/sparse/0",
+        "--output_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/model-0-txt",
+        "--output_type",
+        "TXT"
+      ],
+      "experiment_storage_bytes": 17887344243,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "peak_cpu_rss_mib": 324.9921875,
+      "peak_gpu_total_mib": 706.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:13:02Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 0.5804742510081269
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "model_converter",
+        "--default_random_seed",
+        "0",
+        "--input_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/sparse/0",
+        "--output_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/sparse_points.ply",
+        "--output_type",
+        "PLY"
+      ],
+      "experiment_storage_bytes": 17916348689,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "peak_cpu_rss_mib": 324.9921875,
+      "peak_gpu_total_mib": 706.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:13:04Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 0.5949510339996777
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "feature_extractor",
+        "--default_random_seed",
+        "0",
+        "--database_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/database.db",
+        "--image_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/images",
+        "--image_list_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/image-list.txt",
+        "--FeatureExtraction.type",
+        "SIFT",
+        "--FeatureExtraction.use_gpu",
+        "1",
+        "--FeatureExtraction.gpu_index",
+        "0",
+        "--FeatureExtraction.num_threads",
+        "1",
+        "--FeatureExtraction.max_image_size",
+        "-1",
+        "--SiftExtraction.max_num_features",
+        "8192",
+        "--SiftExtraction.peak_threshold",
+        "0.00667",
+        "--SiftExtraction.edge_threshold",
+        "10",
+        "--SiftExtraction.estimate_affine_shape",
+        "0",
+        "--SiftExtraction.domain_size_pooling",
+        "0",
+        "--ImageReader.camera_model",
+        "SIMPLE_RADIAL",
+        "--ImageReader.single_camera",
+        "1",
+        "--ImageReader.default_focal_length_factor",
+        "1.2"
+      ],
+      "experiment_storage_bytes": 17756909995,
+      "log_sha256": "f65eee23c4e1c0cfe08eda92135283b5dd1458d04076a1d85a5189ff4a3776f5",
+      "peak_cpu_rss_mib": 248.578125,
+      "peak_gpu_total_mib": 3063.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:12:31Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 2.6964489730016794
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "stereo_fusion",
+        "--default_random_seed",
+        "0",
+        "--workspace_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/dense",
+        "--output_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/fused.ply",
+        "--input_type",
+        "geometric",
+        "--output_type",
+        "PLY",
+        "--StereoFusion.num_threads",
+        "1",
+        "--StereoFusion.cache_size",
+        "4"
+      ],
+      "experiment_storage_bytes": 23448067152,
+      "log_sha256": "917af0789fea5e9b92b1faf378eaee3c65d469dcad2308f3bbf0b78852423f87",
+      "peak_cpu_rss_mib": 4178.80078125,
+      "peak_gpu_total_mib": 1115.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:48:09Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 53.45052264700644
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "database_creator",
+        "--default_random_seed",
+        "0",
+        "--database_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/database.db"
+      ],
+      "experiment_storage_bytes": 17756862743,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "peak_cpu_rss_mib": 77.8984375,
+      "peak_gpu_total_mib": 706.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:12:31Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 0.046682407992193475
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "patch_match_stereo",
+        "--default_random_seed",
+        "0",
+        "--workspace_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/dense",
+        "--PatchMatchStereo.gpu_index",
+        "0",
+        "--PatchMatchStereo.max_image_size",
+        "-1",
+        "--PatchMatchStereo.cache_size",
+        "4",
+        "--PatchMatchStereo.num_threads",
+        "1"
+      ],
+      "experiment_storage_bytes": 23448057132,
+      "log_sha256": "748baf0001eff00e4057ace519a01ea6b74f931431546898ced06515be1d7889",
+      "peak_cpu_rss_mib": 4178.80078125,
+      "peak_gpu_total_mib": 2577.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:13:50Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 1940.309949076007
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "exhaustive_matcher",
+        "--default_random_seed",
+        "0",
+        "--database_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/database.db",
+        "--FeatureMatching.type",
+        "SIFT_BRUTEFORCE",
+        "--FeatureMatching.use_gpu",
+        "1",
+        "--FeatureMatching.gpu_index",
+        "0",
+        "--FeatureMatching.num_threads",
+        "1",
+        "--TwoViewGeometry.random_seed",
+        "0",
+        "--ExhaustiveMatching.block_size",
+        "50"
+      ],
+      "experiment_storage_bytes": 17869294094,
+      "log_sha256": "83685bd6383ccbe50cea0de1ef173c97fa28d0a858d711a520c3f12e7dcefd96",
+      "peak_cpu_rss_mib": 326.01171875,
+      "peak_gpu_total_mib": 2405.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:12:33Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 13.226811931992415
+    },
+    {
+      "category": "OK",
+      "command": [
+        "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+        "image_undistorter",
+        "--default_random_seed",
+        "0",
+        "--image_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/images",
+        "--input_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/sparse/0",
+        "--output_path",
+        "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/canonical/B-rerun/dense",
+        "--output_type",
+        "COLMAP",
+        "--max_image_size",
+        "-1",
+        "--num_patch_match_src_images",
+        "20",
+        "--num_threads",
+        "1"
+      ],
+      "experiment_storage_bytes": 17986045419,
+      "log_sha256": "2c1c19079793c003149c0179047451a8db20d8aee61efc3870fa1970c3db7741",
+      "peak_cpu_rss_mib": 324.9921875,
+      "peak_gpu_total_mib": 706.0,
+      "returncode": 0,
+      "sampling_interval_s": 0.5,
+      "started_utc": "2026-10-05T12:13:04Z",
+      "status": "SUCCESS",
+      "wall_clock_s": 44.09460252901772
+    },
+    {
+      "journal_mode": "wal",
+      "schema_details": {
+        "cameras": {
+          "columns": [
+            [
+              0,
+              "camera_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "model",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "width",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "height",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              4,
+              "params",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              5,
+              "prior_focal_length",
+              "INTEGER",
+              1,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [],
+          "indexes": []
+        },
+        "descriptors": {
+          "columns": [
+            [
+              0,
+              "image_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "type",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "rows",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "cols",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              4,
+              "data",
+              "BLOB",
+              0,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [
+            [
+              0,
+              0,
+              "images",
+              "image_id",
+              "image_id",
+              "NO ACTION",
+              "CASCADE",
+              "NONE"
+            ]
+          ],
+          "indexes": []
+        },
+        "frame_data": {
+          "columns": [
+            [
+              0,
+              "frame_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              1,
+              "data_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "sensor_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "sensor_type",
+              "INTEGER",
+              1,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [
+            [
+              0,
+              0,
+              "frames",
+              "frame_id",
+              "frame_id",
+              "NO ACTION",
+              "CASCADE",
+              "NONE"
+            ]
+          ],
+          "indexes": [
+            [
+              0,
+              "frame_sensor_assignment",
+              1,
+              "c",
+              0
+            ]
+          ]
+        },
+        "frames": {
+          "columns": [
+            [
+              0,
+              "frame_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "rig_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [
+            [
+              0,
+              0,
+              "rigs",
+              "rig_id",
+              "rig_id",
+              "NO ACTION",
+              "CASCADE",
+              "NONE"
+            ]
+          ],
+          "indexes": []
+        },
+        "images": {
+          "columns": [
+            [
+              0,
+              "image_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "name",
+              "TEXT",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "camera_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [
+            [
+              0,
+              0,
+              "cameras",
+              "camera_id",
+              "camera_id",
+              "NO ACTION",
+              "NO ACTION",
+              "NONE"
+            ]
+          ],
+          "indexes": [
+            [
+              0,
+              "index_name",
+              1,
+              "c",
+              0
+            ],
+            [
+              1,
+              "sqlite_autoindex_images_1",
+              1,
+              "u",
+              0
+            ]
+          ]
+        },
+        "keypoints": {
+          "columns": [
+            [
+              0,
+              "image_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "rows",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "cols",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "data",
+              "BLOB",
+              0,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [
+            [
+              0,
+              0,
+              "images",
+              "image_id",
+              "image_id",
+              "NO ACTION",
+              "CASCADE",
+              "NONE"
+            ]
+          ],
+          "indexes": []
+        },
+        "matches": {
+          "columns": [
+            [
+              0,
+              "pair_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "rows",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "cols",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "data",
+              "BLOB",
+              0,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [],
+          "indexes": []
+        },
+        "pose_priors": {
+          "columns": [
+            [
+              0,
+              "pose_prior_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "corr_data_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "corr_sensor_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "corr_sensor_type",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              4,
+              "position",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              5,
+              "position_covariance",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              6,
+              "gravity",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              7,
+              "coordinate_system",
+              "INTEGER",
+              1,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [],
+          "indexes": [
+            [
+              0,
+              "pose_prior_data_assignment",
+              1,
+              "c",
+              0
+            ]
+          ]
+        },
+        "rig_sensors": {
+          "columns": [
+            [
+              0,
+              "rig_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              1,
+              "sensor_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "sensor_type",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "sensor_from_rig",
+              "BLOB",
+              0,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [
+            [
+              0,
+              0,
+              "rigs",
+              "rig_id",
+              "rig_id",
+              "NO ACTION",
+              "CASCADE",
+              "NONE"
+            ]
+          ],
+          "indexes": [
+            [
+              0,
+              "rig_sensor_assignment",
+              1,
+              "c",
+              0
+            ]
+          ]
+        },
+        "rigs": {
+          "columns": [
+            [
+              0,
+              "rig_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "ref_sensor_id",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "ref_sensor_type",
+              "INTEGER",
+              1,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [],
+          "indexes": [
+            [
+              0,
+              "rig_ref_sensor_assignment",
+              1,
+              "c",
+              0
+            ]
+          ]
+        },
+        "two_view_geometries": {
+          "columns": [
+            [
+              0,
+              "pair_id",
+              "INTEGER",
+              1,
+              null,
+              1
+            ],
+            [
+              1,
+              "rows",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              2,
+              "cols",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              3,
+              "data",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              4,
+              "config",
+              "INTEGER",
+              1,
+              null,
+              0
+            ],
+            [
+              5,
+              "F",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              6,
+              "E",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              7,
+              "H",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              8,
+              "qvec",
+              "BLOB",
+              0,
+              null,
+              0
+            ],
+            [
+              9,
+              "tvec",
+              "BLOB",
+              0,
+              null,
+              0
+            ]
+          ],
+          "foreign_keys": [],
+          "indexes": []
+        }
+      },
+      "schema_sql_sha256": "19498525595669644a08e75c4547a17bb7064d7c13252247fffa8e218a6ada16",
+      "sidecars": {
+        "-journal": false,
+        "-shm": true,
+        "-wal": true
+      },
+      "tables": [
+        "cameras",
+        "descriptors",
+        "frame_data",
+        "frames",
+        "images",
+        "keypoints",
+        "matches",
+        "pose_priors",
+        "rig_sensors",
+        "rigs",
+        "sqlite_sequence",
+        "two_view_geometries"
+      ],
+      "user_version": 4000100
+    }
+  ]
+}
