@@ -112,7 +112,9 @@ sensor-conditioned reconstruction strategyを比較する。ここでは実装�
 以前のroot pytest530 passed/8 skipped/1 known unrelated untracked MapAnything failureを
 本PRのregressionにしない。最終独立3視点＋protocol-integrity reviewの初回結果は
 意味論/公平性0/0、再現性BLOCKING1（最終証拠3ファイルが未commit）/IMPORTANT0。
-証拠commit後にaffected documentsと指摘解消を再レビューする。
+bd0a4bcで3ファイルをcommit後、affected documentsを独立read-onlyで再レビューした
+（意味論＋公平性、再現性/安全性、protocol integrityの3reviewer）。結果は全視点で
+BLOCKING0/IMPORTANT0、MINORのみ（`review-final-rereview.json`）。科学的処理は再実行していない。
 新規commitはconfig/code/tests/compact evidence/docs/hashのみ。
 RGB/DB/sparse binaries/dense maps/PLY/meshes/rendersはGit外で保持する。
 1つの科学的unit（protocol/adapter/tests/evidence）のため1PR、将来strategy変更は混在なし。
