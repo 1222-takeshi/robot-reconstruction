@@ -1,0 +1,508 @@
+{
+  "issue": 134,
+  "candidate_id": "A-candidate/da3-base/m10-05/medium/primary",
+  "outcome": "C",
+  "scientific_status": "CANONICAL confirmatory M10-05; #133 remains pilot/non-canonical",
+  "protocol_precommit": "c54786bfb02ca7c3ec3be19aae68fed127f0f049",
+  "protocol_sha256": "442c65223ae70917661ac53fd716d85da06de03eed371eedd2fb123d14e01bcb",
+  "checkpoint": {
+    "bytes": 541518028,
+    "filename": "model.safetensors",
+    "repository": "depth-anything/DA3-BASE",
+    "revision": "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
+    "sha256": "e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5"
+  },
+  "scale_class": "ARBITRARY_SCALE",
+  "coordinate_frame": "CANDIDATE_LOCAL",
+  "evaluator_result": {
+    "artifact_hashes": {
+      "camera_poses": {
+        "bytes": 10172,
+        "sha256": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f"
+      },
+      "dense_points": {
+        "bytes": 35842741,
+        "sha256": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9"
+      },
+      "logs": {
+        "bytes": 2846,
+        "sha256": "91b251ebc8c0346514912b274844b947a651c4a3ebee4ef89d4d017de1ba0705"
+      },
+      "mesh": {
+        "unavailable": "depth point candidate; no post-hoc meshing"
+      },
+      "sparse_points": {
+        "unavailable": "no sparse stage"
+      }
+    },
+    "candidate_id": "A-candidate/da3-base/m10-05/medium/primary",
+    "candidate_manifest_sha256": "fa8ab23f28fba9190712bdfb27a0e71aece2b0a9df93a1566880f25af2bd7edf",
+    "capture": "capture-a",
+    "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+    "coordinate_frame": "CANDIDATE_LOCAL",
+    "evaluation_frame": {
+      "fitted_scale": 0.444312746,
+      "method": "umeyama similarity",
+      "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+      "paired_cameras": 32,
+      "pose_alignment_rms_m": 0.125389,
+      "rotation_residual_deg_median": 17.3986,
+      "scale_free_fitted_scale": 0.444312746
+    },
+    "frozen_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+    "input_tier": "medium",
+    "input_views": 32,
+    "label": "A",
+    "method": {
+      "commit": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+      "name": "da3-base",
+      "version": "0.12b"
+    },
+    "metrics": {
+      "dense_points_count": 2986885,
+      "density_comparable": true,
+      "finite_points": 2986885,
+      "geometry_source": "dense_points",
+      "mesh": {
+        "unavailable": "no mesh artifact"
+      },
+      "nonfinite_points": 0,
+      "robot_band": {
+        "azimuth_coverage_fraction": 1,
+        "component_count": 6,
+        "isolated_voxel_fraction": 0.001213,
+        "largest_component_fraction": 0.999877,
+        "normalized_voxel_count": 48627,
+        "occupied_voxels": {
+          "0.005": 48627,
+          "0.01": 9424
+        },
+        "raw_density": {
+          "local_thickness_mm_p50_p90": [
+            1.1678,
+            2.3089
+          ],
+          "noise_voxels": 7816,
+          "points_per_voxel_p10_p50_p90": [
+            4,
+            80,
+            505
+          ]
+        },
+        "robust_extent_m_p1_p99": [
+          0.315144,
+          0.176325,
+          0.326295
+        ],
+        "sector_coverage_fraction": 0.99537,
+        "significant_component_count": 1
+      },
+      "robot_band_points": 1698020,
+      "roi_point_fraction": 0.640395,
+      "roi_points": 1912786
+    },
+    "notes": "DA3 model-local frame; evaluator-side Umeyama is diagnostic only.",
+    "registered_views": 32,
+    "renders": {
+      "back_neg_z.png": "6143004088b9613336b4a746793337c2f5b86f579d101dddfacc52d03f4c46a0",
+      "front_pos_z.png": "f88b89e9a2c4753f891e8d055a4ee9376f578162728d9636967a4b6e8e83ba25",
+      "overview.png": "060edbc6a588df9331e453c2b3f744f4e1c85eefd269a456f8f0d37c554320d9",
+      "side_neg_x.png": "6f6ee6d93fe2b86d3fe7426cdd0e16bac84fadc2e407a2dda703d016025b1fcf",
+      "side_pos_x.png": "71b9220d36c0cd82f8a5ee62734775bf0713e9e672aead1b4363b99d4544a28f",
+      "slice_020mm.png": "1f585f412a00e8f1e7adef311f7bffee2000d26742cd6132252f39145d2e855a",
+      "slice_050mm.png": "9cd2df5d3083e198beed0b3aaf5efab2c9ee368f53faaaae7d985b9e39c768ba",
+      "slice_080mm.png": "3cf7d3b90adb1cf52e4e1664905131b024d3f801edf3002cb9b98c8b8993a5e5",
+      "slice_110mm.png": "bbbf944e8c418028712ab68d56051084ba947d70a4aadb2f992a0cb5e7a1610f",
+      "top.png": "2e893fbdf1e7e7ee8da2e3045f7f64d6f1702b0ebed06d239e494fbeeee7a686"
+    },
+    "result_version": "m10-result-v1",
+    "runtime": {
+      "gpu_time_s": {
+        "unavailable": "not separately measured"
+      },
+      "peak_cpu_ram_mb": {
+        "unavailable": "not sampled"
+      },
+      "peak_vram_mb": 5218,
+      "wall_clock_s": 3.4734992060111836
+    },
+    "scale_class": "ARBITRARY_SCALE",
+    "status": "COMPLETED",
+    "view_fraction": 1
+  },
+  "automatic_gates": {
+    "gate1": "REVIEW_REQUIRED: repeat run within tolerance",
+    "gate2": "FAIL: pose rms 0.125389 m",
+    "gate3": "REVIEW_REQUIRED",
+    "gate4": "REVIEW_REQUIRED: blind slice review",
+    "gate5": "N/A: no mesh (meshing still required)"
+  },
+  "adjudicated_gates": {
+    "gate1": "PASS: byte-identical rerun, artifact hashes/contract verified",
+    "gate2": "FAIL: numeric pose rms and blind coherence",
+    "gate3": "NUMERIC_CRITERION_MET; no coherent coverage claim after Gate2 FAIL",
+    "gate4": "FAIL: blind duplicated/smeared geometry",
+    "gate5": "N/A: point candidate, no mesh"
+  },
+  "same_tier_baseline": {
+    "path": "docs/m10-02-results/capture-a/arkit-lidar-raw/medium.json",
+    "sha256": "6cfb9dce12174a312047185a3d75812e27d9749d1c368ec8e1aae138c9c136fc",
+    "candidate_id": "A-candidate/arkit-lidar-raw/medium/high-confidence-raw"
+  },
+  "coverage_ratio": 1.4930542534728732,
+  "reproducibility": {
+    "byte_identical": true,
+    "equivalent": true,
+    "hashes": {
+      "depth.npy": {
+        "primary": "a6325ee9569857fa8d67319ffde4f7a923658ad14f1be911c292e71d85d65484",
+        "rerun": "a6325ee9569857fa8d67319ffde4f7a923658ad14f1be911c292e71d85d65484"
+      },
+      "confidence.npy": {
+        "primary": "10dba46a6fc46e59e2dbe41f201e6e8c350b097007a62cc22dd591e0ff9045af",
+        "rerun": "10dba46a6fc46e59e2dbe41f201e6e8c350b097007a62cc22dd591e0ff9045af"
+      },
+      "extrinsics_w2c.npy": {
+        "primary": "fa592fa78520b1e4470a54eecfe6b3d56572450d317f3b3de94973a120c436c4",
+        "rerun": "fa592fa78520b1e4470a54eecfe6b3d56572450d317f3b3de94973a120c436c4"
+      },
+      "intrinsics.npy": {
+        "primary": "2265986731a6d060d9d1c95f1c1d55f64d5c92a0034f4b7dd9d1ddb2118c09fb",
+        "rerun": "2265986731a6d060d9d1c95f1c1d55f64d5c92a0034f4b7dd9d1ddb2118c09fb"
+      },
+      "dense.ply": {
+        "primary": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9",
+        "rerun": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9"
+      },
+      "poses.jsonl": {
+        "primary": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f",
+        "rerun": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f"
+      }
+    },
+    "all_native_hashes_identical": true,
+    "metrics_identical": true,
+    "evaluation_frame_identical": true,
+    "automatic_gates_identical": true
+  },
+  "runs": [
+    {
+      "role": "primary",
+      "started_utc": "2026-10-05T00:57:11.606794+00:00",
+      "protocol_precommit": "c54786bfb02ca7c3ec3be19aae68fed127f0f049",
+      "adapter_sha256": "ed3734f7e592040dba3146e4537d408e761afd344d047f9049bd110791c80ebb",
+      "command": [
+        "scripts/m10_da3_base.py",
+        "--capture",
+        "capture-a",
+        "--role",
+        "primary",
+        "--checkpoint",
+        "/home/mtake/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors",
+        "--out",
+        "results/m10/da3-base-m10-05/A-primary"
+      ],
+      "frame_indices": [
+        0,
+        15,
+        42,
+        53,
+        61,
+        70,
+        83,
+        97,
+        108,
+        115,
+        122,
+        132,
+        170,
+        185,
+        197,
+        213,
+        221,
+        227,
+        240,
+        272,
+        287,
+        304,
+        321,
+        333,
+        341,
+        347,
+        356,
+        367,
+        378,
+        385,
+        404,
+        409
+      ],
+      "preprocessing": {
+        "method": "upper_bound_resize",
+        "network_input_hw": [
+          378,
+          504
+        ],
+        "process_res": 504
+      },
+      "selected_reference_input_indices": [
+        6
+      ],
+      "checkpoint_load": {
+        "missing_keys": [],
+        "shared_tensor_load": "official load_model, strict=True",
+        "strict": true,
+        "unexpected_keys": []
+      },
+      "runtime": {
+        "checkpoint_model_load_s": 0.7674872440111358,
+        "dtype": "official bf16 autocast",
+        "geometry_export_s": 0.4859925610071514,
+        "inference_s": 1.792989881010726,
+        "input_frames": 32,
+        "input_hw": [
+          378,
+          504
+        ],
+        "native_conversion_s": 0.028299633995629847,
+        "peak_allocated_gib": 3.4188356399536133,
+        "peak_reserved_gib": 5.095703125,
+        "peak_total_gpu_used_mib": 6648,
+        "preprocessing_inference_conversion_s": 2.216421861987328,
+        "preprocessing_s": 0.19905022301827557,
+        "wall_clock_s": 3.4734992060111836
+      },
+      "retained_points": 2986885,
+      "native_output_hashes": {
+        "confidence.npy": "10dba46a6fc46e59e2dbe41f201e6e8c350b097007a62cc22dd591e0ff9045af",
+        "depth.npy": "a6325ee9569857fa8d67319ffde4f7a923658ad14f1be911c292e71d85d65484",
+        "extrinsics_w2c.npy": "fa592fa78520b1e4470a54eecfe6b3d56572450d317f3b3de94973a120c436c4",
+        "intrinsics.npy": "2265986731a6d060d9d1c95f1c1d55f64d5c92a0034f4b7dd9d1ddb2118c09fb",
+        "processed_images.npy": "bc559219614423848ad9d1fe6aa82c9ae09e3f5cd1064409e193b27f04e231c6"
+      }
+    },
+    {
+      "role": "rerun",
+      "started_utc": "2026-10-05T00:57:29.030685+00:00",
+      "protocol_precommit": "c54786bfb02ca7c3ec3be19aae68fed127f0f049",
+      "adapter_sha256": "ed3734f7e592040dba3146e4537d408e761afd344d047f9049bd110791c80ebb",
+      "command": [
+        "scripts/m10_da3_base.py",
+        "--capture",
+        "capture-a",
+        "--role",
+        "rerun",
+        "--checkpoint",
+        "/home/mtake/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors",
+        "--out",
+        "results/m10/da3-base-m10-05/A-rerun"
+      ],
+      "frame_indices": [
+        0,
+        15,
+        42,
+        53,
+        61,
+        70,
+        83,
+        97,
+        108,
+        115,
+        122,
+        132,
+        170,
+        185,
+        197,
+        213,
+        221,
+        227,
+        240,
+        272,
+        287,
+        304,
+        321,
+        333,
+        341,
+        347,
+        356,
+        367,
+        378,
+        385,
+        404,
+        409
+      ],
+      "preprocessing": {
+        "method": "upper_bound_resize",
+        "network_input_hw": [
+          378,
+          504
+        ],
+        "process_res": 504
+      },
+      "selected_reference_input_indices": [
+        6
+      ],
+      "checkpoint_load": {
+        "missing_keys": [],
+        "shared_tensor_load": "official load_model, strict=True",
+        "strict": true,
+        "unexpected_keys": []
+      },
+      "runtime": {
+        "checkpoint_model_load_s": 0.8594922549964394,
+        "dtype": "official bf16 autocast",
+        "geometry_export_s": 0.5150212820153683,
+        "inference_s": 1.2595808139885776,
+        "input_frames": 32,
+        "input_hw": [
+          378,
+          504
+        ],
+        "native_conversion_s": 0.027380629995604977,
+        "peak_allocated_gib": 3.4188356399536133,
+        "peak_reserved_gib": 5.095703125,
+        "peak_total_gpu_used_mib": 6648,
+        "preprocessing_inference_conversion_s": 1.667309184995247,
+        "preprocessing_s": 0.19212284198147245,
+        "wall_clock_s": 3.0456202989735175
+      },
+      "retained_points": 2986885,
+      "native_output_hashes": {
+        "confidence.npy": "10dba46a6fc46e59e2dbe41f201e6e8c350b097007a62cc22dd591e0ff9045af",
+        "depth.npy": "a6325ee9569857fa8d67319ffde4f7a923658ad14f1be911c292e71d85d65484",
+        "extrinsics_w2c.npy": "fa592fa78520b1e4470a54eecfe6b3d56572450d317f3b3de94973a120c436c4",
+        "intrinsics.npy": "2265986731a6d060d9d1c95f1c1d55f64d5c92a0034f4b7dd9d1ddb2118c09fb",
+        "processed_images.npy": "bc559219614423848ad9d1fe6aa82c9ae09e3f5cd1064409e193b27f04e231c6"
+      }
+    }
+  ],
+  "run_artifact_hashes": [
+    {
+      "candidate.json": "fa8ab23f28fba9190712bdfb27a0e71aece2b0a9df93a1566880f25af2bd7edf",
+      "run_log.json": "91b251ebc8c0346514912b274844b947a651c4a3ebee4ef89d4d017de1ba0705",
+      "poses.jsonl": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f",
+      "dense.ply": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9"
+    },
+    {
+      "candidate.json": "a37622fce85ab39a40f3d736866e95bb426804b59bd9107ace40f61f6cbdcec3",
+      "run_log.json": "db9aa5ec65fd6582f2eade32f5e31e967fe215a70974d5351f795cee290da678",
+      "poses.jsonl": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f",
+      "dense.ply": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9"
+    }
+  ],
+  "rerun_evaluator_result_sha256": "214513c08e6cb797613e7b3291df682dd3fda003da9f62c9bdc60aff1a94464d",
+  "rerun_evaluator_result": {
+    "artifact_hashes": {
+      "camera_poses": {
+        "bytes": 10172,
+        "sha256": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f"
+      },
+      "dense_points": {
+        "bytes": 35842741,
+        "sha256": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9"
+      },
+      "logs": {
+        "bytes": 2841,
+        "sha256": "db9aa5ec65fd6582f2eade32f5e31e967fe215a70974d5351f795cee290da678"
+      },
+      "mesh": {
+        "unavailable": "depth point candidate; no post-hoc meshing"
+      },
+      "sparse_points": {
+        "unavailable": "no sparse stage"
+      }
+    },
+    "candidate_id": "A-candidate/da3-base/m10-05/medium/rerun",
+    "candidate_manifest_sha256": "a37622fce85ab39a40f3d736866e95bb426804b59bd9107ace40f61f6cbdcec3",
+    "capture": "capture-a",
+    "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+    "coordinate_frame": "CANDIDATE_LOCAL",
+    "evaluation_frame": {
+      "fitted_scale": 0.444312746,
+      "method": "umeyama similarity",
+      "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+      "paired_cameras": 32,
+      "pose_alignment_rms_m": 0.125389,
+      "rotation_residual_deg_median": 17.3986,
+      "scale_free_fitted_scale": 0.444312746
+    },
+    "frozen_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+    "input_tier": "medium",
+    "input_views": 32,
+    "label": "A",
+    "method": {
+      "commit": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+      "name": "da3-base",
+      "version": "0.12b"
+    },
+    "metrics": {
+      "dense_points_count": 2986885,
+      "density_comparable": true,
+      "finite_points": 2986885,
+      "geometry_source": "dense_points",
+      "mesh": {
+        "unavailable": "no mesh artifact"
+      },
+      "nonfinite_points": 0,
+      "robot_band": {
+        "azimuth_coverage_fraction": 1,
+        "component_count": 6,
+        "isolated_voxel_fraction": 0.001213,
+        "largest_component_fraction": 0.999877,
+        "normalized_voxel_count": 48627,
+        "occupied_voxels": {
+          "0.005": 48627,
+          "0.01": 9424
+        },
+        "raw_density": {
+          "local_thickness_mm_p50_p90": [
+            1.1678,
+            2.3089
+          ],
+          "noise_voxels": 7816,
+          "points_per_voxel_p10_p50_p90": [
+            4,
+            80,
+            505
+          ]
+        },
+        "robust_extent_m_p1_p99": [
+          0.315144,
+          0.176325,
+          0.326295
+        ],
+        "sector_coverage_fraction": 0.99537,
+        "significant_component_count": 1
+      },
+      "robot_band_points": 1698020,
+      "roi_point_fraction": 0.640395,
+      "roi_points": 1912786
+    },
+    "notes": "DA3 model-local frame; evaluator-side Umeyama is diagnostic only.",
+    "registered_views": 32,
+    "renders": {
+      "back_neg_z.png": "6143004088b9613336b4a746793337c2f5b86f579d101dddfacc52d03f4c46a0",
+      "front_pos_z.png": "f88b89e9a2c4753f891e8d055a4ee9376f578162728d9636967a4b6e8e83ba25",
+      "overview.png": "060edbc6a588df9331e453c2b3f744f4e1c85eefd269a456f8f0d37c554320d9",
+      "side_neg_x.png": "6f6ee6d93fe2b86d3fe7426cdd0e16bac84fadc2e407a2dda703d016025b1fcf",
+      "side_pos_x.png": "71b9220d36c0cd82f8a5ee62734775bf0713e9e672aead1b4363b99d4544a28f",
+      "slice_020mm.png": "1f585f412a00e8f1e7adef311f7bffee2000d26742cd6132252f39145d2e855a",
+      "slice_050mm.png": "9cd2df5d3083e198beed0b3aaf5efab2c9ee368f53faaaae7d985b9e39c768ba",
+      "slice_080mm.png": "3cf7d3b90adb1cf52e4e1664905131b024d3f801edf3002cb9b98c8b8993a5e5",
+      "slice_110mm.png": "bbbf944e8c418028712ab68d56051084ba947d70a4aadb2f992a0cb5e7a1610f",
+      "top.png": "2e893fbdf1e7e7ee8da2e3045f7f64d6f1702b0ebed06d239e494fbeeee7a686"
+    },
+    "result_version": "m10-result-v1",
+    "runtime": {
+      "gpu_time_s": {
+        "unavailable": "not separately measured"
+      },
+      "peak_cpu_ram_mb": {
+        "unavailable": "not sampled"
+      },
+      "peak_vram_mb": 5218,
+      "wall_clock_s": 3.0456202989735175
+    },
+    "scale_class": "ARBITRARY_SCALE",
+    "status": "COMPLETED",
+    "view_fraction": 1
+  }
+}

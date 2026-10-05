@@ -1,0 +1,222 @@
+{
+  "version": "m10-05-da3-base-v1",
+  "description": "Confirmatory #134 protocol frozen before canonical inference. #133 outputs are PILOT/NON-CANONICAL. Scientific settings derive from official source and prior precommit, never pilot A geometry.",
+  "contract": {
+    "bakeoff_config": "configs/m10-bakeoff-v1.json",
+    "frozen_inputs": "configs/m10-frozen-inputs-v1.json",
+    "gate3_baselines": "configs/m10-gate3-baselines-v1.json",
+    "evaluator": "scripts/m10_evaluate.py (unchanged)",
+    "carried_limitation": "B L0 Gate-3 reference may overstate coverage (stray points); B reference carries a blind gate-4 FAIL"
+  },
+  "upstream": {
+    "repository": "https://github.com/ByteDance-Seed/depth-anything-3",
+    "commit": "3d835ec1a5802d64a8b8b15f817a1ab54809bfe4",
+    "code_license": "Apache-2.0",
+    "model_license": "Apache-2.0",
+    "use_class": "RESEARCH-COMPARISON-AND-POTENTIAL-COMMERCIAL-CANDIDATE, subject to final dependency/license review"
+  },
+  "checkpoint": {
+    "name": "DA3-BASE",
+    "hf_repository": "depth-anything/DA3-BASE",
+    "revision": "f4a6c9b3c95e41c82048423d3493a81ec3fa810e",
+    "filename": "model.safetensors",
+    "bytes": 541518028,
+    "sha256": "e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5",
+    "mirrors": "forbidden; official HF repository only"
+  },
+  "environment": {
+    "path": "~/.venvs/da3-base",
+    "python_constraint": ">=3.9, <=3.13",
+    "requirements": "configs/m10-da3-base-requirements.txt",
+    "upstream_install": "pip install -e <clone at upstream.commit>",
+    "isolation": "does not modify vggt-omega, MapAnything, COLMAP, or .venv-m10",
+    "python": "3.12.3",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.1+cu130",
+    "numpy": "1.26.4"
+  },
+  "preprocessing": {
+    "function": "depth_anything_3.utils.io.input_processor.InputProcessor",
+    "process_res": 504,
+    "process_res_method": "upper_bound_resize",
+    "patch_size": 14,
+    "patch_divisibility_method": "resize",
+    "interpolation": "cv2.INTER_AREA for downscale; cv2.INTER_CUBIC for upscale",
+    "normalization": {
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "source": "canonical results/m10/datasets/<capture>/rgb/<frame>.jpg; frozen tier frame_index ascending",
+    "expected_network_input_hw": [
+      378,
+      504
+    ],
+    "expected_transform_for_1920x1440": "aspect-preserving 1920x1440 -> 504x378; both dimensions divisible by 14; no crop or padding",
+    "ordering": "input/output order follows the frozen ascending frame_index list; DA3 may internally select a model reference view but outputs are restored to input order"
+  },
+  "gpu_preflight": {
+    "production_tier": "medium",
+    "production_frames": 32,
+    "profiling": "forbidden in #134; fixed32 based only on pilot hardware",
+    "stop_at_first": [
+      "torch.cuda.max_memory_reserved > 10.0 GiB",
+      "nvidia-smi total GPU used > 11.5 GiB",
+      "CUDA OOM/driver error",
+      "allocator instability or unsafe headroom"
+    ],
+    "record": [
+      "input count",
+      "input dimensions",
+      "dtype",
+      "peak allocated GiB",
+      "peak reserved GiB",
+      "total GPU used MiB",
+      "wall time"
+    ]
+  },
+  "inference": {
+    "rgb_only": true,
+    "external_extrinsics": "omitted",
+    "external_intrinsics": "omitted",
+    "use_ray_pose": false,
+    "ref_view_strategy": "saddle_balanced (official recommended/default; selected reference is recorded)",
+    "align_to_input_ext_scale": false,
+    "seed": 0,
+    "settings": "model.eval(); torch.inference_mode(); torch.manual_seed(0); torch.backends.cudnn.benchmark=False; official bf16 autocast when supported",
+    "per_capture_primary_runs": 1,
+    "repeat_runs": 1,
+    "retry_policy": "infrastructure failure may be retried only with identical parameters after preserving failure evidence",
+    "checkpoint_loading": "official safetensors.torch.load_model restores shared tensors; strict=True permits shared alias omission, no genuinely missing parameters"
+  },
+  "export": {
+    "native_outputs_saved": [
+      "depth",
+      "confidence",
+      "extrinsics_w2c",
+      "intrinsics",
+      "processed image metadata",
+      "input image order",
+      "selected reference metadata when exposed",
+      "processed RGB",
+      "sky if exposed",
+      "aux when exposed",
+      "selected reference index via observational wrapper without changing selection"
+    ],
+    "pose_semantics": "official Prediction.extrinsics are OpenCV world-to-camera 4x4; native c2w is inverse(w2c). Candidate contract camera_to_world = native c2w @ diag(1,-1,-1,1), converting CV camera axes to ARKit-compatible camera axes without changing centres.",
+    "geometry": "locally reproduce official utils/export/glb.py _depths_to_world_points_with_colors before its display-only first-camera/glTF/median alignment: integer (u,v) pixels, K^-1[u,v,1], multiply z depth, inverse(w2c) to model world",
+    "point_filter": "official export_to_glb defaults exactly: finite depth > 0; no black/white background filtering; confidence threshold clamp(max(1.05,p40),p90), with sky excluded from threshold and DA3 sky-depth replacement only when native sky_mask exists; no display downsampling",
+    "coordinate_frame": "CANDIDATE_LOCAL (DA3 model-selected reference camera world; selected reference index recorded)",
+    "scale_class": "ARBITRARY_SCALE (DA3-BASE model card: Relative Depth; no external metric or pose/scale conditioning)",
+    "candidate_id": "<A|B>-candidate/da3-base/m10-05/medium/primary"
+  },
+  "evaluation": {
+    "placement": "M10-01 contract: evaluator-side Umeyama similarity from predicted camera centres to ARKit centres only; diagnostic placement only, candidate files never modified; no BA, ICP, pose replacement, LiDAR fitting, or ARKit pose conditioning",
+    "gate3_comparison": "pinned L0 baseline of same capture and selected tier",
+    "blind_review": "anonymized deterministic contact sheets of DA3, M10-02 L0, and M10-02 L1 per capture; mapping withheld until verdict freeze"
+  },
+  "reproducibility": {
+    "preferred": "byte identity of stored native arrays and candidate artifacts",
+    "otherwise": "depth relative difference p99 <= 1e-4 over finite positive paired pixels; camera-centre difference <= 1e-4 x candidate robust scene scale; retained-point count relative difference <= 1e-4; identical gate decisions; camera rotation angular difference <= 0.01 degree; confidence p99 relative difference <= 1e-4",
+    "rationale": "DA3 exports float32 arrays after deterministic inference; the tolerance bounds numerical serialization/runtime variation without accepting a geometric change; rotation bound checks orientation as well as centre; intrinsics p99 relative difference <=1e-4. Gates identical; blind review shared only when geometry byte-identical."
+  },
+  "outcomes": {
+    "A": "both captures produce coherent candidates passing the required M10 gates -> viable research and commercially relevant finalist; next: a different reconstruction family",
+    "B": "one capture passes and one does not -> partial evidence; no capture-specific tuning; next: a different family",
+    "C": "candidates materially fail geometry/coverage gates -> not competitive under this protocol; no tuning; next: a different family",
+    "D": "checkpoint/license/environment/hardware/semantic/reproducibility prevents valid execution -> state exact blocker"
+  },
+  "issue": 134,
+  "pilot_hardware": {
+    "issue": 133,
+    "classification": "PILOT/NON-CANONICAL",
+    "first_64_failure_sha256": "6728c8da80b56e562355b089d486438d0b64a1c20005e33dc066defdd25072cc",
+    "first_64_total_gpu_mib": 11927,
+    "medium_total_gpu_mib": 10706,
+    "excluded_second_64_failure_sha256": "57bff453b0b39b0cae0b0909b463360239a133f2daea45ceff406701360a71b5",
+    "purpose": "hardware feasibility only; no pilot geometry consulted"
+  },
+  "fixed_frame_indices": {
+    "capture-a": [
+      0,
+      15,
+      42,
+      53,
+      61,
+      70,
+      83,
+      97,
+      108,
+      115,
+      122,
+      132,
+      170,
+      185,
+      197,
+      213,
+      221,
+      227,
+      240,
+      272,
+      287,
+      304,
+      321,
+      333,
+      341,
+      347,
+      356,
+      367,
+      378,
+      385,
+      404,
+      409
+    ],
+    "capture-b": [
+      0,
+      30,
+      38,
+      45,
+      54,
+      61,
+      70,
+      75,
+      99,
+      116,
+      130,
+      151,
+      160,
+      190,
+      195,
+      203,
+      211,
+      216,
+      235,
+      247,
+      266,
+      283,
+      288,
+      297,
+      313,
+      317,
+      326,
+      335,
+      346,
+      350,
+      351,
+      360
+    ]
+  },
+  "frozen_hashes": {
+    "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+    "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+    "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+    "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152"
+  }
+}
