@@ -408,6 +408,9 @@ def record_ledger(path: Path, key: str, status: str, **payload: Any) -> dict:
 
 
 BASE = ROOT / "results/m10/colmap-m10-07"
+# Roadmap-authorized operational attempt 1; attempt 0 stays immutable at
+# BASE/preflight. This changes output routing only, not scientific settings.
+PREFLIGHT = BASE / "attempt-1/preflight"
 PRECOMMIT = "fe4be23"
 
 
@@ -874,7 +877,7 @@ def synthetic_smoke(cfg: dict, out: Path) -> None:
 
 
 def preflight(out: Path, cfg: dict) -> dict:
-    if out.resolve() != (BASE / "preflight").resolve():
+    if out.resolve() != PREFLIGHT.resolve():
         raise ValueError("preflight root must be canonical experiment path")
     out.mkdir(parents=True, exist_ok=False)
     prov = provenance(cfg)
@@ -971,9 +974,9 @@ def canonical(out: Path, cfg: dict, capture: str, role: str) -> dict:
     label = "A" if capture == "capture-a" else "B"
     if out.resolve() != (BASE / "canonical" / f"{label}-{role}").resolve():
         raise ValueError("noncanonical output root")
-    selection = common.load_json(BASE / "preflight/tier-selection.json")
+    selection = common.load_json(PREFLIGHT / "tier-selection.json")
     tier = selection["selected_tier"]
-    if tier != selected_tier_from_saved_records(BASE / "preflight"):
+    if tier != selected_tier_from_saved_records(PREFLIGHT):
         raise ValueError("selected tier disagrees with saved resource receipts")
     if selection["provenance"]["protocol_sha256"] != PROTOCOL_SHA256:
         raise ValueError("preflight identity changed")

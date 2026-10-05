@@ -332,6 +332,14 @@ def test_existing_attempt_refusal_does_not_add_failure(tmp_path):
     assert not (tmp_path / "failure.json").exists()
 
 
+def test_authorized_attempt_routing_preserves_attempt_zero():
+    assert c.PREFLIGHT == c.BASE / "attempt-1/preflight"
+    assert c.PREFLIGHT != c.BASE / "preflight"
+    assert c.protocol_config()["resources"]["fallback"].endswith(
+        "No fallback after canonical starts."
+    )
+
+
 def test_subprocess_paths_are_absolute_independent_of_child_cwd():
     relative = Path("results/m10/colmap-m10-07/preflight/synthetic/database.db")
     command = c.stage_command(

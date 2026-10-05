@@ -1,0 +1,41 @@
+{
+  "issue": 138,
+  "operational_preflight_attempt": 1,
+  "created_utc": "2026-10-05T10:13:44Z",
+  "roadmap_authorization": "Exactly ONE new operational preflight after reviewed path/help fix; on failure STOP. Subsequent scientific resource/canonical no-retry rules unchanged.",
+  "attempt_0": {
+    "classification": "infrastructure-adapter failure / NON-SCIENTIFIC",
+    "scientific_outcome": "UNDETERMINED",
+    "not_outcome_D": true,
+    "reference": "docs/m10-07-preflight-stop.json",
+    "reference_sha256": "68fc34d7deaaa870e5012de03332ef168ffac745e04904ecada35eb5291175ca",
+    "directory": "results/m10/colmap-m10-07/preflight",
+    "failure_sha256": "c46741500e3bf1610052de106e27d701022024c749e7da531c2a33fca7fbb35f",
+    "correction": "The historical record's infrastructure Outcome D wording is superseded by this explicit Roadmap adjudication; original record is preserved unchanged. No scientific pipeline was tested by attempt 0."
+  },
+  "reviewed_path_help_fix_commit": "86e9fb22a8e7ddad9b5ab000f2c0f5adf9bdec94",
+  "operational_routing_only": "New PREFLIGHT directory; canonical selection consumes attempt-1 receipts. Original attempt-0 directory is never reused. No stage command options, scientific settings or selection algorithms changed.",
+  "protocol_precommit": "fe4be23260bfdb3b1f65a80b52e84529660a38f4",
+  "protocol_sha256": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b",
+  "binary_sha256": "28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd",
+  "source_commit": "17cb850372452b8a662ab26173c390ee612a970d",
+  "command": [".venv-m10/bin/python", "scripts/m10_colmap.py", "preflight", "--out", "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight"],
+  "cwd": "/home/mtake/workspace/robot-reconstruction",
+  "resolved_paths": {
+    "output": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight",
+    "synthetic_database": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/database.db",
+    "synthetic_images": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/images",
+    "synthetic_sparse": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/sparse-startup",
+    "synthetic_dense": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/dense"
+  },
+  "protected_hashes": {
+    "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+    "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+    "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+    "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+    "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5"
+  },
+  "scientific_parameters_changed": false,
+  "prior_real_reconstruction": false,
+  "result": "NOT_YET_EXECUTED; append-only terminal evidence will be recorded separately"
+}
