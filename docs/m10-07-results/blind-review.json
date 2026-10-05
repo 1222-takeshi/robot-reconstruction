@@ -1,0 +1,20 @@
+{
+  "issue": 138,
+  "anonymous_verdict_freeze_commit": "c868eca45dee6f1f01954eba954386ccbfb9c602",
+  "anonymous_verdict_sha256": "6a0628ac3af65937bb995d025d57d65e749ed8594c7836d32d6bad2513f8ef9c",
+  "mapping_sha256_verified_before_reveal": "ad8c6618cd290b38a1516a94d08fc3d109860fa6bebb3504c0dbcbe29dcb46a0",
+  "mapping_revealed_only_after_verdict_commit": true,
+  "mapping": {"A01": "L1-full", "A02": "L0-full", "A03": "COLMAP-primary", "B01": "COLMAP-primary", "B02": "L1-full", "B03": "L0-full"},
+  "colmap": {
+    "capture-a": {"anonymous_code": "A03", "gate2": "PASS", "gate4": "PASS", "rationale_source": "blind-verdict-anonymous.json candidates.A03", "rerun_same_verdict": "native poses/sparse/dense byte-identical, evaluator metrics/placement/render hashes identical"},
+    "capture-b": {"anonymous_code": "B01", "gate2": "PASS", "gate4": "PASS", "rationale_source": "blind-verdict-anonymous.json candidates.B01", "rerun_same_verdict": "native poses/sparse/dense byte-identical, evaluator metrics/placement/render hashes identical"}
+  },
+  "baseline_context_only": {
+    "A01": {"gate2": "PASS", "gate4": "PASS"},
+    "A02": {"gate2": "PASS", "gate4": "INCONCLUSIVE"},
+    "B02": {"gate2": "FAIL", "gate4": "INCONCLUSIVE"},
+    "B03": {"gate2": "FAIL", "gate4": "FAIL"},
+    "note": "This contextual review does not replace any frozen M10-02 baseline result, hash, score or prior verdict. Full baselines are visual context; Gate3 uses large/64 pinned L0."
+  },
+  "limitations": "Reviewer observed partial lower chassis contours and unverified hidden underside/micro-surfaces; PASS is coherence/no major smear, not complete geometry or dimensional accuracy."
+}

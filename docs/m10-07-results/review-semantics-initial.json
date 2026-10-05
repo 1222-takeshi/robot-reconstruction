@@ -1,0 +1,43 @@
+{
+  "perspective": "Issue #138 / PR #139：COLMAP/SfM-MVS semanticsの最終read-only監査。指定文書・対象ファイル・git差分・保存JSONのみを確認。再構築、評価、生成、テスト、編集、外部write、subagentは未実施。",
+  "blocking": [],
+  "important": [],
+  "findings": [
+    {
+      "severity": "INFO",
+      "path": "scripts/m10_colmap.py",
+      "reason": "監査範囲内でCOLMAP意味論の不整合は認めない。",
+      "evidence": "scalar-first qvecからw2c回転Rを構成し、c2w=(R.T,-R.T*t)、右乗算AXIS=diag(1,-1,-1,1)でcamera axesだけを変換。world pointsは変更しない。SIMPLE_RADIAL初期値[2304,960,720,0]を検査し、SIFT/SIFT_BRUTEFORCEを明示。denseはmapper正常終了、登録58/64以上、finite centres、SVD s1/s0>=1e-3を条件とする。candidateはARBITRARY_SCALE/CANDIDATE_LOCALで、sensor placementをadapter内に持ち込まない。"
+    },
+    {
+      "severity": "INFO",
+      "path": "docs/m10-07-results/native-*.json",
+      "reason": "保存されたnative証跡は登録数・dense実行・再現性の報告と整合する。",
+      "evidence": "4実行ともCOMPLETED/OK、mapper・undistorter・PatchMatch・geometric fusionはSUCCESS/returncode0。A登録64/64、B登録62/64、SVD比は各0.871969/0.893023。各captureのprimary/rerunでposes.jsonl、sparse_points.ply、fused.plyの記録hashが一致。現adapter SHA-256も全native記録の531a1e13cc6ccab5f01a15829773994f059ea29e67bdf6f65849a300c177df5fと一致。"
+    },
+    {
+      "severity": "INFO",
+      "path": "docs/m10-07-results/blind-verdict-anonymous.json",
+      "reason": "匿名判定の固定内容とidentity対応に矛盾は認めない。判定の再レビューは行っていない。",
+      "evidence": "git show c868eca:docs/m10-07-results/blind-verdict-anonymous.jsonと現ファイルはbyte-identical。SHA-256はblind-review.json記載の6a0628ac3af65937bb995d025d57d65e749ed8594c7836d32d6bad2513f8ef9cに一致。固定判定のA03/B01はGate2/4 PASSで、開示mappingおよびfinal-gates.jsonと対応する。"
+    },
+    {
+      "severity": "LIMITATION",
+      "path": "docs/m10-07-results/final-gates.json",
+      "reason": "この限定監査ではGate1–4の全計算と外部artifact実体の再検証までは確立していない。",
+      "evidence": "評価metrics・placement・renderの一致と全artifact再検証は保存文書の報告として確認した。対象外のevaluator、M10契約原文、mapping実体、外部PLY・raw logsは読んでいないため、それらの独立検証済みとは主張しない。"
+    }
+  ],
+  "gate5_outcome_interpretation": {
+    "judgement": "提示された既存M10契約を前提に、laneの科学的Outcome Aと解釈できる。",
+    "reason": "凍結configはprimaryをofficial fused dense PLY、no_mesh=trueと定義し、Outcome Aを『both captures pass required gates』とする。ユーザー提示の既存契約『mesh不要、Gate5 N/A可』と合わせれば、このpoint-only laneで要求されるGate1–4の両capture PASSがOutcome Aを満たす。Gate5をPASSへ変更する必要はなく、後付け例外や基準変更にも当たらない。",
+    "distinction": "Outcome Aはこのlaneの要求gate達成であり、全5gate PASSの総合winner、metric寸法精度、Fusion eligibilityを意味しない。Gate5は『N/A: no mesh (meshing still required)』を保持する。",
+    "record_status": "README/final-gatesのOutcomeは現在UNSETで、最終集約待ち。契約原文そのものは指定監査範囲外のため、上記判断はユーザー提示の既存契約に依拠する。"
+  },
+  "pr_size_split_judgement": {
+    "judgement": "指定範囲では分割必須とは判断しない。",
+    "evidence": "main...HEADでadapter1449行、tests364行、config173行、provenance75行の追加。約500行の目安を大幅に超えるが、同一凍結実験の実行制御・変換・契約・再現性検証として結合している。機械生成native証跡はサイズ目安から除外できる。無関係な実装は指定範囲では認めない。",
+    "limitation": "PR全体の範囲外変更は監査していない。README.md、final-gates.json、blind-review.jsonはgit status上untrackedで、現HEADのレビュー対象にはまだ含まれていない。"
+  },
+  "conclusion": "本視点のBLOCKING/IMPORTANT指摘なし。提示された既存契約から科学的Outcome Aの解釈は成立し、Gate5 N/Aを理由とするRoadmap例外裁定は不要。総合Quality Gate・マージ可否は、未commitの最終報告と他視点のレビューを集約して判断する必要がある。"
+}

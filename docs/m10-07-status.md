@@ -5,12 +5,14 @@
 古典的RGB-only SfM/MVSを同じ凍結M10 baselineで比較する。今回のinfra failureを
 COLMAP geometry結果と混同せず、停止規則と歴史的証拠を保持する。
 
-## 現在
+## 最終科学判定
 
-Issue #138 OPEN、PR #139 Draft、Parent #126 OPEN。未merge、未完了。
-Scientific Outcomeは未判定。Roadmapによりattempt-0はNON-SCIENTIFICの
-implementation/operational failureと裁定され、Outcome Dではない。
-COLMAP model qualityの成功・失敗を判定していない。
+Issue #138 / PR #139、Parent #126はOPEN維持。Issue/PRの現在の状態はGitHubが正本。
+Scientific Outcome A：A/Bともpoint-only laneのGate1–4 PASS、Gate5 N/A（meshなし）。
+全Gate総合winner、Fusion適合、寸法精度は主張しない。
+詳細・raw結果・匿名verdict・reviewは[m10-07-results](m10-07-results/README.md)。
+Roadmapによりattempt-0はNON-SCIENTIFICのimplementation/operational failureと裁定され、
+Outcome Dではない。元停止記録とfail evidenceは不変で保存する。
 
 ## 初回失敗
 
@@ -26,7 +28,7 @@ GPU SIFT/matching/mapper/PatchMatch、実Capture reconstruction処理は未実�
 初回help stdout hashが空だったmetadata gapも開示。Binary/source identityは実検証済み。
 初回停止後はRoadmap承認まで再実行していない。
 
-## 修正・検証
+## 修正・検証（初回停止時点の履歴）
 
 Path operandsとCLI outをabsoluteへresolveするinfra-only修正を実装。
 Helpがstderrに出るため、今後のprovenanceはtimestamped log headerを除いた
@@ -58,3 +60,13 @@ Profiling geometryは未閲覧。Synthetic mapperの既知no-model exit1は、
 A canonical primaryを新規開始。以後のresource/canonical/evaluationに対する
 ERROR/STOP/no-retry規則は一切緩和していない。Gate/blind/Outcomeはまだ未判定。
 DB/画像/native model/dense/point cloud/renderはGit管理外。
+
+## 継続完了の証拠
+
+上記attempt-1時点の後、A-primary/rerun、B-primary/rerunの新規4実行を完了。
+各captureのposes/sparse/dense PLYはbyte-identical、評価metrics/placement/render hashesも同一。
+再構築/プロファイル/evaluatorは今回のレビュー再開後に再実行していない。
+保存された12匿名sheetを独立fresh read-only CLI reviewerへ渡した。
+方法identity/過去Outcome/project docsを渡さず、verdictをc868ecaでcommitした後にmapping開示。
+COLMAP A03/B01はblind Gate2/4 PASS。最終Outcomeは上記最終科学判定を参照。
+最新M10 tests109 passed/5 skipped、ruff/format/diff PASS。既知のroot pytest失敗は別記録。

@@ -1,0 +1,89 @@
+{
+  "issue": 138,
+  "scientific_outcome": "A",
+  "outcome_scope": "Frozen point-only lane: both captures pass required Gate1–4. Gate5 remains N/A, not PASS. This is not an all-gates winner, secondary-ranking qualification, mesh/Fusion or dimensional-accuracy claim.",
+  "interpretation_evidence": "Before processing fe4be23 fixes primary fused dense PLY and no_mesh=true; existing M10 contract explicitly permits point-only Gate5 N/A; independent semantics/fairness reviews support this lane-specific Outcome A without changing any gate or outcome definition.",
+  "project_result_after_quality_gate": "Success as completed experiment",
+  "scale_class": "ARBITRARY_SCALE",
+  "coordinate_frame": "CANDIDATE_LOCAL",
+  "captures": {
+    "capture-a": {
+      "input_views": 64,
+      "registered_views": 64,
+      "dense_points": 875755,
+      "sparse_points": 11392,
+      "pose_alignment_rms_m": 0.004228,
+      "diagnostic_fitted_scale": 0.092820095,
+      "sector_coverage_fraction": 0.828704,
+      "same_tier_l0_coverage_fraction": 0.675926,
+      "coverage_ratio": 1.2260277012572383,
+      "largest_component_fraction": 0.999326,
+      "automatic_gates": {
+        "gate1": "REVIEW_REQUIRED: repeat run within tolerance",
+        "gate2": "REVIEW_REQUIRED",
+        "gate3": "REVIEW_REQUIRED",
+        "gate4": "REVIEW_REQUIRED: blind slice review",
+        "gate5": "N/A: no mesh (meshing still required)"
+      },
+      "final_gates": {
+        "gate1": "PASS",
+        "gate2": "PASS",
+        "gate3": "PASS",
+        "gate4": "PASS",
+        "gate5": "N/A: no mesh (meshing still required)"
+      },
+      "blind_code": "A03",
+      "primary_rerun_same_gates": true
+    },
+    "capture-b": {
+      "input_views": 64,
+      "registered_views": 62,
+      "dense_points": 811335,
+      "sparse_points": 15567,
+      "pose_alignment_rms_m": 0.011842,
+      "diagnostic_fitted_scale": 0.084858374,
+      "sector_coverage_fraction": 0.763889,
+      "same_tier_l0_coverage_fraction": 0.703704,
+      "coverage_ratio": 1.0855260166206246,
+      "largest_component_fraction": 0.999657,
+      "automatic_gates": {
+        "gate1": "REVIEW_REQUIRED: repeat run within tolerance",
+        "gate2": "REVIEW_REQUIRED",
+        "gate3": "REVIEW_REQUIRED",
+        "gate4": "REVIEW_REQUIRED: blind slice review",
+        "gate5": "N/A: no mesh (meshing still required)"
+      },
+      "final_gates": {
+        "gate1": "PASS",
+        "gate2": "PASS",
+        "gate3": "PASS",
+        "gate4": "PASS",
+        "gate5": "N/A: no mesh (meshing still required)"
+      },
+      "blind_code": "B01",
+      "primary_rerun_same_gates": true
+    }
+  },
+  "native_and_evaluation_integrity": "All declared native artifact hashes reverified; primary/rerun metrics, evaluation_frame, registered counts and render hashes identical for each capture",
+  "canonical_runs_after_results": 0,
+  "gate5_note": "N/A is not PASS; no meshing or dimensional/Fusion qualification is claimed",
+  "bundle_adjustment": {
+    "mapper_exit_code": 0,
+    "logged_global_ba_event_count_per_run": 27,
+    "iteration_count": {
+      "unavailable": "stock default mapper log does not emit individual solver iterations"
+    },
+    "solver_termination": {
+      "unavailable": "no per-solver status in stock log; mapper exit0 is not a guarantee all BA solvers converged"
+    }
+  },
+  "protected_hashes": {
+    "configs/m10-07-colmap-rgb-only-v1.json": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b",
+    "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+    "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+    "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+    "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+    "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+    "docs/m10-07-preflight-stop.json": "68fc34d7deaaa870e5012de03332ef168ffac745e04904ecada35eb5291175ca"
+  }
+}
