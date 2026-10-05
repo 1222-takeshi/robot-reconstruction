@@ -1,0 +1,173 @@
+{
+  "version": "m10-07-colmap-rgb-only-v1",
+  "issue": 138,
+  "parent": 126,
+  "upstream": {
+    "repository": "colmap/colmap",
+    "commit": "17cb850372452b8a662ab26173c390ee612a970d",
+    "version": "4.0.1",
+    "executable": "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+    "sha256": "28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd",
+    "source": "/home/mtake/.local/src/colmap-4.0.1",
+    "build": "Release / CUDA12.6.85 / architecture89",
+    "database_user_version": 4000100
+  },
+  "input": {
+    "rgb_only": true,
+    "source_wh": [
+      1920,
+      1440
+    ],
+    "frame_membership": "configs/m10-frozen-inputs-v1.json",
+    "order": "frame_index ascending",
+    "no_priors": [
+      "ARKit poses",
+      "ARKit intrinsics",
+      "ARKit depth",
+      "LiDAR",
+      "EXIF focal absent"
+    ],
+    "no_masks": true
+  },
+  "camera": {
+    "model": "SIMPLE_RADIAL",
+    "single_camera": true,
+    "initialization": "official unknown focal: 1.2*max(width,height)=2304; center960,720; radial0; no sensor priors",
+    "rationale": "same continuous iPhone camera, same size, no EXIF focal; simplest standard unknown-camera model with one radial term"
+  },
+  "seed": 0,
+  "threads": 1,
+  "gpu_index": "0",
+  "settings": {
+    "feature_extractor": {
+      "FeatureExtraction.type": "SIFT",
+      "FeatureExtraction.use_gpu": "1",
+      "FeatureExtraction.gpu_index": "0",
+      "FeatureExtraction.num_threads": "1",
+      "FeatureExtraction.max_image_size": "-1",
+      "SiftExtraction.max_num_features": "8192",
+      "SiftExtraction.peak_threshold": "0.00667",
+      "SiftExtraction.edge_threshold": "10",
+      "SiftExtraction.estimate_affine_shape": "0",
+      "SiftExtraction.domain_size_pooling": "0",
+      "ImageReader.camera_model": "SIMPLE_RADIAL",
+      "ImageReader.single_camera": "1",
+      "ImageReader.default_focal_length_factor": "1.2"
+    },
+    "exhaustive_matcher": {
+      "FeatureMatching.type": "SIFT_BRUTEFORCE",
+      "FeatureMatching.use_gpu": "1",
+      "FeatureMatching.gpu_index": "0",
+      "FeatureMatching.num_threads": "1",
+      "TwoViewGeometry.random_seed": "0",
+      "ExhaustiveMatching.block_size": "50"
+    },
+    "mapper": {
+      "Mapper.random_seed": "0",
+      "Mapper.num_threads": "1"
+    },
+    "image_undistorter": {
+      "output_type": "COLMAP",
+      "max_image_size": "-1",
+      "num_patch_match_src_images": "20",
+      "num_threads": "1"
+    },
+    "patch_match_stereo": {
+      "PatchMatchStereo.gpu_index": "0",
+      "PatchMatchStereo.max_image_size": "-1",
+      "PatchMatchStereo.cache_size": "4",
+      "PatchMatchStereo.num_threads": "1"
+    },
+    "stereo_fusion": {
+      "input_type": "geometric",
+      "output_type": "PLY",
+      "StereoFusion.num_threads": "1",
+      "StereoFusion.cache_size": "4"
+    }
+  },
+  "remaining_defaults": "exact pinned binary defaults, complete help text hashes preserved in provenance; no non-SIFT learned matcher",
+  "matching_rationale": "64 views yields 2016 unordered pairs; exhaustive avoids chosen temporal overlap or loop retrieval for pose-selected nonuniform frame gaps",
+  "resources": {
+    "quality_blind_preflight": true,
+    "preflight": "synthetic operational smoke and frozen-tier feature extraction/exhaustive matching only; no real mapper/geometry/evaluation/render",
+    "ladder": [
+      "large",
+      "medium",
+      "small"
+    ],
+    "primary": "large/64 if both captures feature/matcher complete safely",
+    "fallback": "Only feature/matcher TIMEOUT triggers next smaller frozen tier; GPU/CPU safety, OOM, ERROR or storage failure STOP, no retry. No fallback after canonical starts.",
+    "preflight_stage_timeout_s": 900,
+    "canonical_stage_timeout_s": 3600,
+    "max_sampled_gpu_mib": 11776,
+    "max_cpu_rss_mib": 12288,
+    "min_free_disk_gib": 50,
+    "storage_budget_gib": 40,
+    "sampling_interval_s": 0.5
+  },
+  "dense_prerequisite": {
+    "mapper_normal_exit": true,
+    "min_registered_fraction": 0.9,
+    "min_registered_views": "ceil(0.9*tier)",
+    "camera_nondegenerate": "finite rigid poses, >=3 centres; centred camera SVD s1/s0>=1e-3 (same placement geometry requirement)",
+    "component_selection": "max registered image count, tie lowest numeric model directory index; no geometry-quality selection or model merging",
+    "on_failure": "Preserve sparse diagnostics; candidate FAILED with SPARSE_PREREQUISITE; no tuning or dense execution. Reproducible normal sparse failure is scientific Outcome C, not infrastructure D."
+  },
+  "geometry": {
+    "primary": "official fused dense PLY, unchanged",
+    "no_mesh": true,
+    "pose": "COLMAP images.txt scalar-first quaternion world-to-camera; c2w=(R.T,-R.T*t); M10 camera axes=c2w@diag(1,-1,-1,1); world geometry unchanged",
+    "scale_class": "ARBITRARY_SCALE",
+    "coordinate_frame": "CANDIDATE_LOCAL",
+    "candidate_id": "<A|B>-candidate/colmap-sift-mvs/<tier>/<primary|rerun>"
+  },
+  "runs": [
+    "A-primary",
+    "A-rerun",
+    "B-primary",
+    "B-rerun"
+  ],
+  "no_reuse_preflight": true,
+  "reproducibility": {
+    "registered_frame_set": "identical",
+    "registered_count": "identical",
+    "candidate_local_comparison": "Umeyama rerun camera centres to primary centres only; diagnostic copy, not canonical model mutation or sensor fit",
+    "centre_rms_scene_scale_max": 0.005,
+    "centre_max_scene_scale_max": 0.02,
+    "rotation_max_deg": 0.5,
+    "sparse_point_count_relative_max": 0.02,
+    "mean_reprojection_error_absolute_px_max": 0.05,
+    "dense_occupancy_jaccard_min": 0.95,
+    "voxel_size_scene_scale": 0.01,
+    "scene_scale": "RMS camera distance from primary centroid",
+    "voxel_origin": "primary centroid; floor(x/voxel) same fixed grid for both; all fused points, no ROI/masks",
+    "gate_decisions": "identical; nonbyteidentical candidates independently anonymous-reviewed",
+    "failure_equivalence": "same status/error category, same registered set, sparse stats/pose criteria where available; infrastructure failure means Outcome D"
+  },
+  "evaluation": {
+    "evaluator": "scripts/m10_evaluate.py unchanged",
+    "baseline": "configs/m10-gate3-baselines-v1.json unchanged; same capture/tier L0",
+    "placement": "existing camera-centre Umeyama only, no model mutation",
+    "roi": "frozen per capture",
+    "blind": "per capture candidate/full L0/full L1, all frozen deterministic10views; mapping hidden until verdict freeze; if dense unavailable label review NOT_RUN (no fabricated candidate renders)",
+    "capture_b_caveat": "L0 stray/ambiguous LiDAR points may overestimate coverage; historical blind Gate4 concern"
+  },
+  "outcomes": {
+    "A": "both captures pass required gates",
+    "B": "one passes",
+    "C": "material/both geometry failure including reproducible normal sparse prerequisites failure",
+    "D": "pipeline cannot execute validly/reproducibly due to environment/resource/error or numerical inequivalence"
+  },
+  "frozen_hashes": {
+    "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+    "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5"
+  },
+  "reviews": [
+    "COLMAP geometry semantics",
+    "fairness/RGB-only/leakage",
+    "reproducibility/artifacts",
+    "protocol integrity: all choices frozen before capture processing; no quality-informed tier selection"
+  ],
+  "historical_m3": "background only; old geometry/results/settings not used to choose parameters",
+  "artifact_policy": "heavy inputs/db/sparse binaries/dense workspace/fused points/meshes/renders outsideGit; config/code/compact stats/hashes/docs only"
+}
