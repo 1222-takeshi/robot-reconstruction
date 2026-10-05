@@ -1,0 +1,28 @@
+{
+  "issue": 136,
+  "protocol_precommit": "bd03943318c16f0270e9bd68af43110842daf550",
+  "protocol_sha256": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+  "adapter_commit": "4f32a75",
+  "gpu_profiling_before_review": "NOT_RUN",
+  "canonical_inference_before_review": "NOT_RUN",
+  "cpu_only_strict_model_loading": "PASS; 1228491222 parameters; no forward",
+  "validation": {
+    "pytest": "84 passed, 5 skipped: .venv-m10/bin/python -m pytest -q tests/test_m10*.py",
+    "ruff_check": "PASS scoped adapter/test",
+    "ruff_format_check": "PASS scoped adapter/test",
+    "git_diff_check": "PASS"
+  },
+  "independent_reviews": [
+    {"reviewer": "map_precommit_review", "scope": "source/config fairness and scientific precommit", "blocking": 0, "important": 0},
+    {"reviewer": "map_runtime_review", "scope": "failure preservation, source identity, ledger state machine, canonical run enforcement and protocol integrity", "blocking": 0, "important": 0}
+  ],
+  "resolved_before_any_forward": [
+    "DINO floating load redirected to verified local source",
+    "strict local verified model/config loading",
+    "exact RUNNING/terminal profiling state machine and no retry",
+    "joint-safe tier and canonical four-run receipts",
+    "native dtype and artifact comparison",
+    "unchanged common candidate schema integration"
+  ],
+  "final_reviews_required_after_results": ["model/geometry/scale", "fairness/leakage/gates", "reproducibility/license/artifact safety", "protocol integrity"]
+}
