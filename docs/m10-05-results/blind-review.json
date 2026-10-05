@@ -1,0 +1,63 @@
+{
+  "issue": 134,
+  "reviewer": "/root/m10_05_blind",
+  "blind_initial": true,
+  "mapping_not_read_before_freeze": true,
+  "mapping_sha256": "8b93d110b9ed28874d4e13cdd8e9d370fd88917be3a888768e053e8d624a73f6",
+  "sheet_sha256": {
+    "results/m10/da3-base-m10-05/blind/A01/slices.png": "f97d22790f9330076596a55f8dfbb047107b066bf85d2e4360a48bbcb2559323",
+    "results/m10/da3-base-m10-05/blind/A01/views.png": "bd7761188ac7cc74b3c0eb3cc6c87a8e4ef830f52b7310d126120ac2f035f4ad",
+    "results/m10/da3-base-m10-05/blind/A02/slices.png": "18fe6cc2b1b7ab3a33d687c4751489de2247652411c4f4097320b6341486d43b",
+    "results/m10/da3-base-m10-05/blind/A02/views.png": "b6a801f774c4f366b2f1a3a153c8c85a93e5ef5df5bb98483862f518363bf916",
+    "results/m10/da3-base-m10-05/blind/A03/slices.png": "43ff6a48fef1c8cf592f4169be1159e23eaacf46fefc72888f36ba267aeeb518",
+    "results/m10/da3-base-m10-05/blind/A03/views.png": "0d59b541f7a30c3e86efb3fa69c4d2511030163ce1cb86c388bcaf91e9a2e35c",
+    "results/m10/da3-base-m10-05/blind/B01/slices.png": "84c567e19cf628a2f8bd5205e0f589c0e91bee62794b4506273803727a324adf",
+    "results/m10/da3-base-m10-05/blind/B01/views.png": "2e9cb261ce34dc08cd1d0e44fc4da878a6b45b6a8dc3ce2e874a33e7c4e5921e",
+    "results/m10/da3-base-m10-05/blind/B02/slices.png": "c897232534d34ff654d1f7f18c4283ffcc9c4ea2569e3046a4b311d0029b7f4b",
+    "results/m10/da3-base-m10-05/blind/B02/views.png": "82ab5aa7411c8852f493831ff8aeb04a2458a1c10df18cbf5b478acdf347bf5f",
+    "results/m10/da3-base-m10-05/blind/B03/slices.png": "9863551785b140c7f07a76078d4342c4c834e6998ba34da8603d21574799e616",
+    "results/m10/da3-base-m10-05/blind/B03/views.png": "9e5e3687fc3c749b7483c48ce4e6846dc90f9aa7d51dce3ba0f5ba58527b06fc"
+  },
+  "verdicts": {
+    "A01": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "主構造は各方向と断面で連続。軽微な点状漏れ、車輪分離は限定的。"
+    },
+    "A02": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "主構造が一体。右側小孤立点群はmajorではない。"
+    },
+    "A03": {
+      "gate2": "FAIL",
+      "gate4": "FAIL",
+      "reason": "多方向で輪郭が重なり基部・上部・周辺に広範な散乱とstreak。Major duplication/smear。"
+    },
+    "B01": {
+      "gate2": "FAIL",
+      "gate4": "FAIL",
+      "reason": "複数円弧・面・周辺点群が混在。構造の分離・連続性が不明瞭、major duplication/smear。"
+    },
+    "B02": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "主構造は一体。上方小孤立点群はmajorではない。"
+    },
+    "B03": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "主構造は概ね連続。少量斜めstreak/上方孤立点群はmajorではない。"
+    }
+  },
+  "mapping_after_verdict_freeze": {
+    "A01": "M10-02 full L0",
+    "A02": "M10-02 full L1",
+    "A03": "M10-05 DA3 A primary",
+    "B01": "M10-05 DA3 B primary",
+    "B02": "M10-02 full L1",
+    "B03": "M10-02 full L0"
+  },
+  "baseline_caveat": "Current blind reviewer labels do not rewrite M10-02 historical B L0 Gate4 FAIL or frozen overcoverage caveat.",
+  "rerun_application": "Native geometry/pose hashes and evaluation renders are byte-identical; apply same frozen visual labels to both identical exports."
+}
