@@ -1,0 +1,28 @@
+{
+  "issue": 138,
+  "observed_utc": "2026-10-05T11:06:22Z",
+  "environment": "/home/mtake/workspace/robot-reconstruction/.venv-m10",
+  "python": "3.12.3",
+  "packages": {
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "fonttools": "4.66.1",
+    "iniconfig": "2.3.0",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.3",
+    "packaging": "26.3",
+    "pillow": "12.3.0",
+    "pip": "24.0",
+    "pluggy": "1.6.0",
+    "Pygments": "2.21.0",
+    "pyparsing": "3.3.3",
+    "pytest": "9.1.1",
+    "python-dateutil": "2.9.0.post0",
+    "ruff": "0.16.8",
+    "six": "1.17.0"
+  },
+  "environment_mutated": false,
+  "scope": "existing CPU adapter/evaluator/test environment metadata; COLMAP binary and native libraries separately pinned in execution provenance",
+  "not_a_new_scientific_version_selection": true
+}

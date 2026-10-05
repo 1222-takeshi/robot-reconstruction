@@ -1,0 +1,116 @@
+{
+  "artifact_hashes": {
+    "camera_poses": {
+      "bytes": 19672,
+      "sha256": "f48aba7c6b510a6366b4cb09c7e8142ea5f2526b0005c03e3122a6615993f775"
+    },
+    "dense_points": {
+      "bytes": 21906279,
+      "sha256": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8"
+    },
+    "logs": {
+      "bytes": 40018,
+      "sha256": "fe0deca2e4cfd866e29fd04c1925eed2c7de4dd3f474ae8a66a16a5ebd10928d"
+    },
+    "mesh": {
+      "unavailable": "not produced"
+    },
+    "sparse_points": {
+      "bytes": 233684,
+      "sha256": "9497c55291ae8b12b2c0d4b5f5271e94d0b82b66e77f9faa0302fd5ed93b95e7"
+    }
+  },
+  "candidate_id": "B-candidate/colmap-sift-mvs/large/primary",
+  "candidate_manifest_sha256": "9b71200d4ad1260779e741c766d442eeb0a51df1566b5cc2aee7770b0a1d77ab",
+  "capture": "capture-b",
+  "config_sha256": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+  "coordinate_frame": "CANDIDATE_LOCAL",
+  "evaluation_frame": {
+    "fitted_scale": 0.084858374,
+    "method": "umeyama similarity",
+    "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+    "paired_cameras": 62,
+    "pose_alignment_rms_m": 0.011842,
+    "rotation_residual_deg_median": 0.6209,
+    "scale_free_fitted_scale": 0.084858374
+  },
+  "frozen_sha256": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "input_tier": "large",
+  "input_views": 64,
+  "label": "B",
+  "method": {
+    "commit": "17cb850372452b8a662ab26173c390ee612a970d",
+    "name": "colmap-sift-mvs",
+    "version": "4.0.1"
+  },
+  "metrics": {
+    "dense_points_count": 811335,
+    "density_comparable": true,
+    "finite_points": 811335,
+    "geometry_source": "dense_points",
+    "mesh": {
+      "unavailable": "no mesh artifact"
+    },
+    "nonfinite_points": 0,
+    "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 3,
+      "isolated_voxel_fraction": 0.004799,
+      "largest_component_fraction": 0.999657,
+      "normalized_voxel_count": 5835,
+      "occupied_voxels": {
+        "0.005": 5835,
+        "0.01": 1588
+      },
+      "raw_density": {
+        "local_thickness_mm_p50_p90": [
+          0.3221,
+          0.963
+        ],
+        "noise_voxels": 1329,
+        "points_per_voxel_p10_p50_p90": [
+          4.0,
+          146.5,
+          636.5999999999999
+        ]
+      },
+      "robust_extent_m_p1_p99": [
+        0.211471,
+        0.123631,
+        0.241008
+      ],
+      "sector_coverage_fraction": 0.763889,
+      "significant_component_count": 1
+    },
+    "robot_band_points": 401573,
+    "roi_point_fraction": 0.864367,
+    "roi_points": 701291,
+    "sparse_points_count": 15567
+  },
+  "notes": "RGB-only; no sensor priors; official native geometry; dense prerequisite is not a quality guarantee",
+  "registered_views": 62,
+  "renders": {
+    "back_neg_z.png": "23afa983f490d000711b3fc7ae40abd5e47338ea5d825a54986cd3fc4072f5b3",
+    "front_pos_z.png": "6e37c4ba5dc5b5db4fd1e1405cf5728b3c81aa4e5c2ac0948f5201f517d67c8d",
+    "overview.png": "110b33af3aa75a36df3e91d1dbe7bf9ae76b6e12e5b21beb640496d995e42f81",
+    "side_neg_x.png": "1bcb9bc51564fcf73c0487a81d09492791c9f85942664718a2fbbc1512fb52bb",
+    "side_pos_x.png": "d34a507f07d6dcac866eda1833f7fe18cd91c4fda8c7add9ae8a4ea854a49a28",
+    "slice_020mm.png": "14b9f9cf4aaa3ef1038053d14e3810ba3d213f1b7343a1965b6a7a5848a77aa9",
+    "slice_050mm.png": "d172ea5dcf2996ad57791055cd74ee6bbfd4e7dd49ef6f6248274c89cc11e436",
+    "slice_080mm.png": "5f0f32945f5bdeed843d29c53c3711bccd6360a05db3f116b780e7a320932834",
+    "slice_110mm.png": "7385c43d2e136d4239c5409f72321ac1beeed654dde2fa2dd583076ab7227d8d",
+    "top.png": "7332937539cc860a0ea2eb58a24114e254441430a051bee33b6c79552e4b88a7"
+  },
+  "result_version": "m10-result-v1",
+  "runtime": {
+    "gpu_time_s": {
+      "unavailable": "GPU-only time not independently measured"
+    },
+    "peak_cpu_ram_mb": 4182.1171875,
+    "peak_vram_mb": 3063.0,
+    "wall_clock_s": 2060.296613952989
+  },
+  "scale_class": "ARBITRARY_SCALE",
+  "status": "COMPLETED",
+  "view_fraction": 0.96875
+}

@@ -1,0 +1,21 @@
+{
+  "issue": 138,
+  "reviewer": "independent fresh Codex CLI session",
+  "cli_version": "0.160.0",
+  "reviewer_thread_id": "01a10c92-961d-7d90-924d-8ee9e4357dfb",
+  "context_inherited": false,
+  "invocation": "codex exec --ignore-user-config --ephemeral --sandbox read-only --skip-git-repo-check -C /tmp/m10-anonymous-review-NZ4U5A -c project_doc_max_bytes=0 -c features.shell_tool=false -c web_search=\"disabled\" --json -o /tmp/m10-anonymous-review-NZ4U5A/verdict.json; 12 existing anonymous PNGs attached with -i; prompt from stdin",
+  "model_override": false,
+  "model_identity": {"unavailable": "default CLI model not emitted in JSON event stream"},
+  "input_prompt_sha256": "b5c5f5eb31406812757a810ab12b8618b5f8ccec617f098a5e03809ce6cec8e6",
+  "input_images": "blind-preparation.json anonymous_sheets; 12/12 hashes reverified before review",
+  "mapping_read_by_reviewer": false,
+  "prior_method_outcomes_provided": false,
+  "repo_or_project_docs_provided": false,
+  "tool_calls_during_review": [],
+  "verdict_sha256": "6a0628ac3af65937bb995d025d57d65e749ed8594c7836d32d6bad2513f8ef9c",
+  "verdict_file": "blind-verdict-anonymous.json",
+  "recorded_utc": "2026-10-05T15:00:18Z",
+  "mapping_reveal": "NOT_YET; verdict committed before reveal",
+  "capacity_failure": "collaboration.spawn_agent refused with agent thread limit reached; fresh non-resumed CLI session used instead, without scientific execution"
+}

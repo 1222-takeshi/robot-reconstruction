@@ -1,0 +1,26 @@
+{
+  "issue": 138,
+  "protocol_precommit": "fe4be23",
+  "protocol_sha256": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b",
+  "real_capture_processing_started": false,
+  "gpu_smoke_started": false,
+  "tests": "22 focused passed; M10 regression suite 102 passed/5 skipped before latest four focused additions",
+  "ruff_check": "PASS",
+  "ruff_format_check": "PASS",
+  "git_diff_check": "PASS",
+  "reviews": {
+    "model_geometry": {"reviewer": "/root/colmap_source_recon", "blocking": 0, "important": 0},
+    "fairness_protocol_integrity": {"reviewer": "/root/colmap_preflight_integrity", "blocking": 0, "important": 0},
+    "reproducibility_artifacts": {"reviewer": "/root/map_runtime_review", "blocking": 0, "important": 0}
+  },
+  "protocol_integrity": "Yes: choices frozen before real capture processing; actual quality-blind execution evidence remains to be collected",
+  "resolved_findings": [
+    "initial incomplete adapter was never executed",
+    "immutable monitor/launch failure records",
+    "database schema detail capture",
+    "preflight/canonical environment identity and saved-record mechanical tier selection",
+    "failure-equivalence available statistics comparison",
+    "synthetic normal exit0 permitted by original contract; no-model exit1 diagnostic exception is synthetic-only"
+  ],
+  "post_execution_reviews_required": true
+}

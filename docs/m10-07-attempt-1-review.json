@@ -1,0 +1,19 @@
+{
+  "issue": 138,
+  "scope": "Roadmap-authorized attempt-1 / operational fixes / frozen scientific implementation; final canonical result Quality Gate pending",
+  "reviewers": [
+    {"agent": "/root/colmap_final_semantics", "perspective": "COLMAP geometry/model semantics", "blocking": 0, "important": 0},
+    {"agent": "/root/colmap_preflight_integrity", "perspective": "fairness/RGB-only/leakage/protocol integrity", "blocking": 0, "important": 0},
+    {"agent": "/root/map_runtime_review", "perspective": "reproducibility/artifact safety/protocol integrity", "blocking": 0, "important": 0}
+  ],
+  "fix_impact_question": "Did the operational path fix change any scientific setting, candidate selection rule, tier rule, evaluator, baseline, or interpretation?",
+  "fix_impact_answer": "No, supported by frozen protocol/config hashes, unchanged command parameters and algorithms, immutable attempt-0 evidence, and attempt-1-only output/provenance routing.",
+  "protocol_integrity_question": "Were all scientific choices frozen before profiling and canonical inference, and did resource profiling remain quality-blind?",
+  "protocol_integrity_answer": "Yes: fe4be23 protocol precommit; 90cda4c pre-execution authorization; resource-only synthetic startup and real feature/matching; both64 SUCCESS receipts consumed mechanically; no profiling geometry inspection.",
+  "attempt_0_classification": "NON-SCIENTIFIC implementation/operational failure, not Outcome D; unchanged historical record superseded by separate Roadmap adjudication",
+  "attempt_1_count": 1,
+  "scientific_outcome": "UNDETERMINED",
+  "canonical_reproducibility_review": "PENDING",
+  "blind_geometry_review": "PENDING",
+  "final_quality_gate": "PENDING"
+}

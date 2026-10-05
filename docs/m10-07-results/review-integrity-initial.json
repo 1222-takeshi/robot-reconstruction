@@ -1,0 +1,45 @@
+{
+  "perspective": "再現性・artifact safety・license・resource・protocol integrity。目的は、#138 / PR139の科学的判断と証拠保存が凍結契約に従うか確認すること。",
+  "blocking": 1,
+  "important": 0,
+  "findings": [
+    {
+      "severity": "BLOCKING",
+      "files": [
+        "docs/m10-07-results/README.md",
+        "docs/m10-07-results/blind-review.json",
+        "docs/m10-07-results/final-gates.json"
+      ],
+      "finding": "最終結果説明、mapping開示記録、最終gate統合がすべてuntrackedで、PRのcommit済み証跡に含まれていない。ローカルでは整合しているが、現在のPRだけでは最終判断を再現できない。",
+      "required_action": "この3ファイルをレビュー済み内容でcommitし、最終提出資料に含める。凍結済みanonymous verdictは変更・再判定しない。"
+    }
+  ],
+  "protocol_integrity_answers": [
+    {
+      "question": 1,
+      "answer": "Yes",
+      "evidence": "科学設定はfe4be23（2026-10-05 03:25:43Z）で凍結。protocol SHA-256はe59ca70f…c3f58bで現在も一致。attempt-1は10:14:53Z開始、実Capture preflightはSIFT/matchingのみ。A/B両方のSUCCESS receiptからlarge/64を機械的に選択し、実画像mapper・geometry・評価・renderを選択に使用していない。"
+    },
+    {
+      "question": 2,
+      "answer": "No",
+      "evidence": "修正diffはabsolute path、combined help hash、attempt-1出力先とreceipt参照の変更。科学設定・selection rule・tier ladder・evaluator・baseline・科学的解釈の変更は確認されない。attempt-0のOutcome表記訂正は非科学的運用失敗の裁定として別記録に保存されている。"
+    },
+    {
+      "question": 3,
+      "answer": "Yes",
+      "evidence": "attempt-0の4保存hashとstop recordの元commit内容が一致。実行前authorization後のcorrected attemptはattempt-1のみ。canonicalはA-primary→A-rerun→B-primary→B-rerunの4件で、同じadapter hashと環境identityを使用。結果後の追加canonical証跡はない。fresh CLIは親contextなし、固定12匿名画像とrubricのみ、project docs/shell/web無効というprovenance。CLI元verdictと保存verdictはJSON内容一致し、c868ecaで凍結された内容から変更されていない。mapping開示はその後の別記録。harness変更を科学的推論再実行として扱う根拠はない。"
+    }
+  ],
+  "pr_size_split_judgement": {
+    "judgement": "PASS：分割不要",
+    "reason": "adapter 1449行、tests 364行など約500行を超えるが、凍結protocol・実行制御・再現性検証・証跡が同じ実験単位に結合している。機械生成証跡を除いても大きいものの、別strategyや無関係な変更は確認されない。"
+  },
+  "conclusion": {
+    "result": "科学的protocol integrityは確認できたが、最終証跡3ファイルの未commitにより現在のPRのQuality GateはBLOCKING。",
+    "validation": "read-onlyのpython3 -B hash監査で168件、追加の匿名画像12件・canonical render40件が一致。A/Bそれぞれnative poses・sparse PLY・fused PLYのbyte identity、metrics・evaluation_frame・registered count・render hashの一致、blind verdictと最終Gate2/4の対応を確認。git diff --check origin/main...HEADも成功。",
+    "artifact_license_resource": "heavy artifactsは対象results以下でtrackedなし。公式source pin・clean tree・origin・binary hash一致。COLMAP本体のBSDと依存libraryの別licenseを区別し、binary配布の適合性は主張していない。保存されたresource値は凍結上限以内で、sampled値の限界も開示されている。",
+    "historical_failure": "root pytestの既知untracked MapAnything失敗は履歴資料上で別扱い。今回再実行しておらず、本PRのregressionとは認定しない。",
+    "not_run": "pytest・再構築・profiling・評価・renderは実行していない。raw RGBおよびgeometry品質は閲覧・再判定していない。編集・外部write・subagent実行なし。"
+  }
+}

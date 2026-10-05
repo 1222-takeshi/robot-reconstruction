@@ -1,0 +1,44 @@
+{
+  "perspective": "Issue #138 / PR139のfairness・RGB-only・leakage・gate consistencyに関する独立read-onlyレビュー。",
+  "blocking": 0,
+  "important": 0,
+  "findings": [
+    {
+      "severity": "情報",
+      "detail": "README.md、blind-review.json、final-gates.jsonは未追跡。今回のレビューには含めたが、現在のcommit済みPR差分には含まれない。"
+    }
+  ],
+  "separation_and_leakage": {
+    "judgement": "PASS",
+    "evidence": [
+      "4 canonicalすべての入力membershipが凍結large/64と一致。登録集合も入力集合の部分集合。",
+      "再構築入力はRGBのみ。unknown focal2304のSIMPLE_RADIALを使用し、ARKit K・pose・depth・LiDARをsolverへ渡す経路は確認されない。",
+      "共有membershipはpose由来、ROIはsensor-informed、評価placementはARKit camera-centre由来。これらは既存契約の共通条件であり、再構築へのsensor priorとは区別されている。",
+      "tierはfeature/matcherのresource receiptに基づくquality-blind選択。canonical開始後のfallbackや品質による選び直しはない。",
+      "新規A-primary、A-rerun、B-primary、B-rerunの4実行。model選択は登録数最大・同数なら最小indexで、geometry品質によるbest-of-Nではない。",
+      "匿名verdictはc868ecaでidentity開示前に凍結。開示後の判定は元verdictと一致し、再判定していない。",
+      "12匿名sheetと60source renderのhash、4実行の宣言済みposes・sparse・dense・logsのhashをread-onlyで確認した。",
+      "64/native1920×1440対learned32/downsampledのconfound、B L0のovercoverageと既存Gate4 FAIL caveatを保持している。"
+    ]
+  },
+  "fix_impact_answer": {
+    "answer": "No",
+    "basis": "86e9fb2の修正はpathのabsolute resolveとhelp provenance hash、90cda4cは分離したattempt-1への出力・receipt参照先変更。科学設定、candidate/model選択規則、tier規則、evaluator、baseline、科学的解釈を変更していない。事前protocol hashは一致し、既存M10契約・membership・evaluator・helper・baselineにPR差分はない。",
+    "qualification": "attempt-0の旧Outcome D表記は、別の明示的Roadmap裁定でNON-SCIENTIFICへ訂正されている。これは運用失敗の分類訂正であり、path修正による科学的判定基準の変更ではない。"
+  },
+  "gate5_outcome_interpretation": {
+    "judgement": "point-geometry viableに限定するOutcome Aを支持する。後付け緩和とは判断しない。",
+    "basis": [
+      "実入力処理前のfe4be23で、official fused dense PLYをprimary、no_mesh=true、Outcome Aをboth captures pass required gatesと固定している。",
+      "既存M10契約はpoint-only Gate5を明示的にN/Aとし、PASSへの変換を禁止している。",
+      "ユーザーのmesh不要primaryと事前のpoint-only設計を合わせると、今回の実験成立条件はGate1–4として解釈できる。",
+      "両captureの数値条件、primary/rerun一致、固定匿名Gate2/4 PASSは、Gate1–4 PASSを支持する。8件のpinned baseline hashも一致した。"
+    ],
+    "limits": "Gate5はN/Aのまま。Outcome Aは全Gate総合winner、secondary rankingへの資格、Fusion適合、metric精度を意味しない。既存契約のall-gates条件は維持する。現在のOutcome UNSETは変更していない。"
+  },
+  "pr_size_split_judgement": {
+    "judgement": "PASS",
+    "basis": "commit済み差分は27 files / 8077追加行。生成evidenceを除いても500行を超えるため分割を検討したが、protocol・adapter・tests・実験証拠は単一laneの監査可能性に結合している。別strategyや無関係な変更は確認されず、今回の範囲で必須の分割はない。"
+  },
+  "conclusion": "担当観点ではBLOCKING/IMPORTANTなし。Gate5=N/Aを保持した限定的Outcome Aの判断を支持する。read-onlyの履歴・コード・JSON・hash照合のみを実施し、再構築、profiling、評価、render、テスト生成・実行、編集、外部write、subagentは行っていない。PR全体のQuality Gate完了やmerge可否は本レビュー単独では認定しない。"
+}

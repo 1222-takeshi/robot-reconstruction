@@ -1,0 +1,163 @@
+{
+  "issue": 138,
+  "operational_preflight_attempt": 1,
+  "operational_result": "PASS",
+  "scientific_outcome": "UNDETERMINED",
+  "execution_commit": "90cda4c807ab17eca721cc6510ac8ccc934c716e",
+  "protocol_sha256": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b",
+  "attempt_0_preserved": true,
+  "attempt_0_non_scientific": true,
+  "synthetic_mapper_exit_1": "frozen synthetic startup acceptance only: known no-model diagnostic; no geometry inspected",
+  "quality_blind": true,
+  "resource_records": [
+    {
+      "capture": "capture-a",
+      "status": "SUCCESS",
+      "tier": "large"
+    },
+    {
+      "capture": "capture-b",
+      "status": "SUCCESS",
+      "tier": "large"
+    }
+  ],
+  "selected_tier": "large",
+  "production_frames": 64,
+  "tier_selection_reference": "results/m10/colmap-m10-07/attempt-1/preflight/tier-selection.json",
+  "tier_selection_sha256": "997a58cbcd78267c38883d1481954b2c581a1b8a7b8e488fbf59468a9473b122",
+  "provenance_sha256": "4adcd069aa020d3ae5ba4d43779d8d7854347eca13f09de85df621e5421cf388",
+  "stage_records": [
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/large-capture-a/database_creator.json",
+      "sha256": "62a2e59a0c17df9b4c559860a57acc134a4c08ff0f3060f62f25f2adb9831b18",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:15:01Z",
+      "wall_clock_s": 0.03713077900465578,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 218.15625
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/large-capture-a/exhaustive_matcher.json",
+      "sha256": "e108fefc463120246105f004d94add88b20c7d59808420f2c29ef6e2bc58dcbc",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:15:03Z",
+      "wall_clock_s": 10.622171776019968,
+      "peak_gpu_total_mib": 2555.0,
+      "peak_cpu_rss_mib": 287.04296875
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/large-capture-a/feature_extractor.json",
+      "sha256": "359623fe372595998eddf6e297f05760e2ea91330e7a6b883a19843c88000b22",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:15:01Z",
+      "wall_clock_s": 2.6907972949848045,
+      "peak_gpu_total_mib": 3065.0,
+      "peak_cpu_rss_mib": 244.70703125
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/large-capture-b/database_creator.json",
+      "sha256": "79a201009f05f4a2f8504bfc3bcb6864b8b3ab834945c3e57d3f858296b8f022",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:15:14Z",
+      "wall_clock_s": 0.039127816999098286,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 285.578125
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/large-capture-b/exhaustive_matcher.json",
+      "sha256": "7c2af385eec000eefb59cc8a8704499cbb2dff2c0ae446c7a882557ab215b0fd",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:15:19Z",
+      "wall_clock_s": 13.176392793015111,
+      "peak_gpu_total_mib": 2407.0,
+      "peak_cpu_rss_mib": 323.5625
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/large-capture-b/feature_extractor.json",
+      "sha256": "1f6ed99fe30b2d331546483a068c7119b7d311ae9094e6efb143460625e6d24a",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:15:14Z",
+      "wall_clock_s": 2.699159054987831,
+      "peak_gpu_total_mib": 3065.0,
+      "peak_cpu_rss_mib": 285.578125
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/synthetic/database_creator.json",
+      "sha256": "e4fe275205be7d3918984f9202e7a12d3b6a1d7dfd27b533e7b6eb84aea19c7d",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:14:53Z",
+      "wall_clock_s": 0.03506916499463841,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 78.078125
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/synthetic/exhaustive_matcher.json",
+      "sha256": "fa92fba4ffc61de98d4f621884e9ed1cd2eb88b0c4b03153d7d708ea7f95a3b4",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:14:54Z",
+      "wall_clock_s": 0.572489984013373,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 176.21484375
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/synthetic/feature_extractor.json",
+      "sha256": "e21f679029b37fd1dabec0d987be2b475733d76a1fe93e5221215ed9b5ff254b",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:14:54Z",
+      "wall_clock_s": 0.5798014519969001,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 176.21484375
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/synthetic/image_undistorter.json",
+      "sha256": "69493d0195884c13887d6a2873ab7a5e63e041a421ab44b8929bd4755172d8f3",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:14:55Z",
+      "wall_clock_s": 0.034652210015337914,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 176.21484375
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/synthetic/mapper.json",
+      "sha256": "71d47622654f1483a2686884b3a7c736573490cabf64559a3e27e8c9ea61a52d",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 1,
+      "started_utc": "2026-10-05T10:14:55Z",
+      "wall_clock_s": 0.03448016199399717,
+      "peak_gpu_total_mib": 708.0,
+      "peak_cpu_rss_mib": 176.21484375
+    },
+    {
+      "path": "results/m10/colmap-m10-07/attempt-1/preflight/synthetic/patch_match_stereo.json",
+      "sha256": "ea128772d5817c92080d8cb45e2fd2276786af0bd98c26d3e937980c830203b3",
+      "status": "SUCCESS",
+      "category": "OK",
+      "returncode": 0,
+      "started_utc": "2026-10-05T10:14:55Z",
+      "wall_clock_s": 5.826378822006518,
+      "peak_gpu_total_mib": 905.0,
+      "peak_cpu_rss_mib": 219.46484375
+    }
+  ]
+}

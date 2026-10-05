@@ -1,0 +1,49 @@
+{
+  "scope": "bd0a4bc後のaffected documents独立read-only再レビュー。科学的処理・pytest・評価・renderは再実行していない。",
+  "reviewed_head": "bd0a4bc6eb11e328d0171fe7b153b132e444f460",
+  "prior_blocking": "review-integrity-initial.jsonのBLOCKING1（README.md, blind-review.json, final-gates.json未commit）",
+  "prior_blocking_resolved": true,
+  "perspectives": [
+    {
+      "name": "semantics+fairness",
+      "blocking": 0,
+      "important": 0,
+      "minor": [
+        "README Validation節が再レビュー前の記述のまま（本commitで更新）",
+        "review-semantics-initial.jsonはOutcome UNSET時点のレビュー。最終文言は本再レビューで契約docs/m10-bakeoff-contract.md:199-200と整合を確認"
+      ]
+    },
+    {
+      "name": "reproducibility+safety",
+      "blocking": 0,
+      "important": 0,
+      "minor": [
+        "provenance/preflight-stop/authorizationに環境記録としての絶対path（preflight-stopはprotected、変更しない）",
+        "canonical 4 run再現コマンドの集約記載なし（parametersは凍結configで固定）"
+      ]
+    },
+    {
+      "name": "protocol-integrity",
+      "blocking": 0,
+      "important": 0,
+      "minor": [
+        "m10-07-status.mdはliving documentで履歴記録ではない（原証拠は不変）",
+        "status.mdの初回停止時点の未実行記述は履歴見出し下だが誤読余地あり",
+        "mapping_sha256はgitignoreされたprivate mappingに依存しGit内のみでは第三者検証不可"
+      ]
+    }
+  ],
+  "protocol_integrity_checks": {
+    "original_evidence_preserved": "preflight-stop.jsonは86e9fb2の1 commitのみ、D表記訂正は90cda4cのauthorizationで別記録",
+    "single_authorized_retry": "attempt-1のみ、PASS（e2ad6b8）",
+    "scientific_settings_unchanged": "config fe4be23のみ、protocol sha e59ca70f…c3f58b一致、protected 5ファイル一致",
+    "no_post_result_scientific_rerun": "canonical receipts 4件（A/B×primary/rerun）のみ",
+    "verdict_frozen_before_reveal": "blind-verdict-anonymous.jsonはc868ecaのみ、mappingはbd0a4bcで初めてGitに記録",
+    "forbidden_inputs": "ARKit/LiDAR・外部scale fitting・A/B fusion・tuningなし"
+  },
+  "totals": {
+    "blocking": 0,
+    "important": 0
+  },
+  "minor_disposition": "いずれもQuality Gateを阻害しない。protected/凍結記録は変更しない。"
+}
