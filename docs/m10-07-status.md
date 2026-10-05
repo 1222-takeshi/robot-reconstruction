@@ -1,4 +1,4 @@
-# M10-07 — operational preflight STOP
+# M10-07 — operational preflight history / canonical execution
 
 ## 目的
 
@@ -8,7 +8,8 @@ COLMAP geometry結果と混同せず、停止規則と歴史的証拠を保持�
 ## 現在
 
 Issue #138 OPEN、PR #139 Draft、Parent #126 OPEN。未merge、未完了。
-Scientific Outcomeは未評価。今回attemptはOutcome D相当のinfrastructure stop。
+Scientific Outcomeは未判定。Roadmapによりattempt-0はNON-SCIENTIFICの
+implementation/operational failureと裁定され、Outcome Dではない。
 COLMAP model qualityの成功・失敗を判定していない。
 
 ## 初回失敗
@@ -23,7 +24,7 @@ GPU SIFT/matching/mapper/PatchMatch、実Capture reconstruction処理は未実�
 元のlog・stage JSON・provenance・failureをそのまま保持し、hashを
 [preflight-stop.json](m10-07-preflight-stop.json)に記録した。
 初回help stdout hashが空だったmetadata gapも開示。Binary/source identityは実検証済み。
-エラー後にpreflightを再実行したりtierを選び直したりしていない。
+初回停止後はRoadmap承認まで再実行していない。
 
 ## 修正・検証
 
@@ -40,11 +41,20 @@ Historical untracked MapAnything mask annotation failureは本PRのregressionで
 実行前3独立レビューはBLOCKING0/IMPORTANT0。Path-only fixの独立再レビューも0/0。
 実験結果・最終Quality Gateのレビューは、canonical未実行なので未完了。
 
-## 再開条件
+## Roadmap承認とattempt-1
 
-Frozen resource protocolのERROR/STOP/no-retry規則を維持して停止中。
-修正の存在を再試行の許可とは解釈しない。
-再開にはRoadmapがこの初回failureを保存した上で、新しいoperational attemptの
-許可・provenance分離方法を明示する必要がある。自動でprotocolを緩和しない。
-Production tier未選定、A/B primary/rerunなし、Gate/blind resultなし。
+Roadmapが修正後のoperational attemptを1回だけ明示承認した。
+[authorization](m10-07-attempt-1-authorization.json)を実行前にcommitし、
+`results/m10/colmap-m10-07/attempt-1/preflight`へ完全分離した。
+元のpreflight-stop.json（古いOutcome D表記を含む）と元証拠は変更していない。
+訂正はauthorization内の新しい裁定として記録した。
+
+attempt-1 synthetic smoke PASS。実Capture64-viewのfeature/matchingは
+A/BともSUCCESS。凍結の保存receipt消費規則によりlarge/64をproduction tierに採用。
+Profiling geometryは未閲覧。Synthetic mapperの既知no-model exit1は、
+最初から定義したstartup-only例外でありcanonicalの例外ではない。
+[result](m10-07-attempt-1-result.json)にtimestamps/resources/hashesを保存。
+
+A canonical primaryを新規開始。以後のresource/canonical/evaluationに対する
+ERROR/STOP/no-retry規則は一切緩和していない。Gate/blind/Outcomeはまだ未判定。
 DB/画像/native model/dense/point cloud/renderはGit管理外。
