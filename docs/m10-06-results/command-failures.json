@@ -1,0 +1,16 @@
+{
+  "issue": 136,
+  "failures": [
+    {
+      "stage": "summarize CLI invocation",
+      "classification": "infrastructure_argument_error",
+      "error": "m10_evaluate: pinned baseline capture-a/full missing",
+      "cause": "initial command supplied only medium L0 result files; summarize requires all pinned tier baseline records",
+      "resolution": "reran only summarize with the existing documented full *.json L0 baseline argument set",
+      "inference_repeated": false,
+      "evaluator_modified": false,
+      "baseline_modified": false,
+      "scientific_parameters_changed": false
+    }
+  ]
+}
