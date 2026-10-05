@@ -70,6 +70,9 @@ Version lock: configs/m10-mapanything-requirements.txt.
 Environment/license metadata: configs/m10-mapanything-environment-v1.json.
 Python3.12.3, torch2.14.0+cu130, torchvision0.29.1+cu130, CUDA13.0,
 numpy2.5.2, uniception0.1.7. CUDA/bf16 import preflight PASS; not an inference.
+CPU-only strict checkpoint loading via the pinned local DINOv2 source passed:
+scene representation raydirs+depth+pose+confidence+mask, 1,228,491,222 parameters.
+No model forward or capture geometry was computed by this loading check.
 
 Code/model/DINOv2 Apache-2.0. Runtime license review remains separate:
 metadata summaries are not a complete product-distribution legal review.
