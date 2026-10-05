@@ -1,0 +1,62 @@
+{
+  "issue": 136,
+  "reviewer": "/root/anonymous_geometry_136",
+  "reviewer_access": "Only the 12 anonymous contact sheets; no repository, mapping, logs, provenance or method identity read before verdict freeze",
+  "mapping_sha256": "bb0d8d40300e423855853f757896ca2d253922b089ff5ac13f414f4e765de7fe",
+  "verdicts_frozen_before_reveal": {
+    "A01": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "chassis continuity and wheel separation visible; minor isolated streak/background leakage not major"
+    },
+    "A02": {
+      "gate2": "FAIL",
+      "gate4": "INCONCLUSIVE",
+      "reason": "dispersed points without coherent chassis/wheel/front-rear geometry; slices lack contours; duplication cannot be judged"
+    },
+    "A03": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "continuous chassis/upper structure/wheels; traceable slices; background leakage/streaks not judged major"
+    },
+    "B01": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "reason": "underside frame/motor continuity and separation; local fragments not major"
+    },
+    "B02": {
+      "gate2": "PASS",
+      "gate4": "FAIL",
+      "reason": "underside frame/motor recognizable but major local smear/streaks and floating blobs near main structure"
+    },
+    "B03": {
+      "gate2": "FAIL",
+      "gate4": "INCONCLUSIVE",
+      "reason": "dispersed points without coherent underside/wheel/motor/frame; fragmented slices; duplication cannot be judged"
+    }
+  },
+  "mapping_after_verdict_freeze": {
+    "A01": "M10-02 full L1",
+    "A02": "MapAnything primary",
+    "A03": "M10-02 full L0",
+    "B01": "M10-02 full L1",
+    "B02": "M10-02 full L0",
+    "B03": "MapAnything primary"
+  },
+  "sheet_hashes": {
+    "results/m10/anonymous-136/blind/A01/views.png": "c2f75d6b3e8feb269881d45e9b0022006c4db938a8131618d4887d2167633fc6",
+    "results/m10/anonymous-136/blind/A01/slices.png": "03a09c086599277544f425168a0d78b7e94d19e74c10a2bf20bed2c9acc0c83f",
+    "results/m10/anonymous-136/blind/A02/views.png": "7678b3da17d4b06b92ce667e2b68dbf811df90207259fe48b7875becd71b30f4",
+    "results/m10/anonymous-136/blind/A02/slices.png": "ace2762d624f2757a61d047f08f73077edb073b120b70e057a3932079c23f1ab",
+    "results/m10/anonymous-136/blind/A03/views.png": "4eba5bdd6989c43a9a71e24929d309e657ff1b79c85dee14bee692c288445f40",
+    "results/m10/anonymous-136/blind/A03/slices.png": "8106e52e6f152fe79ef5b7e25b2e9bda24092d9d2e81b46cca76acc41cb9b078",
+    "results/m10/anonymous-136/blind/B01/views.png": "66b4c514e3376f295021ba1abf2e0a46e09bd8a72ad7edfaf26707b2af789988",
+    "results/m10/anonymous-136/blind/B01/slices.png": "212386072b2a2d9f6c96a31824aed2ad2ced579eed9440397fe68b7abb5003c8",
+    "results/m10/anonymous-136/blind/B02/views.png": "d260074a1365a3c9aa87707dfdd24f9ba30638c6b73c46f817ad19f0dc7fb6b1",
+    "results/m10/anonymous-136/blind/B02/slices.png": "9f84003bbad624f8f90f0cd3b4f185df9dff5de6822e085f61abd89a15a53865",
+    "results/m10/anonymous-136/blind/B03/views.png": "3b3e7191f6b6a3abf1122465b515630e880e2075521ad1e7d0032d3ec41672bb",
+    "results/m10/anonymous-136/blind/B03/slices.png": "a556ac7e12e1f038035055b66593640709eb648a9de5807e6eddf86b64f5c329"
+  },
+  "gate4_interpretation": "INCONCLUSIVE is neither PASS nor FAIL. Outcome C follows required Gate 2 failure on both captures.",
+  "baseline_caveat": "This review does not replace the frozen B L0 coverage caveat or historical blind Gate 4 failure."
+}
