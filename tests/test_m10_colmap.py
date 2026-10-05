@@ -330,6 +330,24 @@ def test_mechanical_tier_requires_both_and_refuses_safety(tmp_path):
 def test_existing_attempt_refusal_does_not_add_failure(tmp_path):
     assert c.main(["preflight", "--out", str(tmp_path)]) == 1
     assert not (tmp_path / "failure.json").exists()
+
+
+def test_subprocess_paths_are_absolute_independent_of_child_cwd():
+    relative = Path("results/m10/colmap-m10-07/preflight/synthetic/database.db")
+    command = c.stage_command(
+        c.protocol_config(), "database_creator", database_path=relative
+    )
+    assert command[command.index("--database_path") + 1] == str(relative.resolve())
+    assert Path(command[-1]).is_absolute()
+
+
+def test_help_provenance_includes_stderr_without_timestamp_instability():
+    a = b"I20261005 timestamped version\n  --database_path arg\n"
+    b = b"I20261006 changed timestamp\n  --database_path arg\n"
+    assert c.help_signature(b"", a) == c.help_signature(b"", b)
+    assert c.help_signature(b"", a) != common.sha256_bytes(b"")
+    with pytest.raises(ValueError, match="missing"):
+        c.help_signature(b"", b"")
     assert not c.sparse_prerequisite(
         mapper_exit=0,
         registered_count=64,

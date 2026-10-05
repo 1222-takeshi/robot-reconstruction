@@ -15,6 +15,7 @@ import json
 import math
 import os
 import platform
+import re
 import resource
 import shutil
 import signal
@@ -424,6 +425,17 @@ class StageFailure(RuntimeError):
         self.category = category
 
 
+def help_signature(stdout: bytes, stderr: bytes) -> str:
+    """COLMAP help is on stderr; exclude only timestamped logging headers."""
+    lines = (stdout + stderr).decode("utf-8").splitlines()
+    normalized = "\n".join(
+        line for line in lines if not re.match(r"^[IWEF]\d{8}", line)
+    )
+    if "--" not in normalized:
+        raise ValueError("COLMAP help options missing")
+    return common.sha256_bytes(normalized.encode())
+
+
 def provenance(cfg: dict) -> dict:
     if (
         common.sha256_file(Path(cfg["upstream"]["executable"]))
@@ -471,7 +483,7 @@ def provenance(cfg: dict) -> dict:
             capture_output=True,
             check=True,
         )
-        help_hashes[stage] = common.sha256_bytes(proc.stdout)
+        help_hashes[stage] = help_signature(proc.stdout, proc.stderr)
     linked = {}
     for line in subprocess.check_output(
         ["ldd", cfg["upstream"]["executable"]], text=True
@@ -490,7 +502,7 @@ def provenance(cfg: dict) -> dict:
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),
         "upstream": cfg["upstream"],
-        "help_stdout_sha256": help_hashes,
+        "normalized_help_sha256": help_hashes,
         "protected_hashes": protected,
         "linked_library_sha256": linked,
         "device_environment": {
@@ -539,7 +551,10 @@ def stage_command(cfg: dict, name: str, **paths: object) -> list[str]:
         *[
             part
             for key, value in (paths | cfg["settings"].get(name, {})).items()
-            for part in ("--" + key, str(value))
+            for part in (
+                "--" + key,
+                str(value.resolve() if isinstance(value, Path) else value),
+            )
         ],
     ]
 
@@ -995,7 +1010,7 @@ def canonical(out: Path, cfg: dict, capture: str, role: str) -> dict:
         raise ValueError("adapter changed after resource preflight")
     for key in (
         "upstream",
-        "help_stdout_sha256",
+        "normalized_help_sha256",
         "protected_hashes",
         "linked_library_sha256",
         "gpu",
@@ -1373,6 +1388,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--primary", type=Path)
     p.add_argument("--rerun", type=Path)
     args = p.parse_args(argv)
+    args.out = args.out.resolve()
     if args.action != "compare" and args.out.exists():
         print("Existing attempt refused; evidence unchanged", file=sys.stderr)
         return 1
