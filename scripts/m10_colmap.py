@@ -544,6 +544,14 @@ def stage_command(cfg: dict, name: str, **paths: object) -> list[str]:
     ]
 
 
+def kill_session(proc: subprocess.Popen) -> None:
+    """A child that exited between poll and kill still gets a terminal record."""
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
 def run_stage(
     command: list[str],
     *,
@@ -629,10 +637,10 @@ def run_stage(
             status, category = "ERROR", "MONITOR_ERROR"
             record["monitor_error"] = repr(exc)
             if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGKILL)
+                kill_session(proc)
             proc.wait()
         if status != "SUCCESS" and proc.poll() is None:
-            os.killpg(proc.pid, signal.SIGKILL)
+            kill_session(proc)
         rc = proc.wait()
     record.update(
         returncode=rc,
