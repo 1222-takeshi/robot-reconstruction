@@ -1,0 +1,60 @@
+{
+  "record_version": "m10-04-deviation-adjudication-v1",
+  "issue": 133,
+  "protocol_commit": "b221f4817a21d03094cf5150339d0c1f8e15a9a2",
+  "protocol_sha256": "261235b6cfeeb7723a804fc2da1c6305f5ce3a566f97eeb9df2e1d66eb22c083",
+  "execution_deviation": {
+    "severity": "major_procedural",
+    "type": "duplicate prohibited 64-frame profiling after safety-limit failure",
+    "scientific_endpoint_influence": "non_influence_not_established_for_gate_G",
+    "roadmap_classification": "none_demonstrated, conditional on adjudication gates A-G passing"
+  },
+  "chronology": {
+    "source": "existing timestamped Codex session tool calls and filesystem evidence; UTC timestamps below are tool dispatch or file completion, not inferred inference start times",
+    "profile_16_dispatch_utc": "2026-10-04T13:47:04.303Z",
+    "profile_32_dispatch_utc": "2026-10-04T13:47:17.580Z",
+    "first_64_dispatch_utc": "2026-10-04T13:47:35.108Z",
+    "first_64_failure_file_mtime": "2026-10-04T22:48:18.488176789+09:00",
+    "second_64_dispatch_utc": "2026-10-04T13:48:56.638Z",
+    "second_64_failure_file_mtime": "2026-10-04T22:49:12.615004017+09:00",
+    "tier_announcement_utc": "2026-10-04T13:49:17.733Z",
+    "canonical_A_primary_and_rerun_command_dispatch_utc": "2026-10-04T13:49:38.935Z",
+    "A_primary_log_file_mtime": "2026-10-04T22:49:52.286408473+09:00",
+    "A_rerun_log_file_mtime": "2026-10-04T22:50:02.956896127+09:00"
+  },
+  "canonical_first_64": {
+    "path": "results/m10/da3-base/profile-large-failure/failure.json",
+    "sha256": "6728c8da80b56e562355b089d486438d0b64a1c20005e33dc066defdd25072cc",
+    "total_gpu_mib": 11927.0,
+    "limit_mib": 11776.0,
+    "independently_implied_production_tier": "medium",
+    "independently_implied_production_frames": 32
+  },
+  "excluded_second_64": {
+    "path": "results/m10/da3-base/profile-large-preserved/failure.json",
+    "sha256": "57bff453b0b39b0cae0b0909b463360239a133f2daea45ceff406701360a71b5",
+    "total_gpu_mib": 11907.0,
+    "excluded_from_endpoint_decisions": true,
+    "historical_use_disclosed": "The contemporaneous tier-selection announcement cited 11907 MiB from this run; cannot claim that no decision was based on it."
+  },
+  "adjudication_gates": {
+    "A": "PASS: first failure precedes second dispatch",
+    "B": "PASS: first 11927 MiB exceeds 11776 MiB independently",
+    "C": "PASS: original rule and 32-frame safe profile imply medium",
+    "D": "Scientific parameters appear unchanged in recorded calls/logs; implementation changed profile persistence and optional sky_mask handling. No historical code hash was stored in run logs.",
+    "E": "PASS: both canonical A manifests use medium with 32 frame indices",
+    "F": "PASS: six native/geometry/pose artifact hashes match byte-for-byte",
+    "G": "NOT ESTABLISHED: explicit tier announcement after second run cites second run's 11907 MiB; a counterfactual identical tier does not prove no historical decision used the second execution"
+  },
+  "A_byte_identity_sha256": {
+    "depth.npy": "a6325ee9569857fa8d67319ffde4f7a923658ad14f1be911c292e71d85d65484",
+    "confidence.npy": "10dba46a6fc46e59e2dbe41f201e6e8c350b097007a62cc22dd591e0ff9045af",
+    "extrinsics_w2c.npy": "fa592fa78520b1e4470a54eecfe6b3d56572450d317f3b3de94973a120c436c4",
+    "intrinsics.npy": "2265986731a6d060d9d1c95f1c1d55f64d5c92a0034f4b7dd9d1ddb2118c09fb",
+    "dense.ply": "5f42801947294519e864141597c905b4ed534562a4f0caa465a9b312b3cb26a9",
+    "poses.jsonl": "504a59e793688e3b12a8b95ecd706c332172359aba79bfe7352402231601fb3f"
+  },
+  "decision": "STOP before Capture B; no profiling or Capture A rerun; preserve existing evidence; return to Roadmap because all A-G cannot be established",
+  "scientific_outcome": "not determined",
+  "project_result_recommendation": "Partial"
+}
