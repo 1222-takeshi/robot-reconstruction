@@ -39,7 +39,7 @@ lock hashes frozen; all 100 package versions re-checked at every run).
   resulting view key set.
 - `docs/m10-09-results/preflight.json`: for all 64 canonical frames, the
   processed RGB is pixel-identical with and without intrinsics and
-  tensor-identical to the M10-08 path. Pose inputs equal the M10-08 saved inputs
+  tensor-identical to the M10-08 path (recomputed with the hash-unchanged frozen M10-06/M10-08 code, because M10-08 run logs did not record an RGB hash). Pose inputs equal the M10-08 saved inputs
   byte for byte. Per-frame original K, processed K and transform metadata are
   recorded. The boolean fields are written only after the fail-closed checks pass.
 - `docs/m10-09-results/orientation-consistency.json`: the RGB, pose and K

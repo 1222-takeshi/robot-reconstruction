@@ -51,13 +51,14 @@
   "B": "not met: no capture passes all required gates; M10-09 blind Gate2 FAIL in both captures; same-session ranking ties M10-09 with M10-08 on every criterion (not strictly above)",
   "C": "met; no per-capture regression (tied, not below)"
  },
- "hypothesis_assessment": "H1 not supported: with ARKit calibration the learned focal moved toward ARKit (predicted/supplied ~1.14 -> ~1.05) but the same blind session rates M10-09 and M10-08 identically (Gate2/Gate4 FAIL, tied on coherence, wheel/chassis, ghost/smear, streaks, thin structures); numeric Gate2 still FAILS and pose RMS / scale deviation are slightly larger than M10-08.",
+ "hypothesis_assessment": "H1 not supported under the frozen rule: supplying ARKit calibration moved the learned focal toward ARKit (predicted/supplied ~1.14 -> ~1.05) but the same blind session rates M10-09 and M10-08 identically (Gate2/Gate4 FAIL, tied on all five criteria); numeric Gate2 still FAILS with slightly larger pose RMS / scale deviation. This tests calibration conditioning, not geometry under enforced correct calibration: output rays/intrinsics remain model predictions (~5% focal excess). That learned calibration error is not the main cause of the remaining ghost/smear is a hypothesis.",
  "caveats": [
   "M10-06 renders are placed at ~7.5x wrong scale; context only",
   "Pose-consuming lanes can obtain small centre residuals by construction (contract asymmetry)",
   "Official K transform differs from the actual PIL resampling by up to ~1/3 px at the image edges",
   "ARKit 0.5 px pixel-centre convention is a documented sub-pixel assumption",
-  "Context candidates (M10-06, L0) received different Gate4 verdicts than in the M10-08 session; not used for outcomes"
+  "Context candidates (M10-06, L0) received different Gate4 verdicts than in the M10-08 session; not used for outcomes",
+  "Output calibration remains predicted (focal ~5% above supplied K); geometry under enforced calibration was not tested"
  ],
  "no_tuning": true,
  "no_depth": true

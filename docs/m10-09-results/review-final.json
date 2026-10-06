@@ -1,0 +1,51 @@
+{
+ "stage": "final independent read-only review after results",
+ "reviewers": [
+  {
+   "perspectives": "intrinsics / preprocessing / ray semantics + paired-ablation fairness",
+   "blocking": 0,
+   "important": 1,
+   "minor": 3,
+   "important_findings": [
+    {
+     "finding": "README stated as an evaluation that learned calibration error is not the main cause; the experiment tests calibration conditioning while output calibration stays predicted (~5% focal excess)",
+     "disposition": "fixed: moved to hypothesis, limitation added in README and final-gates; Outcome C and H1-not-supported unchanged"
+    }
+   ],
+   "minor_dispositions": [
+    "ray-equivalence wording now states the official pixel-correspondence premise and the ~1/3 px PIL discrepancy",
+    "M10-08 RGB tensor identity stated as recomputation with hash-unchanged frozen code (no RGB hash in M10-08 logs)",
+    "orientation evidence: L0/L1 item is supplementary; no change needed"
+   ]
+  },
+  {
+   "perspectives": "reproducibility / artifact safety / resources",
+   "blocking": 0,
+   "important": 0,
+   "minor": 3,
+   "minor_dispositions": [
+    "execution_commit lacks dirty-tree flag; compensated by adapter/protocol hash checks",
+    "failure receipts only in out/failure.json (same as M10-08); all runs succeeded",
+    "pinned-venv stub test result not logged in repo; recorded in validation-final.json"
+   ]
+  },
+  {
+   "perspectives": "protocol integrity",
+   "question": "Is ARKit camera calibration the only new scientific information relative to M10-08, without changing the RGB pixels, pose inputs, or other comparable scientific settings?",
+   "answer": "Yes",
+   "blocking": 0,
+   "important": 0,
+   "minor": 3,
+   "minor_dispositions": [
+    "execution-order evidence relies on local receipt timestamps (results/ is git-ignored)",
+    "pre-freeze review recorded by the main agent",
+    "anonymous reviewer model identity unavailable"
+   ]
+  }
+ ],
+ "totals_after_fixes": {
+  "blocking": 0,
+  "important": 0,
+  "note": "single IMPORTANT was documentation-only and fixed; no scientific rerun, setting change or verdict change"
+ }
+}

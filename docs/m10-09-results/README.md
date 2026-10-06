@@ -22,7 +22,8 @@ calibrationの条件付けで、必要なgeometryは修復されなかった。H
   pose flags、model/source/環境、推論設定、mask/edge/confidence、candidate構築、
   evaluator/baseline/ROI。機械生成の[paired-invariants.json](paired-invariants.json)と、
   64 framesについての[preflight.json](preflight.json)で確認した
-  （RGBはintrinsicsの有無でpixelが同一、M10-08の経路ともtensorが同一、poseはM10-08の
+  （RGBはintrinsicsの有無でpixelが同一。M10-08の経路ともtensorが同一だが、M10-08のrun logには
+  RGB hashがないため、比較相手はhash不変の凍結コードを再実行した結果。poseはM10-08の
   保存入力とbyte一致）。
 - 提供しない: 外部ray_directions、depth、LiDAR、TSDF、外部scale fit。
 
@@ -39,8 +40,9 @@ calibrationの条件付けで、必要なgeometryは修復されなかった。H
   run中にもframeごとに検査してfail-closedにしている。
 - 公式のK変換と実際のPIL resampling（水平方向の倍率は522/1920）には、画像の左右端で
   最大約1/3 pxの差がある。protocolの規則に従い、公式の変換をそのまま使った。
-- Ray等価性test: principal point、画像中心、四隅、非対称な点のそれぞれで、
-  元のKとの差は1e-12未満だった。focalの誤り、cropの誤り、W/Hの入れ替え、
+- Ray等価性test: principal point、画像中心、四隅、非対称な点のそれぞれで、公式K変換が
+  前提とするpixel対応の下では、rayの差が1e-12未満だった。実際のPIL resamplingに対しては、
+  上記の最大約1/3 pxのずれがある。focalの誤り、cropの誤り、W/Hの入れ替え、
   半pixelの誤りを検出できることも確認した。
 - orientation: JPEGにEXIF orientationはなく、画像は1920×1440のlandscape。
   docs/iphone-capture.mdの規約、M10-02 L0/L1の成功、M10-08が予測した主点との
@@ -107,9 +109,11 @@ M10-08の値は、不変のM10-08 result/run logとnative intrinsicsから読ん
 - 測定: 一方でpose RMSとscale-free scaleの誤差は、M10-08よりわずかに大きくなった。
   ROI指標はほぼ同じ。
 - Blind: 同じsession内で、M10-08と区別できない（全観点tied、両方FAIL）。
-- 評価: 凍結した規則により、H1は支持しない。calibrationの誤推定は、残っている
-  ghost/smearの主因ではないと判断する。
-- 仮説（未検証）: 残る不整合は、denseなdepth/pointの予測そのもの（解像度392×518、
+- 評価: 凍結した規則により、H1は支持しない。検証したのは「ARKit Kを条件として与えること」の
+  効果で、正しいcalibrationが保証された状態のgeometryではない。出力のrayとintrinsicsはモデルの
+  予測のままで、予測focalは与えたKよりまだ約5%大きい。
+- 仮説（未検証）: calibrationの誤推定は、残っているghost/smearの主因ではない可能性が高い。
+  残る不整合は、denseなdepth/pointの予測そのもの（解像度392×518、
   学習domain、細く対称な構造）に由来する可能性がある。measured depthでの検証が必要。
 
 ## 限界
@@ -118,6 +122,8 @@ M10-08の値は、不変のM10-08 result/run logとnative intrinsicsから読ん
 - 公式K変換とPIL resamplingの間には最大約1/3 pxの差がある。
   ARKitの0.5 px pixel中心規約は、文書化されたsub-pixelの仮定である。
 - ARKitのpose/Kは検証済みのreferenceだが、ground truthではない。
+- intrinsicsを与えても、出力のcalibrationはモデルの予測のまま（予測fx/ARKit fxは約1.05）。
+  calibrationを強制した状態のgeometryは検証していない。
 - Blindでは、MapAnythingの3候補が同じmodel familyとして見分けられた可能性がある。
   context候補の判定にはsession間の揺れがあった。
 - M10-06のrenderはscaleが約7.5倍ずれており、context専用。
