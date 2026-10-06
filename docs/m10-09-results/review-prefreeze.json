@@ -1,0 +1,13 @@
+{
+ "stage": "pre-freeze, before any M10-09 inference",
+ "rounds": [
+  {"perspectives": "intrinsics / preprocessing / ray semantics + paired-ablation fairness", "blocking": 0, "important": 1, "minor": 4,
+   "verified": "OpenCV integer pixel-centre K at network resolution; intrinsics -> unit rays internally; only ray_dirs_prob changes; RNG draw count identical to M10-08; numpy K transform equals official on 50 random K (max diff 0) and golden; crop (2,0) and identical RGB with/without intrinsics; ~1/3 px official-vs-PIL edge discrepancy confirmed; cx,cy-0.5 matches m10_baseline open3d_camera; invariants change only calibration; real K well inside validation bounds",
+   "important": [{"finding": "Outcome A/B depended on M10-08's verdict from a different blind session", "disposition": "fixed: same-session comparison rule, reviewer-inconsistency rule, regression wording"}],
+   "minor_dispositions": ["official-function equivalence test skips in .venv-m10; executed in the pinned venv with a pytest stub (PASS) and enforced per frame at runtime", "ray test checks internal consistency; correctness anchored by golden values and runtime official comparison", "K records now parsed from the same bytes that are hash-checked", "preflight booleans are written only after fail-closed checks; M10-08 had no RGB hash record"]},
+  {"perspectives": "re-review of outcome-rule fix", "blocking": 0, "important": 2, "minor": 2,
+   "important": [{"finding": "B first condition lacked same-session comparison", "disposition": "fixed: requires M10-09 not ranked below M10-08; B does not by itself confirm H1"},
+                 {"finding": "single-capture regression not recorded", "disposition": "fixed: per-capture regression always reported"}],
+   "minor_dispositions": ["tie handling and D precedence specified", "duplicate frame_index rejected by m08.load_arkit_poses (called first); recorded in protocol"]}
+ ]
+}

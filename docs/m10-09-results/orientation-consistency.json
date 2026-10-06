@@ -1,0 +1,40 @@
+{
+ "purpose": "orientation / provenance consistency (read-only M10-08 native intrinsics; no rerun)",
+ "evidence": [
+  "stored JPEGs: 1920x1440 landscape, no EXIF orientation tag (checked per frame by the adapter)",
+  "docs/iphone-capture.md:116-121: ARKit camera axes are in the sensor native landscape orientation, same orientation as the stored JPEG; image u right, v down",
+  "ARKit K principal point near (W/2,H/2) with fx==fy; a transposed/portrait K is rejected by validation",
+  "M10-02 L0/L1 baselines back-project the same K + camera_transform convention and passed blind Gate2 in capture A",
+  "M10-08 learned principal points (below) agree with the transformed ARKit principal points to ~1-3 px in the landscape layout"
+ ],
+ "captures": {
+  "capture-a": {
+   "supplied_processed_fx_median": 375.7490004696906,
+   "supplied_processed_cx_cy_median": [
+    259.57981031744424,
+    195.15379593172673
+   ],
+   "m10_08_predicted_fx_median": 428.7647399902344,
+   "m10_08_predicted_fy_median": 426.46990966796875,
+   "m10_08_predicted_cx_cy_median": [
+    258.0582275390625,
+    192.56671142578125
+   ],
+   "m10_08_predicted_over_supplied_fx_median": 1.1383540287521448
+  },
+  "capture-b": {
+   "supplied_processed_fx_median": 375.1831729489051,
+   "supplied_processed_cx_cy_median": [
+    259.57543978950594,
+    195.0062473985288
+   ],
+   "m10_08_predicted_fx_median": 426.534912109375,
+   "m10_08_predicted_fy_median": 425.147216796875,
+   "m10_08_predicted_cx_cy_median": [
+    258.0303955078125,
+    192.42234802246094
+   ],
+   "m10_08_predicted_over_supplied_fx_median": 1.1321130051650128
+  }
+ }
+}
