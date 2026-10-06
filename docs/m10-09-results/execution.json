@@ -1,0 +1,143 @@
+{
+ "issue": 142,
+ "smoke": {
+  "status": "SUCCESS",
+  "capture": "capture-a",
+  "tier": "medium",
+  "frames": 32,
+  "quality_blind": "resources/provenance only; native tensors discarded; no geometry/eval/render",
+  "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+  "adapter_sha256": "7106c4c83938f5a00d29dcc2d0062f5889dd99226c7e240c4d477a5d01a393a5",
+  "infer_kwargs": {
+   "amp_dtype": "bf16",
+   "apply_confidence_mask": false,
+   "apply_mask": true,
+   "edge_depth_threshold": 0.03,
+   "edge_normal_threshold": 5.0,
+   "ignore_calibration_inputs": false,
+   "ignore_depth_inputs": true,
+   "ignore_depth_scale_inputs": true,
+   "ignore_pose_inputs": false,
+   "ignore_pose_scale_inputs": false,
+   "mask_edges": true,
+   "memory_efficient_inference": true,
+   "minibatch_size": 1,
+   "use_amp": true,
+   "use_multiview_confidence": false
+  },
+  "processed_rgb_sha256": "5d47301d5e45508a5e0fba948dccc546e7853aaa2ab86af0ce93199fcce7916c",
+  "runtime": {
+   "checkpoint_model_load_s": 10.350800960004563,
+   "dtype": "bf16 autocast; official heads disable autocast",
+   "inference_s": 6.672271882998757,
+   "input_frames": 32,
+   "input_hw": [
+    392,
+    518
+   ],
+   "native_dtypes": {
+    "cam_quats": "torch.float32",
+    "cam_trans": "torch.float32",
+    "camera_poses": "torch.float32",
+    "conf": "torch.float32",
+    "depth_along_ray": "torch.float32",
+    "depth_z": "torch.float32",
+    "img_no_norm": "torch.float32",
+    "intrinsics": "torch.float32",
+    "mask": "torch.bool",
+    "metric_scaling_factor": "torch.float32",
+    "non_ambiguous_mask": "torch.bool",
+    "non_ambiguous_mask_logits": "torch.float32",
+    "pts3d": "torch.float32",
+    "pts3d_cam": "torch.float32",
+    "ray_directions": "torch.float32"
+   },
+   "peak_allocated_gib": 7.463323593139648,
+   "peak_cpu_rss_mb": 10194.44140625,
+   "peak_reserved_gib": 7.892578125,
+   "peak_total_gpu_used_mib": 9571.0,
+   "preprocessing_s": 2.7629724589933176,
+   "tf32_cudnn": true,
+   "tf32_matmul": true,
+   "torch": "2.14.0+cu130",
+   "wall_clock_s": 19.78743453801144
+  },
+  "limits": {
+   "max_reserved_gib": 10.0,
+   "max_total_gpu_mib": 11776
+  },
+  "smoke_record_sha256": "18a9a56c90cdd09c2c156ab7a9cf6e5f91965d16aea94211b8bab2a709be1713"
+ },
+ "canonical_receipts_sha256": {
+  "01-capture-a-primary-RUNNING.json": "3fdea6d183af1617fffa07fdb0b715b2ccb924aca0660a6c534c7395adf3ade3",
+  "01-capture-a-primary-SUCCESS.json": "56fe3ecaa80fc8a755ff2d3732100e377c70f165f6e12b78962a0683708a0cb1",
+  "02-capture-a-rerun-RUNNING.json": "306e407acd157fc270cfab3522d29fa1786848ff06a76d7bce6600d23e0f65cf",
+  "02-capture-a-rerun-SUCCESS.json": "8679ecdda0d5f985089dbf2b614bc4a5ea67deebdc35d540975b268fe3a78980",
+  "03-capture-b-primary-RUNNING.json": "3d4074cfc877cc3c5e399ba25c6ca9e2f0ed77832e34c8f83f4f0107c1b17a81",
+  "03-capture-b-primary-SUCCESS.json": "bbbcc53aa5e02cd27a2fda730975eaaa3072f271da7e479e9fc50891e76abe3c",
+  "04-capture-b-rerun-RUNNING.json": "7864c51932d68fd7dbda05e3b1d2329c47a8eff4d44d00d0917846930cb038a0",
+  "04-capture-b-rerun-SUCCESS.json": "a2960877a8889610111f2c5a10bd4d80c7f7def5cb3181edbd2f62ea6ab0ffc3"
+ },
+ "canonical_success": {
+  "01-capture-a-primary-SUCCESS.json": {
+   "capture": "capture-a",
+   "role": "primary",
+   "tier": "medium",
+   "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+   "started_utc": "2026-10-06T05:24:49.662992+00:00",
+   "runtime": {
+    "wall_clock_s": 20.737371399998665,
+    "inference_s": 6.199011429998791,
+    "peak_allocated_gib": 7.463323593139648,
+    "peak_reserved_gib": 7.892578125,
+    "peak_total_gpu_used_mib": 9571.0,
+    "peak_cpu_rss_mb": 10194.640625
+   }
+  },
+  "02-capture-a-rerun-SUCCESS.json": {
+   "capture": "capture-a",
+   "role": "rerun",
+   "tier": "medium",
+   "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+   "started_utc": "2026-10-06T05:25:18.531534+00:00",
+   "runtime": {
+    "wall_clock_s": 22.44494160299655,
+    "inference_s": 6.327724021015456,
+    "peak_allocated_gib": 7.463323593139648,
+    "peak_reserved_gib": 7.892578125,
+    "peak_total_gpu_used_mib": 9571.0,
+    "peak_cpu_rss_mb": 10194.21875
+   }
+  },
+  "03-capture-b-primary-SUCCESS.json": {
+   "capture": "capture-b",
+   "role": "primary",
+   "tier": "medium",
+   "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+   "started_utc": "2026-10-06T05:25:47.845328+00:00",
+   "runtime": {
+    "wall_clock_s": 21.824996301002102,
+    "inference_s": 6.274019452976063,
+    "peak_allocated_gib": 7.463323593139648,
+    "peak_reserved_gib": 7.892578125,
+    "peak_total_gpu_used_mib": 9571.0,
+    "peak_cpu_rss_mb": 10193.66796875
+   }
+  },
+  "04-capture-b-rerun-SUCCESS.json": {
+   "capture": "capture-b",
+   "role": "rerun",
+   "tier": "medium",
+   "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+   "started_utc": "2026-10-06T05:26:17.672029+00:00",
+   "runtime": {
+    "wall_clock_s": 21.937540212005842,
+    "inference_s": 6.205026406008983,
+    "peak_allocated_gib": 7.463323593139648,
+    "peak_reserved_gib": 7.892578125,
+    "peak_total_gpu_used_mib": 9571.0,
+    "peak_cpu_rss_mb": 10194.24609375
+   }
+  }
+ }
+}

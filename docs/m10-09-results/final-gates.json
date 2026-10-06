@@ -1,0 +1,65 @@
+{
+ "issue": 142,
+ "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+ "protocol_precommit": "33cd961",
+ "captures": {
+  "capture-a": {
+   "candidate_id": "A-candidate/mapanything-apache-arkit-pose-intrinsics/medium/primary",
+   "gate1": "PASS: primary/rerun 642 native/geometry/pose/calibration artifacts byte-identical; evaluator metrics/placement/renders identical",
+   "gate2_numeric": "FAIL: pose rms 0.067705 m > 0.05; scale-free fitted scale 1.239166196 deviates > 5%",
+   "gate2_blind": "FAIL",
+   "gate2": "FAIL",
+   "gate3": "NUMERIC_CRITERION_MET (32/32 views; sector coverage 1.0 >= 0.8 x L0 medium 0.666667); not promoted after Gate 2 FAIL",
+   "gate4": "FAIL (blind: FAIL)",
+   "gate5": "N/A: no mesh (meshing still required); not PASS",
+   "required_point_geometry_gates_passed": false,
+   "same_session_vs_m10_08": {
+    "geometry_coherence": "tied",
+    "wheel_chassis_separation": "tied",
+    "duplication_smear": "tied",
+    "isolated_streaks": "tied",
+    "thin_structures": "tied"
+   },
+   "regression": false
+  },
+  "capture-b": {
+   "candidate_id": "B-candidate/mapanything-apache-arkit-pose-intrinsics/medium/primary",
+   "gate1": "PASS: primary/rerun 642 native/geometry/pose/calibration artifacts byte-identical; evaluator metrics/placement/renders identical",
+   "gate2_numeric": "FAIL: pose rms 0.073856 m > 0.05; scale-free fitted scale 1.280334911 deviates > 5%",
+   "gate2_blind": "FAIL",
+   "gate2": "FAIL",
+   "gate3": "NUMERIC_CRITERION_MET (32/32 views; sector coverage 0.972222 >= 0.8 x L0 medium 0.666667); not promoted after Gate 2 FAIL",
+   "gate4": "FAIL (blind: FAIL)",
+   "gate5": "N/A: no mesh (meshing still required); not PASS",
+   "required_point_geometry_gates_passed": false,
+   "same_session_vs_m10_08": {
+    "geometry_coherence": "tied",
+    "wheel_chassis_separation": "tied",
+    "duplication_smear": "tied",
+    "isolated_streaks": "tied",
+    "thin_structures": "tied"
+   },
+   "regression": false
+  }
+ },
+ "outcome": "C",
+ "regression": false,
+ "outcome_rule": "frozen protocol outcomes.C: neither A nor B",
+ "outcome_checks": {
+  "D": "not met: smoke and four canonical runs completed reproducibly (byte-identical); evaluated first",
+  "A": "not met: numeric and blind Gate2 FAIL in both captures",
+  "B": "not met: no capture passes all required gates; M10-09 blind Gate2 FAIL in both captures; same-session ranking ties M10-09 with M10-08 on every criterion (not strictly above)",
+  "C": "met; no per-capture regression (tied, not below)"
+ },
+ "hypothesis_assessment": "H1 not supported under the frozen rule: supplying ARKit calibration moved the learned focal toward ARKit (predicted/supplied ~1.14 -> ~1.05) but the same blind session rates M10-09 and M10-08 identically (Gate2/Gate4 FAIL, tied on all five criteria); numeric Gate2 still FAILS with slightly larger pose RMS / scale deviation. This tests calibration conditioning, not geometry under enforced correct calibration: output rays/intrinsics remain model predictions (~5% focal excess). That learned calibration error is not the main cause of the remaining ghost/smear is a hypothesis.",
+ "caveats": [
+  "M10-06 renders are placed at ~7.5x wrong scale; context only",
+  "Pose-consuming lanes can obtain small centre residuals by construction (contract asymmetry)",
+  "Official K transform differs from the actual PIL resampling by up to ~1/3 px at the image edges",
+  "ARKit 0.5 px pixel-centre convention is a documented sub-pixel assumption",
+  "Context candidates (M10-06, L0) received different Gate4 verdicts than in the M10-08 session; not used for outcomes",
+  "Output calibration remains predicted (focal ~5% above supplied K); geometry under enforced calibration was not tested"
+ ],
+ "no_tuning": true,
+ "no_depth": true
+}
