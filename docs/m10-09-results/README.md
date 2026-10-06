@@ -112,7 +112,7 @@ M10-08の値は、不変のM10-08 result/run logとnative intrinsicsから読ん
 - 評価: 凍結した規則により、H1は支持しない。検証したのは「ARKit Kを条件として与えること」の
   効果で、正しいcalibrationが保証された状態のgeometryではない。出力のrayとintrinsicsはモデルの
   予測のままで、予測focalは与えたKよりまだ約5%大きい。
-- 仮説（未検証）: calibrationの誤推定は、残っているghost/smearの主因ではない可能性が高い。
+- 仮説（未検証）: calibrationの誤推定は、残っているghost/smearの主因ではない可能性がある。
   残る不整合は、denseなdepth/pointの予測そのもの（解像度392×518、
   学習domain、細く対称な構造）に由来する可能性がある。measured depthでの検証が必要。
 
