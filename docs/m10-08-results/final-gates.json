@@ -1,0 +1,39 @@
+{
+ "issue": 140,
+ "protocol_sha256": "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e",
+ "protocol_precommit": "cf40804",
+ "captures": {
+  "capture-a": {
+   "candidate_id": "A-candidate/mapanything-apache-arkit-pose/medium/primary",
+   "gate1": "PASS: primary/rerun 546 native/geometry/pose artifacts byte-identical; evaluator metrics/placement/renders identical",
+   "gate2_numeric": "FAIL: pose rms 0.056901 m > 0.05; scale-free fitted scale 1.183863336 deviates > 5%",
+   "gate2_blind": "FAIL",
+   "gate2": "FAIL",
+   "gate3": "NUMERIC_CRITERION_MET (32/32 views; sector coverage 1.0 >= 0.8 x L0 medium 0.666667); not promoted to coherent robot coverage after Gate 2 FAIL",
+   "gate4": "FAIL (blind: FAIL)",
+   "gate5": "N/A: no mesh (meshing still required); not PASS",
+   "required_point_geometry_gates_passed": false
+  },
+  "capture-b": {
+   "candidate_id": "B-candidate/mapanything-apache-arkit-pose/medium/primary",
+   "gate1": "PASS: primary/rerun 546 native/geometry/pose artifacts byte-identical; evaluator metrics/placement/renders identical",
+   "gate2_numeric": "FAIL: pose rms 0.069803 m > 0.05; scale-free fitted scale 1.257146259 deviates > 5%",
+   "gate2_blind": "FAIL",
+   "gate2": "FAIL",
+   "gate3": "NUMERIC_CRITERION_MET (32/32 views; sector coverage 0.967593 >= 0.8 x L0 medium 0.666667); not promoted to coherent robot coverage after Gate 2 FAIL",
+   "gate4": "FAIL (blind: FAIL)",
+   "gate5": "N/A: no mesh (meshing still required); not PASS",
+   "required_point_geometry_gates_passed": false
+  }
+ },
+ "outcome": "C",
+ "outcome_rule": "frozen protocol outcomes.C: neither capture passes the required gates and blind Gate2 coherence is FAIL or INCONCLUSIVE in both captures",
+ "outcome_checks": {
+  "A": "not met: numeric and blind Gate2 FAIL in both captures",
+  "B": "not met: no capture passes all required gates; blind Gate2 coherence FAIL in both captures",
+  "C": "met",
+  "D": "not met: smoke and four canonical runs completed reproducibly (byte-identical)"
+ },
+ "hypothesis_assessment": "H1 not supported under the frozen interpretation rule: numeric pose/scale metrics improved strongly versus M10-06, but blind Gate2 coherence and Gate4 still FAIL in both captures. Pose/scale estimation was part of the problem but metric ARKit poses alone did not repair dense geometry.",
+ "no_tuning": true
+}
