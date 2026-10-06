@@ -34,6 +34,12 @@
   "C": "met",
   "D": "not met: smoke and four canonical runs completed reproducibly (byte-identical)"
  },
- "hypothesis_assessment": "H1 not supported under the frozen interpretation rule: numeric pose/scale metrics improved strongly versus M10-06, but blind Gate2 coherence and Gate4 still FAIL in both captures. Pose/scale estimation was part of the problem but metric ARKit poses alone did not repair dense geometry.",
- "no_tuning": true
+ "hypothesis_assessment": "H1 not supported under the frozen interpretation rule: numeric pose/scale metrics improved strongly versus M10-06 but numeric Gate2 still FAILS in both captures (pose rms > 0.05 m, scale-free scale off by 18-26%), and blind Gate2 coherence and Gate4 FAIL in both captures. Pose/scale estimation was part of the problem but metric ARKit poses alone did not repair dense geometry.",
+ "no_tuning": true,
+ "caveats": [
+  "Blind relative ranking M10-08 > M10-06 and the change of failure type are confounded by M10-06 being placed at ~7.5x wrong scale (ROI points A 7446 / B 5196); they are not evidence that pose conditioning improved dense shape itself",
+  "Pose-consuming lanes can obtain small centre residuals by construction (contract asymmetry)",
+  "B L0 coverage may be overstated (stray/ambiguous LiDAR points)",
+  "Zero-masked ray/depth branch equivalence is source-audited, not runtime-measured"
+ ]
 }

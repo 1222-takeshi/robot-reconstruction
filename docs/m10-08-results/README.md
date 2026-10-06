@@ -76,7 +76,7 @@ M10-08とのROI coverage・component指標の差は、主にscale補正の効果
 | Gate | Capture A | Capture B |
 | --- | --- | --- |
 | 1 | PASS（546 artifacts byte-identical） | PASS（同） |
-| 2 | FAIL（数値: RMS 0.0569 m, scale 1.184 / blind FAIL） | FAIL（数値: RMS 0.0698 m, scale 1.257 / blind FAIL） |
+| 2 | FAIL（数値FAIL: RMS 0.0569 m, scale 1.184 / blind FAIL） | FAIL（数値FAIL: RMS 0.0698 m, scale 1.257 / blind FAIL） |
 | 3 | NUMERIC_CRITERION_MET（Gate2 FAIL後は主張に昇格しない） | NUMERIC_CRITERION_MET（同） |
 | 4 | FAIL（blind） | FAIL（blind） |
 | 5 | N/A: no mesh | N/A: no mesh |
@@ -97,7 +97,11 @@ Sheetのhash、nonce付きmapping hash、promptは`1c39946`で、verdictは`6bb4
 - M10-06（A03/B02）: Gate2 FAIL / Gate4 FAIL。散乱型のsmear。
 - 相対比較: coherenceとwheel/chassis分離ではA/BともM10-08 > M10-06。
   duplication/smearとisolated streaksは、両者とも最下位群で同順位
-  （失敗の型がscatter型からghost-surface型に変わった）。
+  （見た目の失敗の型はscatter型からghost-surface型に変わった）。
+- 交絡: M10-06のrenderは、scale-free scale約0.13（約7.5倍のずれ）のままrigid配置された結果で、
+  ROI内の点はA 7446 / B 5196しかない（M10-08は約93万〜118万点）。このため、blindの相対順位と
+  失敗の型の変化も、主にscale補正の効果である可能性がある。pose条件付けがdenseな形状自体を
+  改善した証拠としては読まない。Outcome Cの判定（M10-08単独のGate FAIL）には影響しない。
 - L0/L1はcontextとしてのみ扱う（B L0 Gate4 INCONCLUSIVE。B L0のcoverage過大評価caveatは継続）。
 
 詳細は[blind-review.json](blind-review.json)と[blind-verdict-anonymous.json](blind-verdict-anonymous.json)。
@@ -105,13 +109,16 @@ Sheetのhash、nonce付きmapping hash、promptは`1c39946`で、verdictは`6bb4
 ## M10-06 → M10-08 delta と仮説評価
 
 - 観察（measured）: pose RMSは約37分の1から30分の1に、scale誤差は約87%から18〜26%に縮んだ。
-  largest componentは0.99以上になり、isolated voxel fractionは約40分の1になった。
+  largest componentは0.99以上になり、isolated voxel fractionは約42〜47分の1になった。
+  Kabsch配置後のrotation residual中央値は2.4〜3.2°（M10-06は5.2〜5.4°）。
+  これは入力poseとの直接比較ではなく、camera centreで配置した後の残差である。
+  ROI指標とblindの順位はscaleの交絡を含む（上記）。
   学習済みmetric_scaling_factorは約1.7から約0.35に変わった。
   runtimeとreserved VRAMはほぼ同じだった。
 - Blind: coherenceの順位は上がったが、両CaptureともGate2/4 FAILのまま。
 - 評価: 凍結ruleにより、H1は支持しない。pose/scale推定は問題の一部だったが、修復には足りない。
-- 仮説（未検証）: 出力pose自体が入力ARKit poseから中央値で約2.4〜3.2°ずれており、
-  scale-free scaleも1から外れている。view間でdepthとposeの予測が一致しないことが、
+- 仮説（未検証）: 出力poseのscaleが1から外れ、回転残差も残っていることから、
+  view間でdepthとposeの予測が一致しないことが、
   ghost状の重複面を生んでいる可能性がある。dense depth予測、解像度（392×518）、
   学習domainとのずれ、細く対称な構造も候補として残る。
 
@@ -121,6 +128,11 @@ Sheetのhash、nonce付きmapping hash、promptは`1c39946`で、verdictは`6bb4
 - ARKit poseは検証済みのreferenceだが、ground truthではない。
 - Blindでは同じmodel familyとして見分けられた可能性がある（どちらがpose付きかは非開示）。
 - Fusion内部のdtypeは直接計測していない（出力dtypeはfloat32と記録済み）。
+- ray/depth branchがゼロ×maskで等価という点はsource監査に基づく。実行時には計測していない。
+- 匿名codeは`secrets.SystemRandom`でcaptureごとにshuffleした。M10-08が両captureで04番になったのは
+  偶然（確率1/16）で、seedは使っていない。
+- adapterのMINOR 2件（受領記録が5件以上あるとIndexErrorで拒否される点、失敗記録がout側にだけ残る点）は、
+  実行の拒否・保存には影響しない。実行に使ったadapterのhashを保つため修正していない。
 - COLMAP（M10-07）は64 views・native解像度、learned laneは32 views・downsampledで条件が異なる。
   M10-08とM10-07を同じ条件の比較として読まない。meshは作っていない。
 
