@@ -1,0 +1,16 @@
+{
+  "stage": "pre-freeze, before any M10-08 inference",
+  "perspectives": ["conditioning / coordinate / scale semantics", "paired-ablation fairness / leakage"],
+  "reviewer": "independent read-only subagent; source-verified against pinned map-anything 3d10cf7a",
+  "blocking": 0,
+  "important": 0,
+  "minor": [
+    {"finding": "unsalted mapping hash is brute-forceable (4! per capture)", "disposition": "fixed before freeze: SHA-256 over mapping + 128-bit nonce, nonce disclosed at reveal"},
+    {"finding": "is_metric_scale invariant row showed CHANGED by comparing a string with True", "disposition": "fixed: both lanes compare True (M10-06 inherited official default True); row UNCHANGED"},
+    {"finding": "synthetic trajectory test was largely tautological", "disposition": "added injected w2c / normalised conversion tests that must be rejected by arkit_to_mapanything"},
+    {"finding": "Outcome B is broad", "disposition": "protocol states B is partial evidence only and must be reported with per-gate failures"},
+    {"finding": "model family may be recognisable in blind sheets", "disposition": "recorded as known blind-review limitation; pose identity still withheld"},
+    {"finding": "fusion dtype not directly measured", "disposition": "protocol records expected float32 as not instrumented; native output dtypes recorded per run"}
+  ],
+  "verified": "pose-only input valid; T@diag(1,-1,-1,1) OpenCV c2w correct; flags make model consume pose + metric translation scale; ray/depth branches contribute exactly zero in both lanes; RNG draw count identical; output poses predicted in view-0 frame; metric_scaling_factor applied once; METRIC_PRIOR_ASSISTED correct; invariants change only pose inputs and scale class"
+}

@@ -1,0 +1,117 @@
+{
+  "version": "m10-08-mapanything-arkit-pose-v1",
+  "issue": 140,
+  "parent": 126,
+  "paired_reference": {
+    "lane": "M10-06 RGB-only MapAnything Apache",
+    "issue": 136,
+    "protocol": "configs/m10-06-mapanything-apache-v1.json",
+    "protocol_sha256": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+    "adapter": "scripts/m10_mapanything.py",
+    "adapter_sha256": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+    "candidates": "results/m10/mapanything-m10-06/{canonical,evaluation}/{A,B}-{primary,rerun}",
+    "immutable": "M10-06 candidates, evaluations and renders are read only; never recomputed, rerun or re-rendered"
+  },
+  "scientific_variable": {
+    "changed": {
+      "camera_poses": "absent -> frozen ARKit metric camera_to_world poses (OpenCV axes) for every one of the 32 views",
+      "pose_metric_scale_semantics": "ignore_pose_inputs True -> False and ignore_pose_scale_inputs True -> False so the supplied poses and their metric translation norm are consumed; is_metric_scale=True supplied explicitly (M10-06 inherited the identical official default True)"
+    },
+    "not_supplied": ["intrinsics", "ray_directions", "depth_z", "ARKit sceneDepth", "ARKit smoothedSceneDepth", "LiDAR", "TSDF", "point cloud", "external scale fit"],
+    "claim_scope": "combined effect of known camera orientation + known camera translation + metric pose-translation scale; not a pure orientation ablation; does not separate pose accuracy from pose scale prior"
+  },
+  "source_audit": {
+    "repository": "facebookresearch/map-anything",
+    "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+    "pose_only_supported": "mapanything/utils/inference.py:179-190 only requires view 0 to carry camera_poses when any view does; intrinsics/ray_directions are required only together with depth_z (inference.py:166-176)",
+    "pose_encoding": "inference.py:245-263 converts 4x4 c2w to camera_pose_quats/trans (rotation_matrix_to_quaternion, translation column unchanged); model.py:691-795 re-expresses every view relative to view 0 internally; model.py:1056-1175 normalises translations by the mean non-zero norm (utils/geometry.py:1558-1595), encodes quats + normalised trans, and encodes log(norm factor) with cam_trans_scale_encoder only where is_metric_scale is True; features are summed into the image encoder tokens before the multi-view transformer",
+    "convention": "OpenCV (RDF) camera-to-world, any world frame (model.py:2064, model.py:1553-1554)",
+    "is_metric_scale": "defaults to True when absent (inference.py:265-271); gates the pose-translation scale features (model.py:1094-1105, 1150-1156); depth path unused",
+    "ignore_flags": "model.py:1975-2018: if no calibration, depth or pose use -> images-only mode (overall 0, cam 0); otherwise deterministic mode overall 1, dropout 0, ray_dirs = use_calibration, depth = use_depth, cam = use_pose, depth_scale_norm_all = !use_depth_scale, pose_scale_norm_all = !use_pose_scale",
+    "implicit_path_change": "M10-06 all ignore flags True -> images-only mode. M10-08 ignore_pose False -> deterministic mode with ray_dirs_prob 0, depth_prob 0, cam_prob 1, pose_scale_norm_all_prob 0, depth_scale_norm_all_prob 1. Ray-direction and depth branches still receive zero tensors masked to zero in both lanes (model.py:797-870, 871-1054); the only non-zero added features are the pose rotation, translation and translation-scale features. depth_scale_norm_all_prob only affects the absent depth branch.",
+    "output_poses": "predicted by the pose head (active scene_rep_type raydirs+depth+pose per checkpoint config.json; model.py:1747-1805), not copied from inputs; pts3d composed from predicted rays, depth and pose; expressed in the view-0 reference frame used internally for inputs; therefore CANDIDATE_LOCAL",
+    "metric_scaling_factor": "predicted scale token output multiplied into pts3d, pts3d_cam, depth_along_ray and cam_trans inside forward (model.py:1786-1803); returned as diagnostic; postprocess builds camera_poses from the already-scaled cam_trans (inference.py:363-378)",
+    "input_scale_interaction": "input metric translation norm enters only as an encoded conditioning feature; it is not copied into outputs and no output is divided or multiplied by it",
+    "precision": "geometric fusion runs with autocast disabled (model.py:1574-1582); pose tensors are cast to the encoder feature dtype (expected float32, not directly instrumented); native output dtypes recorded per run",
+    "stop_condition": "not triggered: pose-only conditioning is independently supported"
+  },
+  "upstream": {"repository": "facebookresearch/map-anything", "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9", "package_version": "1.1.4", "path": "/home/mtake/src/map-anything-m10-06", "license": "Apache-2.0"},
+  "checkpoint": {"repository": "facebook/map-anything-apache", "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a", "filename": "model.safetensors", "bytes": 4914062480, "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201", "config_sha256": "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5", "license": "Apache-2.0"},
+  "dino": {"repository": "facebookresearch/dinov2", "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8", "path": "/home/mtake/src/dinov2-m10-06", "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False"},
+  "environment": {"path": "/home/mtake/.venvs/mapanything-m10-06", "manifest": "configs/m10-mapanything-environment-v1.json", "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159", "lock": "configs/m10-mapanything-requirements.txt", "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11", "python": "3.12.3", "torch": "2.14.0+cu130", "torchvision": "0.29.1+cu130", "cuda_runtime": "13.0", "uniception": "0.1.7", "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP"},
+  "preprocessing": {"resize_mode": "fixed_mapping", "resolution_set": 518, "patch_size": 14, "norm_type": "dinov2", "stride": 1, "source_wh": [1920, 1440], "resized_wh": [522, 392], "expected_network_input_hw": [392, 518], "crop_xywh": [2, 0, 518, 392], "padding": false, "interpolation": "PIL LANCZOS downscale then official center crop", "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225], "ordering": "exact frozen M10 frame_index ascending list; validate loader count/order/dimensions fail-closed"},
+  "tier": {"name": "medium", "frames": 32, "reason": "paired ablation against M10-06 production tier; no 16/32/64 re-profiling; no fallback to 16",
+    "frame_indices": {
+      "capture-a": [0, 15, 42, 53, 61, 70, 83, 97, 108, 115, 122, 132, 170, 185, 197, 213, 221, 227, 240, 272, 287, 304, 321, 333, 341, 347, 356, 367, 378, 385, 404, 409],
+      "capture-b": [0, 30, 38, 45, 54, 61, 70, 75, 99, 116, 130, 151, 160, 190, 195, 203, 211, 216, 235, 247, 266, 283, 288, 297, 313, 317, 326, 335, 346, 350, 351, 360]
+    }
+  },
+  "pose_input": {
+    "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_transform (canonical ARKit c2w, row-major, translation column 3, meters, +X right/+Y up/-Z forward)",
+    "poses_sha256": {"capture-a": "784857cf7b76d0e0c3dddbac87851db47346191dfdeab64754a79e36842da30e", "capture-b": "f49a6d560ba28c11223eddd99123b00c5426806e125110973c7a937970b046e1"},
+    "conversion": "T_mapanything = T_arkit @ diag(1,-1,-1,1) (m10_common.arkit_c2w_to_opencv_c2w); no inversion, transpose, translation normalisation, scale fit or first-frame rebase (the model rebases to view 0 internally)",
+    "tensor": "float32 (1,4,4) per view, view order = frozen frame_index ascending",
+    "worlds": "capture A and capture B ARKit worlds used independently; never mixed",
+    "validation": {"every_selected_frame_has_pose": true, "exact_tier_membership_and_order": true, "finite_4x4": true, "homogeneous_row_atol": 1e-6, "rotation_orthonormal_max_abs": 1e-4, "determinant_abs_minus_1_max": 1e-4, "translation_finite": true, "converted_camera_centres_equal_canonical_arkit_centres": "exact", "single_capture_only": true}
+  },
+  "inference": {
+    "memory_efficient_inference": true, "minibatch_size": 1, "use_amp": true, "amp_dtype": "bf16", "bf16_fallback": "forbidden", "seed": 0, "eval": true, "inference_mode": true, "cudnn_benchmark": false, "tf32_matmul": true, "tf32_cudnn": true, "allocator": "expandable_segments:True",
+    "is_metric_scale": true,
+    "ignore_calibration_inputs": true,
+    "ignore_depth_inputs": true,
+    "ignore_pose_inputs": false,
+    "ignore_depth_scale_inputs": true,
+    "ignore_pose_scale_inputs": false,
+    "use_multiview_confidence": false,
+    "canonical_order": ["capture-a/primary", "capture-a/rerun", "capture-b/primary", "capture-b/rerun"],
+    "quality_retries": "forbidden; one primary and one rerun per capture", "canonical_policy": "exactly four canonical runs; no third run; no best-of-N; no post-result setting changes"
+  },
+  "resource_smoke": {"runs": "at most one; capture-a medium/32; quality-blind (resources/provenance/status only; native tensors discarded; no geometry export, evaluator, render or review)", "max_reserved_gib": 10.0, "max_total_gpu_mib": 11776, "stop": "SAFETY_LIMIT/OOM/ERROR -> STOP, Outcome D candidate; no 16-view fallback; no memory-setting workaround"},
+  "filter": {"apply_mask": true, "mask_edges": true, "edge_normal_threshold": 5.0, "edge_depth_threshold": 0.03, "apply_confidence_mask": false, "confidence_percentile": 10, "edge_rejection": "reject = depth_edges AND normal_edges; edge_mask = NOT(reject), never OR; remove only pixels satisfying both edge conditions, exactly official", "candidate": "official combined mask AND finite native pts3d", "additional_cleanup": "none; no custom background/ROI filtering, subsampling or mesh", "implementation": "M10-06 native_points unchanged"},
+  "export": {
+    "scale_class": "METRIC_PRIOR_ASSISTED",
+    "scale_class_reason": "absolute metric information enters through externally measured ARKit camera translations; contract docs/m10-bakeoff-contract.md:67-77 class semantics; not METRIC_NATIVE merely because outputs are in meters",
+    "coordinate_frame": "CANDIDATE_LOCAL (predicted poses in the model's view-0 reference frame)",
+    "metric_scaling_factor": "already applied inside native forward; diagnostic only; NEVER multiplied again; preserved per view",
+    "native_pose": "predicted OpenCV c2w; M10 poses.jsonl = native c2w @ diag(1,-1,-1,1) exactly as M10-06",
+    "input_pose_evidence": "per-view input ARKit c2w and converted OpenCV c2w tensors preserved outside Git next to native outputs",
+    "native_outputs": "every exposed per-view tensor preserved outside Git with dtype/shape/hash (identical to M10-06 export)",
+    "candidate_id": "<A|B>-candidate/mapanything-apache-arkit-pose/medium/<primary|rerun>"
+  },
+  "evaluation": {"evaluator": "scripts/m10_evaluate.py unchanged", "baseline": "configs/m10-gate3-baselines-v1.json unchanged", "placement": "existing METRIC_* rigid Kabsch from camera centres; scale-free fit diagnostic/Gate2 only; no free-scale correction", "gates": "Gate1-4 required point-geometry gates; Gate5 N/A: no mesh (not PASS)", "roi": "same frozen per-capture ROI", "renders": "evaluator deterministic renders", "known_asymmetry": "pose-consuming lanes can obtain small centre residuals by construction (contract lines 79-82); numeric Gate2 pose RMS PASS alone is not evidence of repaired geometry"},
+  "paired_diagnostics": {"against": "immutable M10-06 primary result.json/run_log.json per capture", "fields": ["pose_alignment_rms_m", "scale_free_fitted_scale", "registered/input views", "sector_coverage_fraction", "largest_component_fraction", "isolated_voxel_fraction", "metric_scaling_factor", "wall_clock_s", "inference_s", "peak_reserved_gib", "peak_total_gpu_used_mib"], "qualitative_from_blind_review": ["wheel/chassis separation", "duplication/smear", "isolated streaks", "geometry coherence"]},
+  "reproducibility": {"preferred": "byte-identical native arrays, poses and dense.ply", "fallback": "M10-06 compare_native bounds unchanged: depth relative p99 <= 1e-3, camera centre <= 1e-3 m, rotation <= 0.1 deg, bounds <= 1e-3 m, identical point count; identical Gate decisions", "tolerance_change": "none"},
+  "blind_review": {
+    "candidates_per_capture": ["M10-08 primary", "M10-06 primary (existing renders, not re-rendered)", "M10-02 full L0", "M10-02 full L1"],
+    "sheets": "views (overview, top, front_pos_z, back_neg_z, side_pos_x, side_neg_x) + slices (020, 050, 080, 110 mm) per anonymous code; random code order per capture; mapping hash committed before review, mapping file gitignored until reveal",
+    "reviewer": "fresh independent CLI session; only anonymous PNGs + fixed rubric; no repo/docs/mapping/prior outcome/hypothesis; told neither which candidate is pose-conditioned nor that a paired ablation exists",
+    "rubric": "M10-07 rubric unchanged plus pairwise geometry comparison among all candidates of a capture",
+    "freeze": "anonymous verdict committed before identity reveal", "mapping_commitment": "SHA-256 of mapping plus 128-bit nonce; nonce disclosed at reveal", "known_limitation": "both MapAnything candidates share a model family and may be distinguishable from LiDAR L0/L1; which one received poses is not disclosed"
+  },
+  "hypotheses": {
+    "H1": "RGB-only MapAnything failed primarily because camera pose / metric scene scale inference was poor",
+    "H0": "even with accurate metric ARKit poses dense geometry remains poor (dense depth/point prediction, resolution, domain mismatch, thin/symmetric robot structure)",
+    "interpretation_rule": "H1 supported only if blind Gate2 coherence and blind Gate4 also pass; if numeric pose metrics improve but blind Gate4 fails, conclude pose estimation was part of the problem but not sufficient"
+  },
+  "outcomes": {
+    "A": "both captures pass Gate1, numeric Gate2, blind Gate2 coherence, Gate3 and blind Gate4 (material improvement over M10-06, whose Gate2 failed in both captures)",
+    "B": "not A, and either exactly one capture passes all required gates or the blind review gives M10-08 Gate2 coherence PASS in at least one capture; B is partial evidence only and is reported with the per-gate failures",
+    "C": "neither capture passes the required gates and blind Gate2 coherence is FAIL or INCONCLUSIVE in both captures",
+    "D": "valid pose-conditioned execution cannot be completed reproducibly (environment, resource, semantics or reproducibility blocker)",
+    "after_any_outcome": "no automatic tuning",
+    "next_step": "A: isolate calibration or depth only if needed for final quality; B/C: MapAnything + ARKit pose + ARKit depth as one separately frozen lane; never started automatically"
+  },
+  "reviews": ["conditioning / coordinate / scale semantics", "paired-ablation fairness / leakage", "reproducibility / artifact safety", "protocol integrity: Is ARKit metric camera pose the only new scientific information relative to M10-06?"],
+  "artifacts": {"never_commit": ["RGB", "native tensors", "point clouds", "renders", "checkpoint", "blind mapping before reveal"], "track": ["protocol", "adapter", "tests", "compact metrics", "hashes", "review evidence", "docs"]},
+  "frozen_hashes": {
+    "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+    "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+    "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+    "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+    "configs/m10-06-mapanything-apache-v1.json": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+    "scripts/m10_mapanything.py": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+    "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+    "configs/m10-mapanything-environment-v1.json": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+    "configs/m10-mapanything-requirements.txt": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11"
+  }
+}

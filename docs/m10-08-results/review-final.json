@@ -1,0 +1,50 @@
+{
+ "stage": "final independent read-only review after results",
+ "reviewers": [
+  {
+   "perspectives": "conditioning / coordinate / scale semantics + paired-ablation fairness / leakage",
+   "blocking": 0,
+   "important": 1,
+   "minor": 3,
+   "important_findings": [
+    {
+     "finding": "README noted the M10-06 wrong-scale confound only for ROI metrics, not for the blind relative ranking / failure-type change",
+     "disposition": "fixed: confound added to blind section, delta section and final-gates caveats; Outcome C unaffected"
+    }
+   ],
+   "minor_dispositions": [
+    "Gate2 table cells now state numeric FAIL",
+    "isolated voxel ratio corrected to ~42-47x",
+    "rotation residual moved to observation and described as post-Kabsch residual, not direct input comparison"
+   ]
+  },
+  {
+   "perspectives": "reproducibility / artifact safety / resources",
+   "blocking": 0,
+   "important": 0,
+   "minor": 2,
+   "minor_dispositions": [
+    "reserve_canonical raises IndexError instead of RuntimeError with >=5 RUNNING receipts; still refuses; not changed to keep executed adapter hash",
+    "failure records only in out/failure.json; later runs still refused; recorded"
+   ]
+  },
+  {
+   "perspectives": "protocol integrity",
+   "question": "Is ARKit metric camera pose the only new scientific information relative to M10-06?",
+   "answer": "Yes (combined pose + metric translation scale per claim_scope; images-only -> deterministic mode adds only zero-masked branches per source audit)",
+   "blocking": 0,
+   "important": 0,
+   "minor": 3,
+   "minor_dispositions": [
+    "zero-masked branch equivalence documented as source-audited limitation",
+    "anonymous code randomness (secrets.SystemRandom, no seed; 04/04 coincidence p=1/16) documented",
+    "hypothesis_assessment now states numeric Gate2 FAIL"
+   ]
+  }
+ ],
+ "totals_after_fixes": {
+  "blocking": 0,
+  "important": 0,
+  "note": "single IMPORTANT was documentation-only and fixed; no scientific rerun, setting change or verdict change"
+ }
+}

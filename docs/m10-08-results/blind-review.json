@@ -1,0 +1,74 @@
+{
+ "issue": 140,
+ "anonymous_verdict_freeze_commit": "6bb4524",
+ "anonymous_verdict_sha256": "f165cfdf0c90be2ab38f1a86861e217dfc6489982fdbdcbe43d563d67f19f501",
+ "mapping_sha256_verified_before_reveal": "585bc7ff75a992c761e06bb70155677e6c7ba2c4fcd08dddae203d966c3564f3",
+ "mapping_nonce": "ccaac62e3c7cf1f42f6714502c70364d",
+ "mapping_revealed_only_after_verdict_commit": true,
+ "mapping": {
+  "A01": "M10-02 full L0",
+  "A02": "M10-02 full L1",
+  "A03": "M10-06 RGB-only MapAnything primary",
+  "A04": "M10-08 MapAnything + ARKit pose primary",
+  "B01": "M10-02 full L1",
+  "B02": "M10-06 RGB-only MapAnything primary",
+  "B03": "M10-02 full L0",
+  "B04": "M10-08 MapAnything + ARKit pose primary"
+ },
+ "paired": {
+  "capture-a": {
+   "m10_08": {
+    "code": "A04",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "m10_06": {
+    "code": "A03",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "coherence_rank_m10_08_above_m10_06": true,
+   "wheel_chassis_rank_m10_08_above_m10_06": true,
+   "duplication_smear": "tied worst group with M10-06 (M10-06 scattered smear; M10-08 intersecting ghost-like surfaces)",
+   "isolated_streaks": "tied worst group with M10-06",
+   "rerun_same_verdict": "native outputs, dense.ply, poses and evaluator renders byte-identical to primary",
+   "rationale_source": "blind-verdict-anonymous.json candidates.A04"
+  },
+  "capture-b": {
+   "m10_08": {
+    "code": "B04",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "m10_06": {
+    "code": "B02",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "coherence_rank_m10_08_above_m10_06": true,
+   "wheel_chassis_rank_m10_08_above_m10_06": true,
+   "duplication_smear": "tied worst group with M10-06 (M10-06 scattered smear; M10-08 intersecting ghost-like surfaces)",
+   "isolated_streaks": "tied worst group with M10-06",
+   "rerun_same_verdict": "native outputs, dense.ply, poses and evaluator renders byte-identical to primary",
+   "rationale_source": "blind-verdict-anonymous.json candidates.B04"
+  }
+ },
+ "baseline_context_only": {
+  "A01": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  },
+  "A02": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  },
+  "B01": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  },
+  "B03": {
+   "gate2": "PASS",
+   "gate4": "INCONCLUSIVE"
+  }
+ }
+}
