@@ -43,7 +43,11 @@ M11を閉じる。この結果は、COLMAPのgeometryが誤りだという主張
 | LiDARのみ | 2.5% | 8.0% |
 | うちaddable（R6） | **0%** | **0%** |
 
-- 分類できなかったcell（EXCLUDED）は約29%、量子化境界のcellはA 23,013 / B 36,551。
+- EXCLUDED（約29%: A 158,191 / B 139,960 cell）は「分類できなかったcell」ではない。レビューでの再計算により、
+  100%が「COLMAPのrobot band点がある一方、LiDARの命中点が支持面の除外高さ（1 cm）以下にある」cellで、
+  depthはτ以内で一致している。凍結した規則（robot bandのLiDAR点だけをBOTHに数える）により、
+  AGREEにもBOTHにも数えられていない。これらをAGREEに含めると、AGREE割合は0.798（A）/ 0.769（B）になる
+  （事後の再計算。凍結した判定には使っていない）。量子化境界のcell（表に載せない）はA 23,013 / B 36,551。
 - カメラのflag: Bのframe 352と360（M11-01で観測した終端のcamera、残差5〜6 cm）が、規則で
   自動的にflagされた。この2台のAGREE割合は0.577と0.460で、flagされていないcameraの中央値0.687より低い。
   Aにはflagされたcameraはない。
@@ -74,23 +78,48 @@ robot band内の全geometry（L0は全frame、L1は全frameから作られてい
 
 ## 解釈（観察・測定・仮説の分離）
 
-- 測定: cellごとのdepth比較では、τ = 3 cmでAGREEは56〜72%にとどまる。差は系統的に約−1 cm
-  （COLMAPが手前）で、不一致の主因は、LiDARの信頼が低いcell（confidence 0、depth不連続の近傍、
-  depth 0.4〜0.8 m）に集中している。confidence 2のcellでは、AGREEは0.81。
-- 測定: 全体のgeometryでは、COLMAPとL0は99%以上が近傍にある。
+- 測定: cellごとのdepth比較では、τ = 3 cmでAGREEは56〜72%にとどまる。BOTHのcellでの差の中央値は
+  約−1.2 cm（COLMAPが手前）。不一致のcellのうち、ARKit confidence 0が50%（A）/ 44%（B）、
+  confidence 1が38% / 42%、confidence 2は12% / 14%を占める（FITの再計算）。confidence 2のcellでは、
+  AGREEは0.81（pooled）。
+- 測定（事後の記述統計、policyにも判定にも使っていない）: BOTHのcellを、LiDARの命中点の支持面からの高さで分けると、
+  1〜3 cmでAGREEは0.88、3〜6 cmは0.62（A）/ 0.48（B）、ロボット本体（6 cm超、cellの59% / 69%）は
+  0.649 / 0.648。つまり、cellごとのAGREE割合は、支持面の近く（一致しやすい）の寄与で押し上げられており、
+  本体だけではさらに低い。
+- 測定（補足の比較、記述のみ）: robot band内の全geometryでは、COLMAPの点の99.4%が、L0の点の1 voxel
+  （10 mm）近傍にある。1 voxel近傍は、最悪で約3.5 cm、典型的には1〜2 cmの許容に相当する。
+  また、点の約半分は支持面の近くにあり、L0は密な点群である。したがって「約1〜2 cmの水準で同じ表面を
+  表している」ことを示唆するが、本体だけのcm単位の一致を示すものではない。
 - 評価（凍結した規則どおり）: 規則の互換性の基準はBで満たされず、addableなLiDARのcellは0なので、
   fusionは拒否される。
-- 仮説（未検証）: cellごとの不一致は、LiDARのcellごとのノイズ・混合pixel・z-bufferの最小値の偏りに
-  起因し、COLMAPのgeometryの誤りではない可能性が高い。追加価値が0になったのは、R6が「全特徴量が
-  consistent」を要求し、全体のAGREEが0.8に届かないため、consistentなbinがほぼ存在しないからである。
-  つまり追加価値の規則は、互換性の水準と構造的に連動していた（事前に気づけなかった設計上の限界）。
+- 仮説（未検証）: cellごとの不一致の一部は、LiDARのcellごとのノイズ・混合pixel・z-bufferの最小値の偏りと、
+  約−1.2 cmの系統的なoffsetに起因する可能性がある。offsetの中央値を除くとAGREEは0.758（A）/ 0.723（B）に
+  なり、互換性の判定はこのoffsetに敏感である（Bの不足は0.038）。どちらが正しいのか（COLMAPのscale、
+  LiDARのbias、またはその両方）は、本Issueでは分離していない。
+- 構造上の限界（事前に気づけなかった設計上の欠陥）: R6の追加価値は、4つの特徴量のbinがすべてconsistent
+  （AGREE ≥ 0.8）であることを要求する。BOTHのcellの約90%はdepth 0.4 m未満のbin（AGREE 0.715）に
+  入るので、**depthのconsistentなbinは存在せず、trustedなcellは構造的に0**だった。つまり「addableなLiDAR
+  cellが0」は、LiDARが無価値だという測定結果ではなく、凍結した規則の帰結である。また、追加価値が正になるには
+  近距離のAGREEが0.8以上であることが必要で、これは互換性の基準0.70より厳しく、結果として判定は
+  全体のAGREEが0.8に届くかどうかで、ほぼ決まっていた。
 - したがって、本結果が支持するのは「凍結したpolicyの下では、LiDARをCOLMAPにfusionする根拠はない」
   ことであり、「LiDARが無価値」「COLMAPが不正確」という主張は支持しない。
+
+## 解釈にかかわる要点（レビューを踏まえた整理）
+
+- 凍結した規則の下でのOutcomeはBで、判定自体は一意に決まる。
+- ただし、その根拠のうち、（1）追加価値の0は構造上の帰結、（2）AGREEには支持面の近くの一致が含まれる、
+  （3）互換性は系統的な約−1.2 cmのoffsetに敏感、という3点は、「LiDARは有用でない」「COLMAPは不正確」という
+  一般的な結論を支えない。支持できるのは、「凍結したpolicyの下では、LiDAR depthをfusionする根拠は得られなかった」
+  ことと、「ロボット本体のcellごとのAGREEが約0.65にとどまり、約−1.2 cmのoffsetがある」ことの2点である。
 
 ## 限界
 
 - AGREEの閾値（τ = 3 cm、互換性0.70）は、事前の推定（M11-01の5 cm以内の割合約0.9）に基づく。実際の
-  割合は0.66〜0.72で、Aは基準の直上（0.705）、Bは下回った。規則は凍結済みなので変更していない。
+  割合は0.66〜0.72で、Aは基準の直上（0.705、HELD-OUT 0.725）、Bは**FITの時点で**（0.662）、HELD-OUTでも
+  （0.682）下回った。規則は凍結済みなので変更していない。
+- 導出の実行時に、私が手で書いたprotocol hashが一度だけ誤っていた。スクリプトはhash不一致で実行を拒否する
+  ので、誤ったhashで実行された処理はなく、実行したのは正しいhash（`6b202f22…`）だけである。
 - HELD-OUTは、COLMAP geometry・ARKit depth・L0・L1から独立ではない（すべて全frameから作られている）。
   HELD-OUTの安定性は、viewのsamplingに対する安定性であり、未知のデータへの汎化ではない。
 - ARKit depth、L0、L1は同じLiDAR sensor由来で、独立した証拠ではない。
