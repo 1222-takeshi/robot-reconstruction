@@ -1,0 +1,28 @@
+{
+ "issue": 144,
+ "tolerances": "M10-06 compare_native bounds unchanged; not needed because byte-identical",
+ "captures": {
+  "A": {
+   "byte_identical": true,
+   "equivalent": true,
+   "artifact_count": 674,
+   "hash_listing_sha256": "dd7d574cb563b6cfa8b0cd7debd3f3460527a65203175a2f673ccad5c5d5baf2",
+   "dense_ply_sha256": "9513afb8b93222c04469adbb30b309b60cee69fca86410734f6f5fe665194cb2",
+   "poses_jsonl_sha256": "f2dcd73983428850ce99273653dd312ff5140810b79812347af3a41643467c74",
+   "render_hashes_identical": true,
+   "evaluation_frame_identical": true,
+   "metrics_identical": true
+  },
+  "B": {
+   "byte_identical": true,
+   "equivalent": true,
+   "artifact_count": 674,
+   "hash_listing_sha256": "6e9e70eb77be0c3e856b447631a29f4dae858e569d0bd54201474d53a32f5ef7",
+   "dense_ply_sha256": "e5e3cc2779c95ba9315c4a406a7a900a2abcc1e54ba3f5cf9cd273803febfbfe",
+   "poses_jsonl_sha256": "fe9fe3568e3086fc4afaf5526ea5f1de9442659f3b49203ad069100eed236da4",
+   "render_hashes_identical": true,
+   "evaluation_frame_identical": true,
+   "metrics_identical": true
+  }
+ }
+}

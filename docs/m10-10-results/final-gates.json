@@ -1,0 +1,65 @@
+{
+ "issue": 144,
+ "protocol_sha256": "19203c5a257638ea739f636bbbc8407db70a62bd8cb43a04719d3cfd97427b3c",
+ "protocol_precommit": "9893247",
+ "captures": {
+  "capture-a": {
+   "candidate_id": "A-candidate/mapanything-apache-arkit-pose-intrinsics-depth/medium/primary",
+   "gate1": "PASS: primary/rerun 674 native/geometry/pose/calibration/depth artifacts byte-identical; evaluator metrics/placement/renders identical",
+   "gate2_numeric": "PASS: pose rms 0.01403 m <= 0.05; scale-free fitted scale 0.960730223 within 5% of 1",
+   "gate2_blind": "PASS",
+   "gate2": "PASS",
+   "gate3": "NUMERIC_CRITERION_MET (32/32 views; sector coverage 0.87963 >= 0.8 x L0 medium 0.666667); the baseline derives from the same LiDAR sensor as the conditioning depth, so it is not independent evidence",
+   "gate4": "FAIL (blind: FAIL)",
+   "gate5": "N/A: no mesh (meshing still required); not PASS",
+   "required_point_geometry_gates_passed": false,
+   "same_session_vs_m10_09": {
+    "geometry_coherence": "above",
+    "wheel_chassis_separation": "above",
+    "duplication_smear": "above",
+    "isolated_streaks": "above",
+    "thin_structures": "above"
+   },
+   "regression": false
+  },
+  "capture-b": {
+   "candidate_id": "B-candidate/mapanything-apache-arkit-pose-intrinsics-depth/medium/primary",
+   "gate1": "PASS: primary/rerun 674 native/geometry/pose/calibration/depth artifacts byte-identical; evaluator metrics/placement/renders identical",
+   "gate2_numeric": "PASS: pose rms 0.012624 m <= 0.05; scale-free fitted scale 0.963525667 within 5% of 1",
+   "gate2_blind": "PASS",
+   "gate2": "PASS",
+   "gate3": "NUMERIC_CRITERION_MET (32/32 views; sector coverage 0.865741 >= 0.8 x L0 medium 0.666667); the baseline derives from the same LiDAR sensor as the conditioning depth, so it is not independent evidence",
+   "gate4": "FAIL (blind: FAIL)",
+   "gate5": "N/A: no mesh (meshing still required); not PASS",
+   "required_point_geometry_gates_passed": false,
+   "same_session_vs_m10_09": {
+    "geometry_coherence": "above",
+    "wheel_chassis_separation": "above",
+    "duplication_smear": "above",
+    "isolated_streaks": "above",
+    "thin_structures": "above"
+   },
+   "regression": false
+  }
+ },
+ "outcome": "B",
+ "regression": false,
+ "outcome_rule": "frozen protocol outcomes.B: not A (blind Gate4 FAIL in both captures) and, in at least one capture, blind Gate2 coherence PASS for M10-10 while M10-09 is not PASS, and M10-10 strictly above M10-09 on geometry coherence and duplication/smear in the same session",
+ "outcome_checks": {
+  "D": "not met: smoke and four canonical runs completed reproducibly (byte-identical)",
+  "A": "not met: blind Gate4 FAIL in both captures",
+  "B": "met in both captures (blind Gate2 PASS vs M10-09 FAIL; strictly above on coherence and duplication/smear)",
+  "C": "not applicable (B met first); no per-capture regression"
+ },
+ "hypothesis_assessment": "H1 partially supported, not strongly supported: measured raw depth moved the geometry from incoherent (M10-09, Gate2 FAIL) to a recognisable single robot body (blind Gate2 PASS in both captures), with much better numeric pose/scale, but blind Gate4 still FAILS in both captures: ghost/duplicated 20/50 mm walls, extra surfaces and isolated streaks remain, and M10-10 is still ranked below L0/L1 in the same session. Dense depth/point prediction was a major remaining failure source, but conditioning does not by itself make this MapAnything lane meet the required gates.",
+ "next_step_rule": "B: do not create another MapAnything conditioning ablation automatically; return to the Roadmap for an architecture-level decision",
+ "caveats": [
+  "Pose- and depth-consuming lanes obtain small centre residuals by construction (contract asymmetry); numeric Gate2 PASS alone is not evidence of repaired geometry",
+  "The Gate3 baseline, L0 and L1 derive from the same ARKit LiDAR sensor as the conditioning depth: no superiority over L0/L1 is claimed",
+  "The depth mapping follows the official K transform (<=0.16 depth px from the actual PIL resampling)",
+  "Input depth tier had no invalid pixels, so invalid-value handling was not exercised on real data",
+  "Reviewer variation on context candidates across sessions"
+ ],
+ "no_tuning": true,
+ "no_smoothed_depth_or_confidence": true
+}

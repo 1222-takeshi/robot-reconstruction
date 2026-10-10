@@ -1,0 +1,97 @@
+{
+ "issue": 144,
+ "anonymous_verdict_freeze_commit": "c9138fd",
+ "anonymous_verdict_sha256": "ea6a83c08ad53805c9a0458a0fb451e170f4174127cd232b56870620da84f2e2",
+ "mapping_sha256_verified_before_reveal": "617c3fa7b573b756acdf4d8d66050bf43bfe31866904f30ee6f9bceaae46b6f4",
+ "mapping_nonce": "701b8aa8d8ab3fd8c9f2be99da250769",
+ "mapping_revealed_only_after_verdict_commit": true,
+ "mapping": {
+  "A01": "M10-10 MapAnything + ARKit pose + intrinsics + depth primary",
+  "A02": "M10-02 full L1",
+  "A03": "M10-08 MapAnything + ARKit pose primary",
+  "A04": "M10-09 MapAnything + ARKit pose + intrinsics primary",
+  "A05": "M10-02 full L0",
+  "B01": "M10-09 MapAnything + ARKit pose + intrinsics primary",
+  "B02": "M10-02 full L0",
+  "B03": "M10-02 full L1",
+  "B04": "M10-10 MapAnything + ARKit pose + intrinsics + depth primary",
+  "B05": "M10-08 MapAnything + ARKit pose primary"
+ },
+ "paired": {
+  "capture-a": {
+   "m10_10": {
+    "code": "A01",
+    "gate2": "PASS",
+    "gate4": "FAIL"
+   },
+   "m10_09": {
+    "code": "A04",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "m10_08_context": {
+    "code": "A03",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "m10_10_vs_m10_09_same_session": {
+    "geometry_coherence": "above",
+    "wheel_chassis_separation": "above",
+    "duplication_smear": "above",
+    "isolated_streaks": "above",
+    "thin_structures": "above"
+   },
+   "regression": false,
+   "rationale_source": "blind-verdict-anonymous.json candidates.A01"
+  },
+  "capture-b": {
+   "m10_10": {
+    "code": "B04",
+    "gate2": "PASS",
+    "gate4": "FAIL"
+   },
+   "m10_09": {
+    "code": "B01",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "m10_08_context": {
+    "code": "B05",
+    "gate2": "FAIL",
+    "gate4": "FAIL"
+   },
+   "m10_10_vs_m10_09_same_session": {
+    "geometry_coherence": "above",
+    "wheel_chassis_separation": "above",
+    "duplication_smear": "above",
+    "isolated_streaks": "above",
+    "thin_structures": "above"
+   },
+   "regression": false,
+   "rationale_source": "blind-verdict-anonymous.json candidates.B04"
+  }
+ },
+ "reviewer_consistency": {
+  "m10_09_same_session_vs_own_frozen_verdict": "FAIL/FAIL in both captures = M10-09 frozen verdict (consistent)",
+  "m10_08_same_session_vs_own_frozen_verdict": "FAIL/FAIL in both captures = M10-08 frozen verdict (consistent)",
+  "context_only": "L0/L1 verdicts differ across sessions (here L0 and L1 PASS/PASS in both captures); recorded as reviewer variation, not used for any outcome"
+ },
+ "baseline_context_only": {
+  "A02": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  },
+  "A05": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  },
+  "B02": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  },
+  "B03": {
+   "gate2": "PASS",
+   "gate4": "PASS"
+  }
+ }
+}
