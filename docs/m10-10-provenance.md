@@ -64,7 +64,7 @@ pinned `infer` performs the only z→range conversion.
 
 Known limits: the mapping follows the official isotropic K transform, which the
 model rays assume, while PIL resampling is anisotropic (≤0.16 depth px, 45 of
-518 columns pick a neighbouring depth pixel). The Gate3 coverage baseline, L0
+518 columns, and 4 of 392 rows on exact boundaries at a 3.5e-6 px difference, pick a neighbouring depth pixel). The Gate3 coverage baseline, L0
 and L1 derive from the same ARKit LiDAR sensor as the conditioning depth, so
 they are not independent evidence for M10-10.
 

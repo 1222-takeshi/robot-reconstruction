@@ -51,14 +51,15 @@
   "B": "met in both captures (blind Gate2 PASS vs M10-09 FAIL; strictly above on coherence and duplication/smear)",
   "C": "not applicable (B met first); no per-capture regression"
  },
- "hypothesis_assessment": "H1 partially supported, not strongly supported: measured raw depth moved the geometry from incoherent (M10-09, Gate2 FAIL) to a recognisable single robot body (blind Gate2 PASS in both captures), with much better numeric pose/scale, but blind Gate4 still FAILS in both captures: ghost/duplicated 20/50 mm walls, extra surfaces and isolated streaks remain, and M10-10 is still ranked below L0/L1 in the same session. Dense depth/point prediction was a major remaining failure source, but conditioning does not by itself make this MapAnything lane meet the required gates.",
+ "hypothesis_assessment": "H1 partially supported, not strongly supported: measured raw depth moved the geometry from incoherent (M10-09, Gate2 FAIL) to a recognisable single robot body (blind Gate2 PASS in both captures), with much better numeric pose/scale, but blind Gate4 still FAILS in both captures: ghost/duplicated 20/50 mm walls, extra surfaces and isolated streaks remain, and M10-10 is still ranked below L0/L1 in the same session. Raw-depth conditioning is a strong suggestion that dense depth/point prediction was a major remaining failure source, but the effect cannot be separated from the metric depth-scale supply (24-28% scale mismatch in M10-09 became 0.96), and conditioning does not by itself make this MapAnything lane meet the required gates.",
  "next_step_rule": "B: do not create another MapAnything conditioning ablation automatically; return to the Roadmap for an architecture-level decision",
  "caveats": [
   "Pose- and depth-consuming lanes obtain small centre residuals by construction (contract asymmetry); numeric Gate2 PASS alone is not evidence of repaired geometry",
   "The Gate3 baseline, L0 and L1 derive from the same ARKit LiDAR sensor as the conditioning depth: no superiority over L0/L1 is claimed",
   "The depth mapping follows the official K transform (<=0.16 depth px from the actual PIL resampling)",
   "Input depth tier had no invalid pixels, so invalid-value handling was not exercised on real data",
-  "Reviewer variation on context candidates across sessions"
+  "Reviewer variation on context candidates across sessions",
+  "Depth conditioning also supplies the metric depth scale (ignore_depth_scale_inputs False); the ablation cannot separate scale supply from per-pixel shape information"
  ],
  "no_tuning": true,
  "no_smoothed_depth_or_confidence": true

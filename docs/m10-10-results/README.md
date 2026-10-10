@@ -42,7 +42,7 @@ Roadmapに戻り、architectureレベルで判断する。#126は継続する。
 - 対応付け: 処理後pixel中心 → 公式K変換の座標 → 元RGB → ARKit depth座標（M9のpixel中心規約） →
   nearest（floor）。独立に導いた光線経由の座標と5e-14 depth pxで一致し、M9のbackprojectionに対する
   横ずれは最大0.0039×z（事前に導いた上限0.0040以内）だった。
-- 公式K変換は、実際のPIL resamplingと最大約0.16 depth px異なる（518列中45列で隣のdepth画素を選ぶ）。
+- 公式K変換は、実際のPIL resamplingと最大約0.16 depth px異なる（518列中45列で隣のdepth画素を選ぶ。行方向でも、境界上の392行中4行で隣を選ぶが、差は3.5e-6 px）。
   モデルに渡すrayとは整合しているので、公式の変換をそのまま使った。
 
 ## Protocolと実行
@@ -73,7 +73,8 @@ Roadmapに戻り、architectureレベルで判断する。#126は継続する。
 M10-09の値は、不変のM10-09 result/run logから読んだ（再実行していない）。
 sector coverageはM10-10の方が低い（1.0 → 0.88、0.97 → 0.87）。ROI内の点は増えたが、
 全方位を覆う割合は減った。Gate3の基準（L0の0.8倍）は満たしている。
-入力depthのcoverage: 有効なraw depthの割合は100%（A範囲0.096〜3.23 m、B範囲0.075〜2.97 m）。
+入力depthのcoverage: 凍結tierのraw depth（256×192）に、非有限・0以下の値はない（有効100%）。
+処理後gridへsamplingしたdepthの範囲は、Aが0.096〜3.23 m、Bが0.075〜2.97 m。
 
 ## Gate
 
@@ -108,11 +109,15 @@ sector coverageはM10-10の方が低い（1.0 → 0.88、0.97 → 0.87）。ROI�
 ## 仮説評価
 
 - 観察: raw depthを与えると、geometryの見た目と、pose・scaleの数値が大きく変わった。
-  学習で予測されるdepthは入力depthに近い（相対差の中央値3〜4%）。
-- 測定: blind Gate2はFAIL → PASS。blind Gate4はFAILのまま。
-- 評価: H1は**部分的に支持され、強くは支持されない**。dense depth/point予測は、残存する失敗の
-  主要な要因の1つだった。ただし、pose、calibration、measured depthをすべて与えても、
+- 測定: blind Gate2はFAIL → PASS。blind Gate4はFAILのまま。学習で予測されるdepthは入力depthに近い
+  （相対差の中央値3〜4%）。scale-free fitted scaleは1.24/1.28 → 0.96。
+- 評価: H1は**部分的に支持され、強くは支持されない**。raw depth条件付けは、残存する失敗に大きく
+  関わっていることを**示唆**する。ただし、pose、calibration、measured depthをすべて与えても、
   このMapAnything laneは必要なgateを満たさなかった。
+- 交絡（本ablationでは分離できない）: depthの条件付けは、(1) metric depth scaleの供給
+  （`ignore_depth_scale_inputs`も同時にFalse）と、(2) 画素ごとの形状情報、の両方を含む。
+  M10-09ではscaleが24〜28%ずれていたので、観察された改善の一部または大部分は、(1)による
+  scale整合の効果である可能性がある（仮説、未検証）。dense depthの形状誤差そのものの寄与とは区別できない。
 - 仮説（未検証）: 残る重複面とghostは、最終的なdense出力の構成（複数viewの統合、解像度392×518、
   学習domain、細く対称な構造）に由来する可能性がある。
 
@@ -121,6 +126,7 @@ sector coverageはM10-10の方が低い（1.0 → 0.88、0.97 → 0.87）。ROI�
 - 32 viewsの単一frozen laneの結果。物理寸法の精度は検証していない。meshは作っていない。
 - poseやdepthを使うlaneは、構造的にpose残差が小さくなる（契約上の非対称性）。数値Gate2のPASSだけで、
   geometryが修復された証拠にはならない。
+- depth条件付けの効果は、metric depth scaleの供給と画素ごとの形状情報に分離できていない（上記の交絡）。
 - **Gate3の基準、L0、L1は、条件入力に使ったdepthと同じARKit LiDAR sensor由来**。Gate3や、L0/L1との
   見た目の類似は独立した証拠ではない。L0/L1に対する優位性は主張しない。
 - 公式K変換とPIL resamplingの間に、最大約0.16 depth pxの差がある。
