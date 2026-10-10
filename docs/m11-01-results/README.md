@@ -10,7 +10,7 @@ metric情報を組み合わせるarchitectureが成立するかを、geometry fi
 
 #147の科学的Outcomeは **A**。A/Bの両captureで、事前に凍結した全基準を満たした。
 FIT cameraの軌跡だけから推定した、captureごとに1つのSim(3)が、held-out cameraの軌跡を
-ミリメートル級で再現した。変換後のgeometryは、ARKit depthと大きく矛盾せず、M10-07の評価と一致した。
+ミリメートル級で再現した（canonicalな分割の範囲で）。変換後のgeometryは、ARKit depthと大きく矛盾せず、M10-07の評価と一致した。
 凍結した次手の規則により、**M11-02**（metricize済みCOLMAPとARKit depth/TSDFの比較と、hybrid
 geometry policyの凍結）を作成する。この結果は、寸法精度、最終mesh品質、fusion準備、A/B fusionを
 まだ確立しない。変換後の候補は `METRIC_PRIOR_ASSISTED`（native metricではない）。
@@ -44,9 +44,24 @@ geometry policyの凍結）を作成する。この結果は、寸法精度、�
 | Fold間のscale変動 | ≤ 1.5% | 最大0.064% | 最大0.128% |
 | Fold間のheld-out median / p90 | ≤ 20 mm / ≤ 40 mm | 3.6〜4.2 mm / 5.6〜6.5 mm | 3.5〜4.3 mm / 9.5〜11.1 mm |
 
-Contiguous blockを丸ごとheld-outにした外挿のstress test（diagnostic、基準なし）でも、
-medianは4〜11 mm、scaleは±0.5%以内だった。FIT cameraのRMS（A 4.25 mm）は参考値で、
-主たる証拠ではない。
+Contiguous blockを丸ごとheld-outにした外挿のstress test（diagnostic、基準なし）では、
+medianは4〜11 mm、scaleは±0.5%以内だった。ただしmaxはAで5〜10 mm、Bで5〜72 mmと、
+Bの末尾blockだけ大きい（下記の観察）。FIT cameraのRMS（A 4.25 mm）は参考値で、主たる証拠ではない。
+
+### 観察: Bの軌跡の終端に、ARKitとCOLMAPが合わないcameraがある
+
+Bのframe 352と360（registered 62枚のうち、最後から2番目と最後）は、canonicalなfitの残差が
+それぞれ51.1 mmと63.7 mm、向きのずれが約8.5〜8.7°で、他のcamera（FITの中央値4.3 mm、p90 11.6 mm）から
+大きく外れている。この2台は、規則上（終端はheld-outにしない。352は位置60）FITに入っており、
+「outlierを除去しない」方針どおり、そのままfitに寄与している。
+- 凍結基準の判定（held-out）には影響しない。held-outのmax基準（5 cm）を通ったのは、これらが規則上
+  FIT側に入ったことにもよる。実際に、この2台をheld-outにするfold（offset 0/1）ではmaxが53.0 / 66.4 mm、
+  最後のblockを外すとmax 71.5 mm・向きのずれ最大9.4°になる（いずれも凍結基準の対象外のdiagnostic）。
+- 原因（COLMAPの終端のdrift、ARKit VIOの終端のdrift、またはその両方）は、本Issueでは分離していない。
+  Aには同様の外れがない（FIT max 7.2 mm）。
+- M11-02への申し送り: 変換は単一の大域Sim(3)であり、Bの終端付近のviewに支配されるgeometryでは、
+  局所的に数cmの食い違いがあり得る。M11-02では、camera単位の残差を、geometry sourceを信頼する領域の
+  評価に使うこと。
 
 ## 変換後geometryの検証（fitting証拠ではない）
 
@@ -86,6 +101,7 @@ attempt 1の出力は消さずに保存している。
 - ARKit depth、L0、L1は同じLiDAR sensor由来で、独立した証拠ではない。depthとの比較は、符号付きmedianが
   約−1 cmで、COLMAPがわずかに手前にある。原因（floater、LiDARの縁、z-bufferの最小値の偏り）は、
   本Issueでは分離していない。
+- depthの比較では、ARKit raw depthが0や無効のcellは明示的に除外していない。逆投影した点がROIの外に出るので、実際には除外される（凍結tierには無効値がない）。
 - Bはregistered 62/64 frames（tierの350と351は未登録）。変換後のgeometryはfloat32 xyzのみ
   （colorとnormalは証拠artifactに含めていない）。
 - 寸法精度、最終mesh品質、fusion準備、A/B fusionは確立していない。
@@ -95,6 +111,13 @@ attempt 1の出力は消さずに保存している。
 **M11-02**: metricize済みCOLMAPとARKit depth / TSDFの相違を評価し、実際のfusionの前に、
 信頼するgeometry source、disagreementの扱い、評価指標、fusionへ進む条件と拒否する条件を事前に凍結する。
 policyが決まる前に、実際のgeometry fusionは行わない。
+
+## 再現手順
+
+`decide`は、記録されたgit commit（`c7c3b5d`）と実行時のHEADの一致を要求する。再現するときは、
+`c7c3b5d`をcheckoutし、M10-07のcanonical出力とM9のdatasetを手元に置いて、protocolの`procedure`の
+順序（`run` ×4、`evaluate` ×2、`decide`）で実行する。`results/`はGit管理外なので、第三者はtrackされた
+hashからattempt 2のbyte同一性を検証する。
 
 ## Artifact safety
 
