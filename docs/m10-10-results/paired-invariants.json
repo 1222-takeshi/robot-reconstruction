@@ -1,0 +1,820 @@
+{
+  "changed": [
+    "depth_z",
+    "infer_kwargs.ignore_depth_inputs",
+    "infer_kwargs.ignore_depth_scale_inputs",
+    "inference.ignore_depth_inputs",
+    "inference.ignore_depth_scale_inputs",
+    "view_keys"
+  ],
+  "rows": {
+    "checkpoint": {
+      "m10_09": {
+        "bytes": 4914062480,
+        "config_sha256": "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5",
+        "filename": "model.safetensors",
+        "license": "Apache-2.0",
+        "repository": "facebook/map-anything-apache",
+        "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+        "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201"
+      },
+      "m10_10": {
+        "bytes": 4914062480,
+        "config_sha256": "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5",
+        "filename": "model.safetensors",
+        "license": "Apache-2.0",
+        "repository": "facebook/map-anything-apache",
+        "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+        "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201"
+      },
+      "status": "UNCHANGED"
+    },
+    "depth_z": {
+      "m10_09": "absent",
+      "m10_10": "raw ARKit sceneDepth, nearest sample on processed grid",
+      "status": "CHANGED"
+    },
+    "dino": {
+      "m10_09": {
+        "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+        "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False",
+        "path": "/home/mtake/src/dinov2-m10-06",
+        "repository": "facebookresearch/dinov2"
+      },
+      "m10_10": {
+        "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+        "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False",
+        "path": "/home/mtake/src/dinov2-m10-06",
+        "repository": "facebookresearch/dinov2"
+      },
+      "status": "UNCHANGED"
+    },
+    "environment": {
+      "m10_09": {
+        "cuda_runtime": "13.0",
+        "lock": "configs/m10-mapanything-requirements.txt",
+        "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
+        "manifest": "configs/m10-mapanything-environment-v1.json",
+        "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+        "path": "/home/mtake/.venvs/mapanything-m10-06",
+        "python": "3.12.3",
+        "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP",
+        "torch": "2.14.0+cu130",
+        "torchvision": "0.29.1+cu130",
+        "uniception": "0.1.7"
+      },
+      "m10_10": {
+        "cuda_runtime": "13.0",
+        "lock": "configs/m10-mapanything-requirements.txt",
+        "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
+        "manifest": "configs/m10-mapanything-environment-v1.json",
+        "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+        "path": "/home/mtake/.venvs/mapanything-m10-06",
+        "python": "3.12.3",
+        "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP",
+        "torch": "2.14.0+cu130",
+        "torchvision": "0.29.1+cu130",
+        "uniception": "0.1.7"
+      },
+      "status": "UNCHANGED"
+    },
+    "evaluation": {
+      "m10_09": {
+        "baseline": "configs/m10-gate3-baselines-v1.json unchanged",
+        "evaluator": "scripts/m10_evaluate.py unchanged",
+        "gates": "Gate1-4 required point-geometry gates; Gate5 N/A: no mesh (not PASS)",
+        "known_asymmetry": "pose-consuming lanes can obtain small centre residuals by construction (contract lines 79-82); numeric Gate2 pose RMS PASS alone is not evidence of repaired geometry",
+        "placement": "existing METRIC_* rigid Kabsch from camera centres; scale-free fit diagnostic/Gate2 only; no free-scale correction",
+        "renders": "evaluator deterministic renders",
+        "roi": "same frozen per-capture ROI"
+      },
+      "m10_10": {
+        "baseline": "configs/m10-gate3-baselines-v1.json unchanged",
+        "evaluator": "scripts/m10_evaluate.py unchanged",
+        "gates": "Gate1-4 required point-geometry gates; Gate5 N/A: no mesh (not PASS)",
+        "known_asymmetry": "pose-consuming lanes can obtain small centre residuals by construction (contract lines 79-82); numeric Gate2 pose RMS PASS alone is not evidence of repaired geometry",
+        "placement": "existing METRIC_* rigid Kabsch from camera centres; scale-free fit diagnostic/Gate2 only; no free-scale correction",
+        "renders": "evaluator deterministic renders",
+        "roi": "same frozen per-capture ROI"
+      },
+      "status": "UNCHANGED"
+    },
+    "export.coordinate_frame": {
+      "m10_09": "CANDIDATE_LOCAL (predicted poses in the model's view-0 reference frame)",
+      "m10_10": "CANDIDATE_LOCAL (predicted poses in the model's view-0 reference frame)",
+      "status": "UNCHANGED"
+    },
+    "export.metric_scaling_factor": {
+      "m10_09": "already applied inside native forward; diagnostic only; NEVER multiplied again; preserved per view",
+      "m10_10": "already applied inside native forward; diagnostic only; NEVER multiplied again; preserved per view",
+      "status": "UNCHANGED"
+    },
+    "export.native_pose": {
+      "m10_09": "predicted OpenCV c2w; M10 poses.jsonl = native c2w @ diag(1,-1,-1,1) exactly as M10-06",
+      "m10_10": "predicted OpenCV c2w; M10 poses.jsonl = native c2w @ diag(1,-1,-1,1) exactly as M10-06",
+      "status": "UNCHANGED"
+    },
+    "export.scale_class": {
+      "m10_09": "METRIC_PRIOR_ASSISTED",
+      "m10_10": "METRIC_PRIOR_ASSISTED",
+      "status": "UNCHANGED"
+    },
+    "filter": {
+      "m10_09": {
+        "additional_cleanup": "none; no custom background/ROI filtering, subsampling or mesh",
+        "apply_confidence_mask": false,
+        "apply_mask": true,
+        "candidate": "official combined mask AND finite native pts3d",
+        "confidence_percentile": 10,
+        "edge_depth_threshold": 0.03,
+        "edge_normal_threshold": 5.0,
+        "edge_rejection": "reject = depth_edges AND normal_edges; edge_mask = NOT(reject), never OR; remove only pixels satisfying both edge conditions, exactly official",
+        "implementation": "M10-06 native_points unchanged",
+        "mask_edges": true
+      },
+      "m10_10": {
+        "additional_cleanup": "none; no custom background/ROI filtering, subsampling or mesh",
+        "apply_confidence_mask": false,
+        "apply_mask": true,
+        "candidate": "official combined mask AND finite native pts3d",
+        "confidence_percentile": 10,
+        "edge_depth_threshold": 0.03,
+        "edge_normal_threshold": 5.0,
+        "edge_rejection": "reject = depth_edges AND normal_edges; edge_mask = NOT(reject), never OR; remove only pixels satisfying both edge conditions, exactly official",
+        "implementation": "M10-06 native_points unchanged",
+        "mask_edges": true
+      },
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-06-mapanything-apache-v1.json": {
+      "m10_09": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+      "m10_10": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-08-mapanything-arkit-pose-v1.json": {
+      "m10_09": "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e",
+      "m10_10": "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-bakeoff-v1.json": {
+      "m10_09": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+      "m10_10": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-frozen-inputs-v1.json": {
+      "m10_09": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+      "m10_10": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-gate3-baselines-v1.json": {
+      "m10_09": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+      "m10_10": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-mapanything-environment-v1.json": {
+      "m10_09": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+      "m10_10": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.configs/m10-mapanything-requirements.txt": {
+      "m10_09": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
+      "m10_10": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.docs/iphone-capture.md": {
+      "m10_09": "0a9bbeb1fdebc9f225edba8ee0c4b92f95c9a01e1376797517881d6adee29972",
+      "m10_10": "0a9bbeb1fdebc9f225edba8ee0c4b92f95c9a01e1376797517881d6adee29972",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.scripts/m10_common.py": {
+      "m10_09": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+      "m10_10": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.scripts/m10_evaluate.py": {
+      "m10_09": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+      "m10_10": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.scripts/m10_mapanything.py": {
+      "m10_09": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+      "m10_10": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+      "status": "UNCHANGED"
+    },
+    "frozen_hash.scripts/m10_mapanything_pose.py": {
+      "m10_09": "c5a3b34358485096d16261bd17edbaa1abf2d72f27d17b5b1a89c0575ba52d17",
+      "m10_10": "c5a3b34358485096d16261bd17edbaa1abf2d72f27d17b5b1a89c0575ba52d17",
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.amp_dtype": {
+      "m10_09": "bf16",
+      "m10_10": "bf16",
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.apply_confidence_mask": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.apply_mask": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.edge_depth_threshold": {
+      "m10_09": 0.03,
+      "m10_10": 0.03,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.edge_normal_threshold": {
+      "m10_09": 5.0,
+      "m10_10": 5.0,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.ignore_calibration_inputs": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.ignore_depth_inputs": {
+      "m10_09": true,
+      "m10_10": false,
+      "status": "CHANGED"
+    },
+    "infer_kwargs.ignore_depth_scale_inputs": {
+      "m10_09": true,
+      "m10_10": false,
+      "status": "CHANGED"
+    },
+    "infer_kwargs.ignore_pose_inputs": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.ignore_pose_scale_inputs": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.mask_edges": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.memory_efficient_inference": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.minibatch_size": {
+      "m10_09": 1,
+      "m10_10": 1,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.use_amp": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "infer_kwargs.use_multiview_confidence": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "inference.allocator": {
+      "m10_09": "expandable_segments:True",
+      "m10_10": "expandable_segments:True",
+      "status": "UNCHANGED"
+    },
+    "inference.amp_dtype": {
+      "m10_09": "bf16",
+      "m10_10": "bf16",
+      "status": "UNCHANGED"
+    },
+    "inference.bf16_fallback": {
+      "m10_09": "forbidden",
+      "m10_10": "forbidden",
+      "status": "UNCHANGED"
+    },
+    "inference.canonical_order": {
+      "m10_09": [
+        "capture-a/primary",
+        "capture-a/rerun",
+        "capture-b/primary",
+        "capture-b/rerun"
+      ],
+      "m10_10": [
+        "capture-a/primary",
+        "capture-a/rerun",
+        "capture-b/primary",
+        "capture-b/rerun"
+      ],
+      "status": "UNCHANGED"
+    },
+    "inference.canonical_policy": {
+      "m10_09": "exactly four canonical runs; no third run; no best-of-N; no post-result setting changes",
+      "m10_10": "exactly four canonical runs; no third run; no best-of-N; no post-result setting changes",
+      "status": "UNCHANGED"
+    },
+    "inference.cudnn_benchmark": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "inference.eval": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.ignore_calibration_inputs": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "inference.ignore_depth_inputs": {
+      "m10_09": true,
+      "m10_10": false,
+      "status": "CHANGED"
+    },
+    "inference.ignore_depth_scale_inputs": {
+      "m10_09": true,
+      "m10_10": false,
+      "status": "CHANGED"
+    },
+    "inference.ignore_pose_inputs": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "inference.ignore_pose_scale_inputs": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "inference.inference_mode": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.is_metric_scale": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.memory_efficient_inference": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.minibatch_size": {
+      "m10_09": 1,
+      "m10_10": 1,
+      "status": "UNCHANGED"
+    },
+    "inference.quality_retries": {
+      "m10_09": "forbidden; one primary and one rerun per capture",
+      "m10_10": "forbidden; one primary and one rerun per capture",
+      "status": "UNCHANGED"
+    },
+    "inference.seed": {
+      "m10_09": 0,
+      "m10_10": 0,
+      "status": "UNCHANGED"
+    },
+    "inference.tf32_cudnn": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.tf32_matmul": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.use_amp": {
+      "m10_09": true,
+      "m10_10": true,
+      "status": "UNCHANGED"
+    },
+    "inference.use_multiview_confidence": {
+      "m10_09": false,
+      "m10_10": false,
+      "status": "UNCHANGED"
+    },
+    "intrinsics_input": {
+      "m10_09": {
+        "canonical_convention": "row-major K in pixels of the stored 1920x1440 landscape JPEG, same sensor orientation as camera_transform (docs/iphone-capture.md:116-140); M9 pixel-centre convention (col+0.5, row+0.5)",
+        "duplicate_frames": "m10_mapanything_pose.load_arkit_poses (called first) rejects duplicate frame_index records",
+        "official_transform": "processed image, K_proc = mapanything.utils.cropping.crop_resize_if_necessary(exif_transposed RGB PIL, resolution=(518,392), intrinsics=K_cv); adapter asserts its exact numpy reproduction equals the official output and that the returned image is pixel-identical to the M10-08 no-intrinsics path",
+        "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_intrinsics of the same record (same frame_index) that supplies camera_transform; poses_sha256 frozen as in M10-08",
+        "tensor": "float32 (1,3,3) per view",
+        "to_opencv": "K_cv = K_arkit with cx-0.5, cy-0.5 (same convention as M10-02 open3d_camera, scripts/m10_baseline.py:171-186); 0.5 px pixel-centre offset is a documented sub-pixel assumption",
+        "validation": {
+          "exif_orientation": "absent",
+          "finite": true,
+          "focal_px_range": [
+            800.0,
+            3000.0
+          ],
+          "fx_equals_fy_rel_tol": 1e-06,
+          "last_row": [
+            0,
+            0,
+            1
+          ],
+          "one_record_per_frame": true,
+          "original_wh": [
+            1920,
+            1440
+          ],
+          "principal_point_fraction_range": [
+            0.4,
+            0.6
+          ],
+          "single_capture_only": true,
+          "skew_zero": true
+        }
+      },
+      "m10_10": {
+        "canonical_convention": "row-major K in pixels of the stored 1920x1440 landscape JPEG, same sensor orientation as camera_transform (docs/iphone-capture.md:116-140); M9 pixel-centre convention (col+0.5, row+0.5)",
+        "duplicate_frames": "m10_mapanything_pose.load_arkit_poses (called first) rejects duplicate frame_index records",
+        "official_transform": "processed image, K_proc = mapanything.utils.cropping.crop_resize_if_necessary(exif_transposed RGB PIL, resolution=(518,392), intrinsics=K_cv); adapter asserts its exact numpy reproduction equals the official output and that the returned image is pixel-identical to the M10-08 no-intrinsics path",
+        "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_intrinsics of the same record (same frame_index) that supplies camera_transform; poses_sha256 frozen as in M10-08",
+        "tensor": "float32 (1,3,3) per view",
+        "to_opencv": "K_cv = K_arkit with cx-0.5, cy-0.5 (same convention as M10-02 open3d_camera, scripts/m10_baseline.py:171-186); 0.5 px pixel-centre offset is a documented sub-pixel assumption",
+        "validation": {
+          "exif_orientation": "absent",
+          "finite": true,
+          "focal_px_range": [
+            800.0,
+            3000.0
+          ],
+          "fx_equals_fy_rel_tol": 1e-06,
+          "last_row": [
+            0,
+            0,
+            1
+          ],
+          "one_record_per_frame": true,
+          "original_wh": [
+            1920,
+            1440
+          ],
+          "principal_point_fraction_range": [
+            0.4,
+            0.6
+          ],
+          "single_capture_only": true,
+          "skew_zero": true
+        }
+      },
+      "status": "UNCHANGED"
+    },
+    "pose_input": {
+      "m10_09": {
+        "conversion": "T_mapanything = T_arkit @ diag(1,-1,-1,1) (m10_common.arkit_c2w_to_opencv_c2w); no inversion, transpose, translation normalisation, scale fit or first-frame rebase (the model rebases to view 0 internally)",
+        "poses_sha256": {
+          "capture-a": "784857cf7b76d0e0c3dddbac87851db47346191dfdeab64754a79e36842da30e",
+          "capture-b": "f49a6d560ba28c11223eddd99123b00c5426806e125110973c7a937970b046e1"
+        },
+        "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_transform (canonical ARKit c2w, row-major, translation column 3, meters, +X right/+Y up/-Z forward)",
+        "tensor": "float32 (1,4,4) per view, view order = frozen frame_index ascending",
+        "validation": {
+          "converted_camera_centres_equal_canonical_arkit_centres": "exact",
+          "determinant_abs_minus_1_max": 0.0001,
+          "every_selected_frame_has_pose": true,
+          "exact_tier_membership_and_order": true,
+          "finite_4x4": true,
+          "homogeneous_row_atol": 1e-06,
+          "rotation_orthonormal_max_abs": 0.0001,
+          "single_capture_only": true,
+          "translation_finite": true
+        },
+        "worlds": "capture A and capture B ARKit worlds used independently; never mixed"
+      },
+      "m10_10": {
+        "conversion": "T_mapanything = T_arkit @ diag(1,-1,-1,1) (m10_common.arkit_c2w_to_opencv_c2w); no inversion, transpose, translation normalisation, scale fit or first-frame rebase (the model rebases to view 0 internally)",
+        "poses_sha256": {
+          "capture-a": "784857cf7b76d0e0c3dddbac87851db47346191dfdeab64754a79e36842da30e",
+          "capture-b": "f49a6d560ba28c11223eddd99123b00c5426806e125110973c7a937970b046e1"
+        },
+        "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_transform (canonical ARKit c2w, row-major, translation column 3, meters, +X right/+Y up/-Z forward)",
+        "tensor": "float32 (1,4,4) per view, view order = frozen frame_index ascending",
+        "validation": {
+          "converted_camera_centres_equal_canonical_arkit_centres": "exact",
+          "determinant_abs_minus_1_max": 0.0001,
+          "every_selected_frame_has_pose": true,
+          "exact_tier_membership_and_order": true,
+          "finite_4x4": true,
+          "homogeneous_row_atol": 1e-06,
+          "rotation_orthonormal_max_abs": 0.0001,
+          "single_capture_only": true,
+          "translation_finite": true
+        },
+        "worlds": "capture A and capture B ARKit worlds used independently; never mixed"
+      },
+      "status": "UNCHANGED"
+    },
+    "preprocessing": {
+      "m10_09": {
+        "crop_xywh": [
+          2,
+          0,
+          518,
+          392
+        ],
+        "expected_network_input_hw": [
+          392,
+          518
+        ],
+        "interpolation": "PIL LANCZOS downscale then official center crop",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "norm_type": "dinov2",
+        "ordering": "exact frozen M10 frame_index ascending list; validate loader count/order/dimensions fail-closed",
+        "padding": false,
+        "patch_size": 14,
+        "resize_mode": "fixed_mapping",
+        "resized_wh": [
+          522,
+          392
+        ],
+        "resolution_set": 518,
+        "source_wh": [
+          1920,
+          1440
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "stride": 1
+      },
+      "m10_10": {
+        "crop_xywh": [
+          2,
+          0,
+          518,
+          392
+        ],
+        "expected_network_input_hw": [
+          392,
+          518
+        ],
+        "interpolation": "PIL LANCZOS downscale then official center crop",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "norm_type": "dinov2",
+        "ordering": "exact frozen M10 frame_index ascending list; validate loader count/order/dimensions fail-closed",
+        "padding": false,
+        "patch_size": 14,
+        "resize_mode": "fixed_mapping",
+        "resized_wh": [
+          522,
+          392
+        ],
+        "resolution_set": 518,
+        "source_wh": [
+          1920,
+          1440
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "stride": 1
+      },
+      "status": "UNCHANGED"
+    },
+    "reproducibility": {
+      "m10_09": {
+        "fallback": "M10-06 compare_native bounds unchanged: depth relative p99 <= 1e-3, camera centre <= 1e-3 m, rotation <= 0.1 deg, bounds <= 1e-3 m, identical point count; identical Gate decisions",
+        "preferred": "byte-identical native arrays, poses and dense.ply",
+        "tolerance_change": "none"
+      },
+      "m10_10": {
+        "fallback": "M10-06 compare_native bounds unchanged: depth relative p99 <= 1e-3, camera centre <= 1e-3 m, rotation <= 0.1 deg, bounds <= 1e-3 m, identical point count; identical Gate decisions",
+        "preferred": "byte-identical native arrays, poses and dense.ply",
+        "tolerance_change": "none"
+      },
+      "status": "UNCHANGED"
+    },
+    "resource_smoke": {
+      "m10_09": {
+        "max_reserved_gib": 10.0,
+        "max_total_gpu_mib": 11776,
+        "runs": "at most one; capture-a medium/32; quality-blind (resources/provenance/status only; native tensors discarded; no geometry export, evaluator, render or review)",
+        "stop": "SAFETY_LIMIT/OOM/ERROR -> STOP, Outcome D candidate; no 16-view fallback; no memory-setting workaround"
+      },
+      "m10_10": {
+        "max_reserved_gib": 10.0,
+        "max_total_gpu_mib": 11776,
+        "runs": "at most one; capture-a medium/32; quality-blind (resources/provenance/status only; native tensors discarded; no geometry export, evaluator, render or review)",
+        "stop": "SAFETY_LIMIT/OOM/ERROR -> STOP, Outcome D candidate; no 16-view fallback; no memory-setting workaround"
+      },
+      "status": "UNCHANGED"
+    },
+    "tier": {
+      "m10_09": {
+        "frame_indices": {
+          "capture-a": [
+            0,
+            15,
+            42,
+            53,
+            61,
+            70,
+            83,
+            97,
+            108,
+            115,
+            122,
+            132,
+            170,
+            185,
+            197,
+            213,
+            221,
+            227,
+            240,
+            272,
+            287,
+            304,
+            321,
+            333,
+            341,
+            347,
+            356,
+            367,
+            378,
+            385,
+            404,
+            409
+          ],
+          "capture-b": [
+            0,
+            30,
+            38,
+            45,
+            54,
+            61,
+            70,
+            75,
+            99,
+            116,
+            130,
+            151,
+            160,
+            190,
+            195,
+            203,
+            211,
+            216,
+            235,
+            247,
+            266,
+            283,
+            288,
+            297,
+            313,
+            317,
+            326,
+            335,
+            346,
+            350,
+            351,
+            360
+          ]
+        },
+        "frames": 32,
+        "name": "medium",
+        "reason": "paired ablation against M10-06 production tier; no 16/32/64 re-profiling; no fallback to 16"
+      },
+      "m10_10": {
+        "frame_indices": {
+          "capture-a": [
+            0,
+            15,
+            42,
+            53,
+            61,
+            70,
+            83,
+            97,
+            108,
+            115,
+            122,
+            132,
+            170,
+            185,
+            197,
+            213,
+            221,
+            227,
+            240,
+            272,
+            287,
+            304,
+            321,
+            333,
+            341,
+            347,
+            356,
+            367,
+            378,
+            385,
+            404,
+            409
+          ],
+          "capture-b": [
+            0,
+            30,
+            38,
+            45,
+            54,
+            61,
+            70,
+            75,
+            99,
+            116,
+            130,
+            151,
+            160,
+            190,
+            195,
+            203,
+            211,
+            216,
+            235,
+            247,
+            266,
+            283,
+            288,
+            297,
+            313,
+            317,
+            326,
+            335,
+            346,
+            350,
+            351,
+            360
+          ]
+        },
+        "frames": 32,
+        "name": "medium",
+        "reason": "paired ablation against M10-06 production tier; no 16/32/64 re-profiling; no fallback to 16"
+      },
+      "status": "UNCHANGED"
+    },
+    "upstream": {
+      "m10_09": {
+        "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+        "license": "Apache-2.0",
+        "package_version": "1.1.4",
+        "path": "/home/mtake/src/map-anything-m10-06",
+        "repository": "facebookresearch/map-anything"
+      },
+      "m10_10": {
+        "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+        "license": "Apache-2.0",
+        "package_version": "1.1.4",
+        "path": "/home/mtake/src/map-anything-m10-06",
+        "repository": "facebookresearch/map-anything"
+      },
+      "status": "UNCHANGED"
+    },
+    "view_keys": {
+      "m10_09": [
+        "camera_poses",
+        "data_norm_type",
+        "idx",
+        "img",
+        "instance",
+        "intrinsics",
+        "is_metric_scale",
+        "true_shape"
+      ],
+      "m10_10": [
+        "camera_poses",
+        "data_norm_type",
+        "depth_z",
+        "idx",
+        "img",
+        "instance",
+        "intrinsics",
+        "is_metric_scale",
+        "true_shape"
+      ],
+      "status": "CHANGED"
+    }
+  }
+}

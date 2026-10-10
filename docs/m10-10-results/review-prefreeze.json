@@ -1,0 +1,14 @@
+{
+ "stage": "pre-freeze, before any M10-10 inference",
+ "model": "strongest model (Opus) for the protocol-freeze integrity review, per the team policy decided with the user",
+ "rounds": [
+  {"perspectives": "depth / calibration / coordinate semantics + paired-ablation fairness / leakage", "blocking": 0, "important": 3, "minor": 4,
+   "verified": "depth_z must be (B,H,W) (docstring (B,H,W,1) raises); z->along-ray done once upstream; one NaN poisons the whole view's norm factor so non-finite -> 0; ignore_depth*=False -> depth_prob 1, depth_scale_norm_all 0, sparse 0, every view consumed densely; extra rand draws have probability 0/1 so deterministic; postprocess does not mix input depth into outputs; pixel mapping is K-free FOV matching (robust to a 0.5 px K convention error); independent ray derivation 5e-14; lateral max 0.00390 vs derived bound 0.0040 (half depth-pixel diagonal / min focal), not tuned; invariants change only depth_z, two depth ignore flags, view keys; RGB/pose/K identical to M10-09",
+   "important": [
+    {"finding": "source_audit cited a toy-K value (corner factor 1.000577); real processed K gives 1.3304", "disposition": "fixed in protocol and provenance"},
+    {"finding": "per_capture_regression still referred to M10-09 below M10-08", "disposition": "fixed: M10-10 below M10-09, mixed results reported"},
+    {"finding": "known_limitation omitted that Gate3 baseline, L0 and L1 share the LiDAR sensor with the conditioning depth", "disposition": "fixed: stated; no superiority over L0/L1 claimed; outcomes A-C decided only by same-session M10-10 vs M10-09 and the required gates"}],
+   "minor_dispositions": ["official-K vs PIL anisotropy (<=0.16 depth px, 45/518 columns) documented", "'within one depth pixel' corrected to half a depth pixel", "provenance no longer overclaims detection (crop/resize comparisons are sanity checks; range pre-conversion excluded by construction); added test for a missing +0.5 pixel-centre offset", "rows on exact depth-pixel boundaries are decided by deterministic floating-point floor"]},
+  {"perspectives": "re-review of the fixes", "blocking": 0, "important": 0, "minor": 0, "note": "all findings resolved; adapter PROTOCOL_SHA256 equals the config sha256; invariants JSON byte-identical to regenerated output"}
+ ]
+}
