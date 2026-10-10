@@ -401,3 +401,105 @@ def test_evaluator_requirements_are_gross_contradiction_checks():
             "checks"
         ]
         assert not checks[key] and not checks["all"], key
+
+
+def _end_to_end_inputs(tmp_path):
+    """Synthetic capture: identity-rotation cameras on an arc looking at a plane."""
+    n = 40
+    centres = np.stack(
+        [np.linspace(-0.3, 0.3, n), 0.02 * np.sin(np.linspace(0, 6, n)), np.zeros(n)],
+        axis=1,
+    )
+    truth = {
+        "scale": 7.5,
+        "rotation": _rotation(11),
+        "translation": np.array([0.2, 0.1, -0.1]),
+    }
+    ids = list(range(10, 10 + 2 * n, 2))
+    arkit = {i: _pose(centres[k], np.eye(3)) for k, i in enumerate(ids)}
+    inverse = lambda p: (
+        ((p - truth["translation"]) @ truth["rotation"]) / truth["scale"]
+    )
+    colmap = {
+        i: _pose(inverse(centres[k]), truth["rotation"].T) for k, i in enumerate(ids)
+    }
+    plane = np.stack(
+        np.meshgrid(np.linspace(-0.2, 0.2, 40), np.linspace(-0.3, 0.3, 40)), -1
+    ).reshape(-1, 2)
+    world = np.column_stack([plane[:, 0], plane[:, 1], np.full(len(plane), -2.0)])
+    base = tmp_path / "colmap"
+    base.mkdir()
+    for name, points in (("fused.ply", world), ("sparse_points.ply", world[::7])):
+        m11.m06.write_ply(base / name, inverse(points).astype(np.float32))
+    key = tmp_path / "datasets" / "capture-a" / "depth" / "raw"
+    key.mkdir(parents=True)
+    for i in ids:
+        np.full((192, 256), 2.0, "<f4").tofile(key / f"{i:06d}.f32")
+    k = np.array([[1400.0, 0, 960.0], [0, 1400.0, 720.0], [0, 0, 1]])
+    return {
+        "ids": ids,
+        "arkit": arkit,
+        "colmap": colmap,
+        "arkit_k": {i: k for i in ids},
+        "roi": {
+            "axis_xz_m": [0.0, -2.0],
+            "radius_m": 1.0,
+            "support_y_m": -1.0,
+            "below_support_m": 0.1,
+            "above_support_m": 2.0,
+            "support_exclusion_m": 0.01,
+        },
+        "key": "capture-a",
+        "datasets": tmp_path / "datasets",
+        "base": base,
+        "candidate": {"method": {"name": "colmap-sift-mvs"}, "artifacts": {}},
+        "mapping": [{"frame_index": i} for i in ids],
+    }
+
+
+def test_full_pipeline_writes_every_artifact_and_every_criterion_key(
+    tmp_path, monkeypatch
+):
+    inputs = _end_to_end_inputs(tmp_path)
+    config = copy.deepcopy(m11.protocol_config())
+    # the synthetic arc spans a narrow azimuth range: relax only the coverage criterion
+    config["criteria"]["azimuth"]["held_out_sectors_min"] = 1
+    monkeypatch.setattr(m11, "load_colmap_inputs", lambda *a, **k: inputs)
+    out = tmp_path / "out" / "A-primary"
+    result = m11.metricize("A", config, tmp_path, out)
+    assert result["status"] == "COMPLETED" and result["geometry_transformed"]
+    assert sorted(p.name for p in out.iterdir()) == sorted(m11.ARTIFACTS)
+    saved = common.load_json(out / "metrics.json")["metrics"]
+    for key in (
+        "trajectory_criteria",
+        "depth_validation",
+        "placement_stability",
+        "folds",
+        "block_diagnostic",
+        "held_out",
+        "transform",
+    ):
+        assert key in saved, key
+    assert saved["depth_validation"]["criteria"]["all"]
+    assert saved["placement_stability"]["passes"]
+    # capture_pass reads exactly these keys: nothing may silently default to False
+    parts = m11.capture_pass(
+        common.load_json(out / "metrics.json"), {"checks": {"all": True}}, True
+    )["parts"]
+    assert parts["trajectory"] and parts["depth"] and parts["placement_stability"]
+    # transformed geometry lies on the ARKit plane z = -2 (metric world)
+    vertices = m11.evaluator.read_ply(out / "dense.ply")["vertices"]
+    assert np.allclose(vertices[:, 2], -2.0, atol=1e-4)
+    candidate = common.load_json(out / "candidate.json")
+    assert candidate["scale_class"] == "METRIC_PRIOR_ASSISTED"
+    assert candidate["coordinate_frame"] == "ARKIT_WORLD"
+    assert candidate["artifacts"]["dense_points"]["sha256"] == common.sha256_file(
+        out / "dense.ply"
+    )
+    rerun = m11.metricize("A", config, tmp_path, tmp_path / "out" / "A-rerun")
+    assert all(
+        common.sha256_file(out / n)
+        == common.sha256_file(tmp_path / "out" / "A-rerun" / n)
+        for n in m11.ARTIFACTS
+    )
+    assert rerun["status"] == "COMPLETED"

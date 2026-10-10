@@ -387,7 +387,6 @@ def depth_consistency(
 
 def depth_validation(
     inputs: dict,
-    transform: dict,
     dense_world: np.ndarray,
     frames: list[int],
     config: dict,
@@ -620,8 +619,9 @@ def metricize(label: str, config: dict, datasets: Path, out: Path) -> dict:
             )
         )
     )
-    metrics["depth_validation"] = depth_validation(
-        inputs, transform, dense_world, held, config
+    metrics["depth_validation"] = depth_validation(inputs, dense_world, held, config)
+    metrics["placement_stability"] = placement_stability(
+        inputs, transform, dense, config
     )
     candidate = json.loads(json.dumps(inputs["candidate"]))
     candidate["candidate_id"] = (
