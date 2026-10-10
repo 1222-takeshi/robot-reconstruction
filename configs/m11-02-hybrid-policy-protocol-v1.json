@@ -1,0 +1,184 @@
+{
+ "version": "m11-02-hybrid-policy-protocol-v1",
+ "issue": 149,
+ "parent": 146,
+ "question": "Where do the metricized COLMAP geometry (M11-01) and the LiDAR-derived geometry (ARKit raw depth; L0/L1 supplementary) agree, disagree or complement each other, and can a verifiable hybrid-geometry policy be frozen BEFORE any fusion, with explicit conditions to proceed to or to reject fusion?",
+ "design_time_knowledge_disclosure": "Known before this protocol was frozen: the M11-01 results (held-out camera residuals; the held-out depth gross-contradiction check: median |difference| 1.42 / 1.23 cm, 91.8 / 89.3 percent within 5 cm and about 72 percent (A) within 2 cm; Capture B end cameras 352 and 360 misfit by 5-6 cm) and the M10 evidence. Not known: any FIT-view cell class fraction, trust-table entry, derived tau, per-camera agreement or HELD-OUT classification under this protocol. Thresholds follow physical reasoning and the M11-01 scales with margin and are not tuned. Independence limits: the M10-07 dense MVS was built from all images (including the HELD-OUT views) and ARKit depth, L0 and L1 contain all frames, so HELD-OUT stability measures view-sampling stability of the comparison, not generalisation to unseen data; it is still a valid check that the derived tau, trust labels and class fractions do not depend on which views were used. The compatibility threshold (0.70) is expected to be met given the M11-01 within-5-cm rates (about 0.9) and the 3 cm floor on tau, so the outcome is in practice decided by the added-value and stability rules.",
+ "inputs": {
+  "m11_01_root": "results/m11/m11-01-attempt-2",
+  "immutable": "M11-01 attempt-2 primary outputs (metricized dense/poses/candidate), M9 ARKit poses/K/raw depth/raw confidence (manifest hash-checked), the frozen ROI, the M11-01 FIT/HELD-OUT split; M10-02 L0 (raw LiDAR cloud) and L1 (TSDF mesh) for the supplementary comparison only",
+  "captures": {
+   "A": {
+    "poses": "23c5c5b4dc83d18280a44c0c798f92b95fe2b8075a0d77c10409110ab5f5a5cd",
+    "dense": "71e3caadf9c126e39b296d4794172ecb0a250ebd0c417c8b6719e984a7b8d7f1",
+    "candidate": "91b6bd859215570e3ee8fa3f89d44f61d1946a4394f7d93d2865e5fabfbfd922"
+   },
+   "B": {
+    "poses": "64fdad89386524dc2c7788fe4b126dfaa7688bd570fbc3301c799f00ec8db336",
+    "dense": "0ad92bc22c8995e2030ca5f8c40b45d3f427cc56d34707ec5439d79a0077205b",
+    "candidate": "daf17154d68e7b44f32afbd1b45573ca4cc5bad6636b23e4b757f50c0148725e"
+   }
+  }
+ },
+ "split": {
+  "rule": "time-ordered registered frame_index list; HELD-OUT = positions p with p % period == held_out_offset; FIT = all others",
+  "period": 4,
+  "held_out_offset": 2,
+  "reason": "periodic rule distributes held-out cameras along the whole orbit; offset 2 is the only offset that never holds out the first or last registered frame in both captures (a position-structure argument, chosen before any residual was computed)",
+  "never_held_out": "first and last registered frames (code fails closed)",
+  "registered_frames_note": "B registered 62 of 64 tier frames; the split is over the registered frames only"
+ },
+ "derive_validate_separation": {
+  "derive": "reads FIT-camera views only (A 48, B 47) and writes configs/m11-02-hybrid-policy-v1.json once; refuses to run if the policy exists",
+  "freeze": "the policy file is committed before any HELD-OUT view is read",
+  "validate": "requires the policy file to equal the committed version (git show HEAD:path) and a clean configs/scripts/tests worktree, then reads the HELD-OUT views (A 16, B 15) and only measures stability under the frozen tau and rules",
+  "no_fusion": "no geometry is fused, merged, filtered, resampled or written back in M11-02; every function is a measurement",
+  "held_out_reserved": "the same HELD-OUT cameras remain the validation views for the M11-03 acceptance criteria",
+  "freeze_evidence": "validate records the policy file's commit and commit time and its own start time; the policy's embedded protocol sha256 must equal the frozen protocol; the order derive commit < policy commit < validate start is part of the evidence"
+ },
+ "measurement": {
+  "view_table": "for each depth cell of a view: ARKit raw depth D (valid = finite and > 0), raw confidence, COLMAP z-buffer minimum Zc of metricized dense points inside the robot band (above support exclusion), ARKit back-projected point in the robot band; kinds: BOTH (Zc and a robot-band LiDAR point), COLMAP_ONLY (Zc, no robot-band LiDAR point), LIDAR_ONLY (robot-band LiDAR point and no COLMAP point in the 3x3 neighbourhood); other cells are excluded (quantisation); the z-buffer uses only the robot-band COLMAP points (M11-01 used all ROI points), so a hole in the dense surface can expose a rear surface and inflate COLMAP_FARTHER; this difference is accepted and documented",
+  "classes_at_tau": "AGREE |Zc-D|<=tau; COLMAP_NEARER Zc-D<-tau; COLMAP_FARTHER Zc-D>tau; COLMAP_ONLY_LIDAR_BEHIND D>Zc+tau; COLMAP_ONLY_LIDAR_NEAR D<Zc-tau; COLMAP_ONLY_LIDAR_INVALID D invalid; LIDAR_ONLY; EXCLUDED (everything else, including COLMAP_ONLY cells where the LiDAR hit lies within tau of the COLMAP surface but outside the ROI)",
+  "convention": "M9 depth-grid convention (K scaled to 256x192, pixel centres col+0.5, floor of the continuous coordinate), ARKit pose to OpenCV c2w, identical to M11-01",
+  "independence": "ARKit raw depth, L0 and L1 share the LiDAR sensor and are not independent evidence; COLMAP geometry is independent of the LiDAR geometry but shares the ARKit trajectory anchor",
+  "excluded_note": "EXCLUDED counts the ARKit-hit-within-tau-outside-ROI cells; LiDAR robot-band cells with a COLMAP point only in the 3x3 neighbourhood (quantisation) are not in the table and are reported separately as quantization_cells"
+ },
+ "features": {
+  "minimum_z_m": 0.05,
+  "edge_relative_jump": 0.05,
+  "edge_distance_cap": 4,
+  "depth_edges_m": [
+   0.4,
+   0.8,
+   1.2
+  ],
+  "incidence_edges_deg": [
+   30,
+   60
+  ],
+  "edge_edges_cells": [
+   2,
+   4
+  ],
+  "definitions": "depth = LiDAR depth (COLMAP depth if the LiDAR cell is invalid); incidence = angle between the viewing ray and the normal of the back-projected ARKit depth (central differences); edge distance = Chebyshev cells to the nearest relative depth jump > 5 percent or invalid cell (capped); confidence = ARKit raw confidence (used as a policy feature here; no filtering is applied to any geometry)"
+ },
+ "derivation": {
+  "clean_subset": {
+   "confidence": 2,
+   "max_incidence_deg": 45,
+   "min_edge_cells": 3
+  },
+  "tau": {
+   "k": 3.0,
+   "floor_m": 0.03,
+   "cap_m": 0.05,
+   "min_clean_cells": 2000,
+   "rule": "tau_agree = clip(ceil_mm(3 x robust sigma of Zc-D over BOTH cells of the clean subset, pooled FIT cells of A and B), 0.03 m, 0.05 m); robust sigma = 1.4826 x MAD; the 3 cm floor is the M11-01 gross-contradiction scale",
+   "flags": "the derived tau records at_floor / at_cap; the tau-stability check is weak when both captures sit on the floor and this is reported rather than hidden"
+  },
+  "trust": {
+   "min_cells": 500,
+   "consistent_min": 0.8,
+   "unreliable_max": 0.5,
+   "rule": "per marginal feature bin (depth, incidence, edge distance, confidence) among pooled FIT BOTH cells: agreement rate >= 0.8 consistent, < 0.5 unreliable, otherwise uncertain, < 500 cells insufficient"
+  },
+  "camera_flag": {
+   "median_multiple": 3.0,
+   "minimum_m": 0.02,
+   "rule": "a FIT camera is flagged if its M11-01 camera-centre residual exceeds max(3 x median FIT residual, 2 cm); flagged cameras mark geometry as metric-uncertain, never as deleted"
+  }
+ },
+ "conditions": {
+  "compatibility_agree_fraction_min": 0.7,
+  "added_value_lidar_only_fraction_min": 0.03,
+  "definitions": "compatibility: AGREE fraction among BOTH cells >= 0.70 in every capture (FIT and HELD-OUT); added value: the ADDABLE LIDAR_ONLY fraction (R6) of the counted cells >= 0.03 in at least one capture and in that SAME capture on both FIT and HELD-OUT, with the trust table frozen from the FIT derivation",
+  "basis": "0.70 leaves margin below the M11-01 within-5-cm rates (about 0.9) given a 3 cm floor; 0.03 is the smallest coverage gain that would justify the complexity of a hybrid; neither was chosen after seeing cell classes"
+ },
+ "stability": {
+  "class_fraction_abs_diff_max": 0.05,
+  "tau_abs_diff_max_m": 0.01,
+  "rule": "for each capture the five group fractions (both_agree, both_disagree, colmap_only, lidar_only, lidar_only_addable) measured on HELD-OUT views under the frozen tau differ from FIT by <= 0.05, and tau re-derived with the same rule on HELD-OUT views is within 0.01 m of the frozen tau"
+ },
+ "policy_rules": {
+  "R1_roles": "metricized COLMAP dense geometry is the base (detail) source; ARKit LiDAR depth is the metric-consistency and gap-fill source",
+  "R2_agree": "AGREE cells keep the COLMAP geometry unchanged (no averaging, no resampling of metric values)",
+  "R3_trust_regions": "a cell's trust label is derived from the marginal trust table: 'trusted' only if its bins for ALL four features (depth, incidence, edge distance, confidence) are labelled consistent; 'unreliable' if ANY bin is labelled unreliable; otherwise 'uncertain' (uncertain, insufficient or undefined bins). Unreliable cells are not attributed to either source: they are flagged unverified and excluded from acceptance metrics; bins of undefined features (e.g. NaN incidence) are never labelled and therefore make a cell uncertain",
+  "R4_disagreement": "COLMAP_NEARER / COLMAP_FARTHER cells keep both sources untouched, are flagged disputed, reported as a fraction, and no source is chosen without independent evidence; a hybrid may never move or delete COLMAP geometry in disputed cells",
+  "R5_single_source_colmap": "COLMAP_ONLY cells keep COLMAP (LiDAR behind or invalid means LiDAR lacks the surface; LiDAR near is an occluder or an over-extent and is flagged)",
+  "R6_gap_fill": "LIDAR_ONLY cells are the only candidates for additions, and only the ADDABLE ones: LIDAR_ONLY cells whose trust label is 'trusted' (which requires every bin to be consistent, including ARKit confidence 2); LiDAR points may be ADDED there, carrying a source label; nothing is replaced",
+  "R7_flagged_cameras": "geometry supported mainly by flagged cameras is reported as metric-uncertain; nothing is deleted",
+  "R8_fixed_transform": "the M11-01 Sim(3) is fixed; no ICP, no re-registration, no A-to-B registration"
+ },
+ "m11_03_acceptance": {
+  "evaluated_on": "HELD-OUT views only, against the metricized-COLMAP baseline",
+  "criteria": [
+   "AGREE fraction among BOTH cells >= baseline - 0.01",
+   "covered fraction of the baseline ADDABLE LIDAR_ONLY cells (R6) >= 0.5",
+   "COLMAP geometry inside AGREE cells byte-unchanged (only additions allowed)",
+   "robot-band local thickness p90 <= 1.25 x baseline (frozen evaluator metric)",
+   "frozen scripts/m10_evaluate.py numeric Gate1-3 not worse than the baseline, blind Gate2/Gate4 verdict not worse than the baseline",
+   "every point carries a source label; no manual edit",
+   "rerun byte-identical"
+  ],
+  "note": "thresholds above are fixed now so that M11-03 cannot tune them"
+ },
+ "supplementary": {
+  "voxel_m": 0.01,
+  "radii_cells": [
+   1,
+   2
+  ],
+  "role": "descriptive whole-geometry comparison of metricized COLMAP with L0 and L1 inside the robot band; L0/L1 contain all frames, so it is never used for derivation, stability or the outcome"
+ },
+ "outcomes": {
+  "precedence": "D, then C, then B, then A",
+  "D": "valid reproducible execution cannot be completed (input pin mismatch, nondeterminism, tooling failure not allowed to retry)",
+  "C": "classification is not stable between FIT and HELD-OUT views (stability rule fails), or the derivation lacks data (DataInsufficient: clean subset or counted cells too small; recorded as Outcome C with no policy)",
+  "B": "stable, and either the sources are not compatible (fusion rejected) or LiDAR adds negligible coverage (metricized COLMAP alone suffices): the policy is frozen with fusion rejected",
+  "A": "stable, compatible and complementary: the policy is frozen and fusion may proceed under it",
+  "next_step": "A: create M11-03 (implement and validate the frozen hybrid on the HELD-OUT views). B: record the final M11 architecture decision (no new fusion experiment) and close M11. C/D: return to the Roadmap (escalate)"
+ },
+ "reproducibility": {
+  "rule": "`reproduce` recomputes the policy (FIT) and the validation (HELD-OUT) and requires byte equality with the committed policy, the saved validation, the saved policy hash and the saved decision recomputed from the evidence, ignoring only the execution identity and freeze timing"
+ },
+ "operational_failure_policy": {
+  "statement": "The fit is deterministic and fixed by the frozen split, estimator and inputs, so an exception raised after fitting (a code defect in geometry I/O, depth reading, file writing or reporting) cannot change any residual. Such a defect may be fixed without changing any frozen element (split, estimator, thresholds, criteria, outcomes, inputs) and the stage rerun; the failed attempt and the fix are recorded in the evidence. A scientific criterion that fails is final: no rerun, threshold change, split change, outlier removal or ICP.",
+  "not_allowed": "any change motivated by a residual, a criterion value or a sensor comparison"
+ },
+ "reviews": [
+  "coordinate, geometry and measurement semantics",
+  "separation of derivation (FIT) and validation (HELD-OUT) and policy fairness",
+  "reproducibility / artifact safety",
+  "protocol integrity: Was the policy derived only from FIT-camera views, with HELD-OUT views and any validation result never used to adjust it?"
+ ],
+ "artifacts": {
+  "never_commit": [
+   "RGB",
+   "COLMAP DB/workspace",
+   "point clouds",
+   "transformed point clouds",
+   "depth/confidence arrays",
+   "renders",
+   "ARKit capture packages"
+  ],
+  "track": [
+   "protocol",
+   "policy",
+   "code",
+   "tests",
+   "compact statistics",
+   "hashes",
+   "review evidence",
+   "docs"
+  ]
+ },
+ "frozen_hashes": {
+  "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+  "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+  "scripts/m11_metricize.py": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+  "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "configs/m11-01-metricize-colmap-v1.json": "2131c9c4bdfc13b3fbb55ffc626ac15513e0186ea77f65eeffdaa06341ea2f96",
+  "docs/m11-01-results/decision.json": "b5dbe2d01040e92ce42dc69d03976fc34aa2b6377387e93d9884e3352d118fa1",
+  "docs/m11-01-results/transform.json": "da150c7fa81a6347037254c583ec706f0f78c3f1577e2f2b6669db7197a563fb"
+ }
+}
