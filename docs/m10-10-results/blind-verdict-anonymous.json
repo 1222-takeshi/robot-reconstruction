@@ -1,0 +1,163 @@
+{
+  "mapping_disclosed": false,
+  "prior_outcomes_disclosed": false,
+  "verdict_frozen_before_identity_reveal": true,
+  "candidates": {
+    "A01": {
+      "gate2": "PASS",
+      "gate4": "FAIL",
+      "wheel_chassis_separation": "中央の下部構造と上部シャーシは識別できるが、周辺点と厚い輪郭で境界が曖昧。個々の車輪の分離はINCONCLUSIVE。",
+      "duplication_smear": "20/50mm断面の長方形に、位置のずれた複数の平行輪郭が見える。80mm断面にも広いにじみがある。",
+      "isolated_streaks": "本体外の右上、左右、下方に孤立した線状点群がある。",
+      "thin_structures": "本体に沿う細い輪郭は追えるが、重複輪郭と外部の線が混在し、単一構造としての確実性が低い。",
+      "rationale": "viewsでは円形support上に一つの主要なrobot bodyがあり、下部から上部への連続性も確認できるためGate2はPASS。ただし20/50mmの壁が複数位置に現れ、support外周にもずれた輪郭があるためGate4はFAIL。上部周辺の欠損より、重複面とにじみが主要な問題。背景への漏れも残る。",
+      "limitations": "車輪単位の境界と、見えている面が実際の下面かどうかは判別不能。下面coverageはINCONCLUSIVE。輪郭の幅の数値評価はしていない。"
+    },
+    "A02": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "wheel_chassis_separation": "下部の中央構造と張り出した上部シャーシの境界が明瞭。個々の車輪の分離はINCONCLUSIVE。",
+      "duplication_smear": "20/50mmはほぼ単一の長方形輪郭。80mmも一つの上部外形を示し、明確なghost copyは見えない。",
+      "isolated_streaks": "本体右方に独立した縦線状の点群が残る。",
+      "thin_structures": "薄い外周と側方の小構造が局所的な途切れを伴いながら整合している。",
+      "rationale": "viewsの下部構造、シャーシ、supportの境界が整い、20/50/80mm断面も高さによる一貫した形状変化を示す。80mm外周の小さな途切れと孤立線はあるが、主要bodyの不整合や二重壁には至らない。110mmに点がないことだけでは欠損と判定しない。",
+      "limitations": "疎な描画から細部の完全性は保証できない。個別車輪と下面coverageはINCONCLUSIVE。孤立線の由来は判別不能。"
+    },
+    "A03": {
+      "gate2": "FAIL",
+      "gate4": "FAIL",
+      "wheel_chassis_separation": "本体周辺の多数の線と面に埋もれ、車輪／シャーシの安定した境界が読めない。",
+      "duplication_smear": "全高の断面に広域の交差線、ずれた壁状輪郭、ghost surfaceがある。",
+      "isolated_streaks": "本体候補から遠くまで多数の線状構造が広がる。",
+      "thin_structures": "細い線は多いが、接続と高さ方向の対応が不整合で、一つの薄い構造として追えない。",
+      "rationale": "viewsではsupport近傍から上方まで広い範囲に面と線が散乱し、主要bodyの外形を確定できない。20/50/80/110mm断面でも本体周囲に壁状の線が広がる。これは小さな欠損ではなくmajor incoherenceであり、背景漏れ、ghost surface、smearが支配的。",
+      "limitations": "散乱点群に隠れた実際の構造、個別車輪、シャーシの連続性、下面coverageは判別不能。"
+    },
+    "A04": {
+      "gate2": "FAIL",
+      "gate4": "FAIL",
+      "wheel_chassis_separation": "広域の線状・面状点群に埋もれ、安定した分離を確認できない。",
+      "duplication_smear": "全断面で複数の壁状輪郭と広域のghost surfaceが見える。",
+      "isolated_streaks": "本体外の多方向に長い線状構造が残る。",
+      "thin_structures": "細い輪郭の交差や位置の不一致が多く、本体の一貫した薄い構造として解釈できない。",
+      "rationale": "viewsと全断面にわたり、本体候補の外側へ面と線が広がる。20mmの中央集積や50mmの局所的な面があっても、一つのrobot bodyの連続した外形を確立できない。広域の背景漏れと重複／にじみを伴うmajor incoherenceとして両GateをFAILとする。",
+      "limitations": "A03との細かな優劣を確定する材料は不足。隠れた構造、個別車輪、下面coverageは判別不能。"
+    },
+    "A05": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "wheel_chassis_separation": "下部中央構造と上部シャーシの高さ方向の分離が明瞭。個々の車輪の分離はINCONCLUSIVE。",
+      "duplication_smear": "20/50mm輪郭に幅と局所的なにじみはあるが、明確に離れた二重壁やghost copyは確認できない。",
+      "isolated_streaks": "右上に弱い孤立点／短い線があり、support付近にも少量の外部点がある。",
+      "thin_structures": "20/50mmの細い外周は一貫している。80mmの上部外周は部分的で、連続性の証拠が弱い。",
+      "rationale": "viewsではsupport、下部構造、上部シャーシが一つのbodyとして整合し、20/50mmの長方形も同じ形状を示す。80mm断面の外周は部分的で、上部には欠けた領域が見えるが、全体のmajor incoherenceには至らない。輪郭の厚さだけでは重複面と断定せず、Gate4はPASSとする。",
+      "limitations": "80mmの外周欠落が実際の欠損、遮蔽、断面位置の影響のどれかは判別不能。個別車輪と下面coverageはINCONCLUSIVE。"
+    },
+    "B01": {
+      "gate2": "FAIL",
+      "gate4": "FAIL",
+      "wheel_chassis_separation": "中央の構造らしき領域はあるが、周囲のghost surfaceにより車輪／シャーシの境界が確定できない。",
+      "duplication_smear": "全断面に広域の壁状輪郭と曲線があり、viewsにも交差する面とにじみがある。",
+      "isolated_streaks": "本体候補の外側へ長い線状構造が多数広がる。",
+      "thin_structures": "細い線の接続と本体への帰属が不明瞭で、高さ方向にも一貫した構造として追えない。",
+      "rationale": "viewsでは本体候補を越えて上方と側方に面が広がり、20/50/80/110mm断面も複数の分散した壁状構造を示す。一つのrobot bodyを確立できず、背景漏れとghost surfaceを伴うmajor incoherenceがあるため両GateをFAILとする。",
+      "limitations": "裏返しによって露出した面も散乱構造に埋もれている。シャーシの連続性、個別車輪、下面coverageは判別不能。"
+    },
+    "B02": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "wheel_chassis_separation": "下部中央構造と上部の張り出しは分離しているが、片側の輪郭が弱い。個々の車輪の分離はINCONCLUSIVE。",
+      "duplication_smear": "20/50mmの残存壁は一つの主要輪郭に沿う。幅はあるが、明確に分離したghost wallは見えない。",
+      "isolated_streaks": "supportへ斜めに伸びる線と、上方の浮いた小点群がある。",
+      "thin_structures": "長方形の一方の長辺が弱く、薄い壁の連続性は部分的。残る辺の高さ方向の対応は良い。",
+      "rationale": "viewsと20/50mm断面では、一つの主要bodyの位置関係と高さ方向の構造が一致する。長方形の片側に明確な欠け／弱い領域があり、斜めの余分な線もあるが、広域の不整合には至らない。80mmの面状点群だけではsmearと断定できず、明確な二重壁もないためGate4はPASS。",
+      "limitations": "片側の欠落の原因と斜線の実構造への帰属は判別不能。裏返しで露出した面は一部見えるが、下面全体のcoverageと個別車輪はINCONCLUSIVE。"
+    },
+    "B03": {
+      "gate2": "PASS",
+      "gate4": "PASS",
+      "wheel_chassis_separation": "下部構造と上部の張り出しが明瞭に分離している。個々の車輪の分離はINCONCLUSIVE。",
+      "duplication_smear": "20/50mmの主要輪郭はほぼ単一。80mmの局所面と110mmの細い閉輪郭にも明確なghost copyは見えない。",
+      "isolated_streaks": "本体上方に浮いた小点群が残るが、長い広域streakは少ない。",
+      "thin_structures": "主要外周と110mmの細い閉輪郭は整合している。20mmの片側には局所的な途切れがある。",
+      "rationale": "viewsで下部から上部まで一つのbodyの連続性が見え、20/50mmの長方形、80mmの局所面、110mmの細い構造が整合する。局所欠損と上方の孤立点群はあるが、主要形状は保たれ、二重壁や広域smearは確認できない。",
+      "limitations": "上方の浮いた点群の由来は不明。裏返しで露出した面の一部は読めるが、下面全体のcoverageと個別車輪はINCONCLUSIVE。"
+    },
+    "B04": {
+      "gate2": "PASS",
+      "gate4": "FAIL",
+      "wheel_chassis_separation": "主要な下部構造とシャーシは識別できるが、左側の余分な面と中央のにじみで境界が曖昧。",
+      "duplication_smear": "20/50mmの長方形にずれた複数輪郭があり、左側にもghost surfaceが広がる。80/110mmにも余分な曲線とにじみがある。",
+      "isolated_streaks": "左下へ伸びる曲線、support周辺の線、上方や外側の孤立点が残る。",
+      "thin_structures": "主要輪郭は追えるが、二重化した細い壁と余分な曲線が混在する。",
+      "rationale": "viewsでは一つの主要bodyと下部から上部への連続性が認識できるためGate2はPASS。ただし20/50mmで長方形壁が複数位置に現れ、左側の余分な面や下方への曲線も断面間で残る。小欠損よりも重複／smearが主要な問題でありGate4はFAIL。",
+      "limitations": "余分な曲線の全てを実構造とartifactに分けることはできないが、主要壁の重複は画像上で確認できる。個別車輪と下面coverageはINCONCLUSIVE。"
+    },
+    "B05": {
+      "gate2": "FAIL",
+      "gate4": "FAIL",
+      "wheel_chassis_separation": "多数の周辺面と交差線に埋もれ、車輪／シャーシの安定した分離が読めない。",
+      "duplication_smear": "全断面とviewsに広域のghost surface、壁状線、にじみがある。",
+      "isolated_streaks": "本体候補から離れた領域まで多数の線状構造が広がる。",
+      "thin_structures": "細い線は多数存在するが、本体の一貫した薄い構造として接続を確定できない。",
+      "rationale": "viewsで本体候補の外側へ広く面が散乱し、全断面に分散した壁状輪郭が残る。局所的に読める構造があっても一つのrobot bodyの外形と連続性を確立できず、背景漏れとghost surfaceを伴うmajor incoherenceとして両GateをFAILとする。",
+      "limitations": "B01との細かな優劣は確定不能。散乱構造に隠れたシャーシ、個別車輪、下面coverageは判別不能。"
+    }
+  },
+  "within_capture_comparison": {
+    "A": {
+      "geometry_coherence": {
+        "ranking_best_to_worst": [["A02"], ["A05"], ["A01"], ["A03", "A04"]],
+        "rationale": "A02はviewsと高さ別断面の形状対応が最も明瞭。A05も一つのbodyを保つが80mm外周の証拠が部分的。A01は主要bodyを保ちながら重複輪郭がある。A03/A04は広域の不整合が支配的で、同順位。"
+      },
+      "wheel_chassis_separation": {
+        "ranking_best_to_worst": [["A02", "A05"], ["A01"], ["A03", "A04"]],
+        "rationale": "A02/A05は下部と上部シャーシの境界が明瞭で同順位。A01は周辺のにじみで境界が弱い。A03/A04では安定した境界が読めない。個別車輪の分離は全候補で判定不能。"
+      },
+      "duplication_smear": {
+        "ranking_best_to_worst": [["A02"], ["A05"], ["A01"], ["A03", "A04"]],
+        "rationale": "A02は単一輪郭が最も明瞭。A05は局所的な輪郭幅があるが離れたghost wallは見えない。A01は20/50mmの二重化が明瞭。A03/A04は全断面に広域のghost surfaceがあり同順位。"
+      },
+      "isolated_streaks": {
+        "ranking_best_to_worst": [["A05"], ["A02"], ["A01"], ["A03", "A04"]],
+        "rationale": "A05の外部線は弱く局所的。A02には明瞭な独立縦線がある。A01は複数方向に外部線が残る。A03/A04は広域の線状artifactが多く同順位。"
+      },
+      "thin_structures": {
+        "ranking_best_to_worst": [["A02"], ["A05"], ["A01"], ["A03", "A04"]],
+        "rationale": "A02は薄い輪郭の高さ方向の対応と上部外周が最も読みやすい。A05は下部輪郭が整うが80mm外周は部分的。A01では細い壁が二重化。A03/A04では線の接続と帰属が不整合で同順位。"
+      }
+    },
+    "B": {
+      "geometry_coherence": {
+        "ranking_best_to_worst": [["B03"], ["B02"], ["B04"], ["B01", "B05"]],
+        "rationale": "B03は主要外形と高さ別構造が最も整合。B02は片側欠損と斜線があるが一つのbodyを保つ。B04は主要bodyを保つ一方、複数のghost surfaceがある。B01/B05は広域の不整合が支配的で同順位。"
+      },
+      "wheel_chassis_separation": {
+        "ranking_best_to_worst": [["B03"], ["B02"], ["B04"], ["B01", "B05"]],
+        "rationale": "B03の下部と上部の境界が最も明瞭。B02は片側の証拠が弱い。B04は余分な面が境界を曖昧にする。B01/B05では安定した分離が読めず同順位。個別車輪の分離は全候補で判定不能。"
+      },
+      "duplication_smear": {
+        "ranking_best_to_worst": [["B03"], ["B02"], ["B04"], ["B01", "B05"]],
+        "rationale": "B03は単一輪郭が明瞭。B02は局所的な幅と余分な線があるが明確な二重壁はない。B04は20/50mmの壁の二重化が見える。B01/B05は全断面に広域のghost surfaceがあり同順位。"
+      },
+      "isolated_streaks": {
+        "ranking_best_to_worst": [["B03"], ["B02"], ["B04"], ["B01", "B05"]],
+        "rationale": "B03は主に上方の局所的な浮遊点群。B02にはsupportへ伸びる斜線がある。B04は複数の余分な曲線と外部点を持つ。B01/B05は広域の線状artifactが支配的で同順位。"
+      },
+      "thin_structures": {
+        "ranking_best_to_worst": [["B03"], ["B02"], ["B04"], ["B01", "B05"]],
+        "rationale": "B03は主要外周と110mmの細い閉輪郭が整合。B02は片側の薄い壁が欠けるが残存辺は対応する。B04は細い壁の二重化と余分な曲線が混在。B01/B05は細い線の接続と帰属を確定できず同順位。"
+      }
+    }
+  },
+  "general_limitations": [
+    "添付20枚だけを使用した画像上の判定。方法identityの推測、外部情報の参照、A/B間のoverlayや順位比較は行っていない。",
+    "ランキングは各capture内の視覚的な相対評価。同順位は画像から安定した優劣を確定できないグループを示す。",
+    "固定された4高さ、厚さ6mmの断面はbody全体を網羅しない。断面内に点がないことだけではmissing regionと断定できない。",
+    "点密度や輪郭幅だけをPASS/FAILの根拠にしていない。local thickness p90の数値は提示されておらず評価していない。",
+    "水平断面の面状点群は実際の水平面でも生じ得るため、それだけではsmearと判定していない。ずれた複数輪郭、広域のghost surface、viewsとの整合性を併せて判断した。",
+    "色には凡例がなく、色の違いを部品identityやcoverageの証拠として扱っていない。",
+    "個別車輪の境界、遮蔽された面、薄い構造の実体、下面全体のcoverageは画像だけでは確定できない。Bの裏返しcaptureでも完全な下面coverageはINCONCLUSIVE。",
+    "数値pose placement、coverage、runtimeは評価対象外。"
+  ]
+}

@@ -1,0 +1,457 @@
+{
+ "version": "m10-10-mapanything-arkit-depth-v1",
+ "issue": 144,
+ "parent": 126,
+ "paired_reference": {
+  "lane": "M10-09 RGB + ARKit metric pose + ARKit intrinsics MapAnything Apache",
+  "issue": 142,
+  "protocol": "configs/m10-09-mapanything-arkit-intrinsics-v1.json",
+  "protocol_sha256": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+  "adapter": "scripts/m10_mapanything_intrinsics.py",
+  "adapter_sha256": "7106c4c83938f5a00d29dcc2d0062f5889dd99226c7e240c4d477a5d01a393a5",
+  "candidates": "results/m10/mapanything-arkit-intrinsics-m10-09/{canonical,evaluation}/{A,B}-{primary,rerun}",
+  "immutable": "M10-06/08/09 candidates, evaluations and renders are read only; never recomputed, rerun or re-rendered"
+ },
+ "scientific_variable": {
+  "changed": {
+   "depth_z": "absent -> raw ARKit sceneDepth (depth_raw) sampled nearest-neighbour onto the processed 518x392 pixel grid, as z-depth in meters",
+   "depth_consumption": "ignore_depth_inputs True -> False and ignore_depth_scale_inputs True -> False (is_metric_scale True already applies to the depth scale feature)"
+  },
+  "unchanged": "RGB frames/bytes/processed tensors, ARKit pose inputs and conversion, ARKit intrinsics inputs and official transform, is_metric_scale, pose/calibration flags, model/source/env, inference/precision, mask/edge/confidence output policy, candidate construction (model output geometry only), evaluator/baseline/ROI",
+  "not_supplied": [
+   "smoothedSceneDepth",
+   "confidence (raw or smoothed) as an input or filter",
+   "TSDF",
+   "accumulated LiDAR point clouds",
+   "external ray_directions",
+   "hole filling / depth completion / bilateral / temporal filtering",
+   "external scale fit"
+  ],
+  "claim_scope": "incremental effect of measured raw ARKit depth on top of pose + calibration; ARKit depth is a conditioning input, the evaluated geometry remains the MapAnything prediction"
+ },
+ "source_audit": {
+  "repository": "facebookresearch/map-anything",
+  "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+  "depth_z_shape": "preprocess_input_views_for_inference computes depth_z[..., None] * ray_directions_unit_plane (utils/inference.py:236-243): depth_z must be (B,H,W). The infer docstring says (B,H,W,1) but that shape raises RuntimeError (verified on CPU with a synthetic tensor). The adapter supplies (1,392,518) float32 per view.",
+  "z_to_along_ray": "inference.py:236-243: depth_along_ray = || depth_z * (x,y,1) || using the unit-plane rays derived from the supplied intrinsics; verified numerically on CPU: the factor is sqrt(x^2+y^2+1), 1.0 at the principal point and 1.3304 at the corners for the real processed K (a toy 300 px focal gives 1.0006). The adapter therefore passes z-depth and never pre-converts to range.",
+  "requires_calibration": "validate_input_views_for_inference (inference.py:166-175) requires intrinsics or ray_directions with depth_z; M10-09 already supplies intrinsics.",
+  "invalid_semantics": "model.py:871-1054 / utils/geometry.py:1523-1555: depth_along_ray > 0 is valid; zero is invalid; the per-view normalisation factor is the mean of positive pixels. NaN/inf is NOT masked: a single non-finite pixel makes the norm factor NaN for the whole view (verified), so the adapter maps non-finite and non-positive samples to 0.",
+  "metric_scale_encoding": "model.py:1010-1052: log(depth norm factor) is encoded by depth_scale_encoder and added only where is_metric_scale is True and depth_scale_norm_all_prob rolls False; _configure_geometric_input_config (model.py:2007-2018) sets depth_scale_norm_all_prob = 0 when ignore_depth_scale_inputs is False.",
+  "flags": "ignore_depth_inputs False -> depth_prob 1.0; ignore_depth_scale_inputs False -> depth_scale_norm_all_prob 0; sparse_depth_prob stays 0 in deterministic mode so every supplied depth view is consumed densely; overall_prob 1, dropout 0.",
+  "pose_interaction": "depth, depth-scale, ray, pose rotation, pose translation and pose-scale features are independent additive terms on the image tokens (model.py:1177-1305). The depth metric scale and the pose metric scale are separate features; nothing is rescaled by the adapter.",
+  "implicit_changes": "torch.rand draws increase by one per depth view (depth_scale_norm_all mask) but every mask probability is 0 or 1 so the outcomes are deterministic; no other input path changes. Output pts3d/depth/poses remain model predictions multiplied once by metric_scaling_factor (unchanged from M10-06/08/09).",
+  "stop_condition": "not triggered: raw depth is usable"
+ },
+ "upstream": {
+  "repository": "facebookresearch/map-anything",
+  "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+  "package_version": "1.1.4",
+  "path": "/home/mtake/src/map-anything-m10-06",
+  "license": "Apache-2.0"
+ },
+ "checkpoint": {
+  "repository": "facebook/map-anything-apache",
+  "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+  "filename": "model.safetensors",
+  "bytes": 4914062480,
+  "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201",
+  "config_sha256": "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5",
+  "license": "Apache-2.0"
+ },
+ "dino": {
+  "repository": "facebookresearch/dinov2",
+  "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+  "path": "/home/mtake/src/dinov2-m10-06",
+  "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False"
+ },
+ "environment": {
+  "path": "/home/mtake/.venvs/mapanything-m10-06",
+  "manifest": "configs/m10-mapanything-environment-v1.json",
+  "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+  "lock": "configs/m10-mapanything-requirements.txt",
+  "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
+  "python": "3.12.3",
+  "torch": "2.14.0+cu130",
+  "torchvision": "0.29.1+cu130",
+  "cuda_runtime": "13.0",
+  "uniception": "0.1.7",
+  "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP"
+ },
+ "preprocessing": {
+  "resize_mode": "fixed_mapping",
+  "resolution_set": 518,
+  "patch_size": 14,
+  "norm_type": "dinov2",
+  "stride": 1,
+  "source_wh": [
+   1920,
+   1440
+  ],
+  "resized_wh": [
+   522,
+   392
+  ],
+  "expected_network_input_hw": [
+   392,
+   518
+  ],
+  "crop_xywh": [
+   2,
+   0,
+   518,
+   392
+  ],
+  "padding": false,
+  "interpolation": "PIL LANCZOS downscale then official center crop",
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "ordering": "exact frozen M10 frame_index ascending list; validate loader count/order/dimensions fail-closed"
+ },
+ "tier": {
+  "name": "medium",
+  "frames": 32,
+  "reason": "paired ablation against M10-06 production tier; no 16/32/64 re-profiling; no fallback to 16",
+  "frame_indices": {
+   "capture-a": [
+    0,
+    15,
+    42,
+    53,
+    61,
+    70,
+    83,
+    97,
+    108,
+    115,
+    122,
+    132,
+    170,
+    185,
+    197,
+    213,
+    221,
+    227,
+    240,
+    272,
+    287,
+    304,
+    321,
+    333,
+    341,
+    347,
+    356,
+    367,
+    378,
+    385,
+    404,
+    409
+   ],
+   "capture-b": [
+    0,
+    30,
+    38,
+    45,
+    54,
+    61,
+    70,
+    75,
+    99,
+    116,
+    130,
+    151,
+    160,
+    190,
+    195,
+    203,
+    211,
+    216,
+    235,
+    247,
+    266,
+    283,
+    288,
+    297,
+    313,
+    317,
+    326,
+    335,
+    346,
+    350,
+    351,
+    360
+   ]
+  }
+ },
+ "pose_input": {
+  "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_transform (canonical ARKit c2w, row-major, translation column 3, meters, +X right/+Y up/-Z forward)",
+  "poses_sha256": {
+   "capture-a": "784857cf7b76d0e0c3dddbac87851db47346191dfdeab64754a79e36842da30e",
+   "capture-b": "f49a6d560ba28c11223eddd99123b00c5426806e125110973c7a937970b046e1"
+  },
+  "conversion": "T_mapanything = T_arkit @ diag(1,-1,-1,1) (m10_common.arkit_c2w_to_opencv_c2w); no inversion, transpose, translation normalisation, scale fit or first-frame rebase (the model rebases to view 0 internally)",
+  "tensor": "float32 (1,4,4) per view, view order = frozen frame_index ascending",
+  "worlds": "capture A and capture B ARKit worlds used independently; never mixed",
+  "validation": {
+   "every_selected_frame_has_pose": true,
+   "exact_tier_membership_and_order": true,
+   "finite_4x4": true,
+   "homogeneous_row_atol": 1e-06,
+   "rotation_orthonormal_max_abs": 0.0001,
+   "determinant_abs_minus_1_max": 0.0001,
+   "translation_finite": true,
+   "converted_camera_centres_equal_canonical_arkit_centres": "exact",
+   "single_capture_only": true
+  }
+ },
+ "intrinsics_input": {
+  "source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_intrinsics of the same record (same frame_index) that supplies camera_transform; poses_sha256 frozen as in M10-08",
+  "canonical_convention": "row-major K in pixels of the stored 1920x1440 landscape JPEG, same sensor orientation as camera_transform (docs/iphone-capture.md:116-140); M9 pixel-centre convention (col+0.5, row+0.5)",
+  "to_opencv": "K_cv = K_arkit with cx-0.5, cy-0.5 (same convention as M10-02 open3d_camera, scripts/m10_baseline.py:171-186); 0.5 px pixel-centre offset is a documented sub-pixel assumption",
+  "official_transform": "processed image, K_proc = mapanything.utils.cropping.crop_resize_if_necessary(exif_transposed RGB PIL, resolution=(518,392), intrinsics=K_cv); adapter asserts its exact numpy reproduction equals the official output and that the returned image is pixel-identical to the M10-08 no-intrinsics path",
+  "validation": {
+   "original_wh": [
+    1920,
+    1440
+   ],
+   "exif_orientation": "absent",
+   "finite": true,
+   "skew_zero": true,
+   "last_row": [
+    0,
+    0,
+    1
+   ],
+   "focal_px_range": [
+    800.0,
+    3000.0
+   ],
+   "fx_equals_fy_rel_tol": 1e-06,
+   "principal_point_fraction_range": [
+    0.4,
+    0.6
+   ],
+   "one_record_per_frame": true,
+   "single_capture_only": true
+  },
+  "tensor": "float32 (1,3,3) per view",
+  "duplicate_frames": "m10_mapanything_pose.load_arkit_poses (called first) rejects duplicate frame_index records"
+ },
+ "depth_input": {
+  "source": "results/m10/datasets/<capture>/depth/raw/<frame>.f32 (ARFrame.sceneDepth.depthMap, little-endian float32, meters, row-major, top-left origin, 256x192, z-depth along the optical axis); sha256 from the verified dataset manifest and recomputed at every run",
+  "provenance_per_frame": [
+   "frame_index == sample_index == depth file stem",
+   "depth path/hash",
+   "RGB path/hash",
+   "pose+K record hash (same poses.jsonl record)",
+   "ar_timestamp of that record",
+   "A/B separation by capture identity"
+  ],
+  "reject": [
+   "missing depth or RGB",
+   "wrong frame/sample association",
+   "dimension mismatch (not 256x192 / 1920x1440)",
+   "depth hash mismatch",
+   "A/B mixing"
+  ],
+  "coordinate_convention": "M9 (docs/iphone-capture.md): K scaled by (depth_w/rgb_w, depth_h/rgb_h); depth pixel centres (col+0.5,row+0.5); image origin top-left; same field of view as RGB (aspect ratios equal)",
+  "resampling_map": "for each processed pixel centre (col+0.5,row+0.5): x_original = (col+0.5 + crop_left + 0.5*rescale_margin_x)/scale_final (same for y), x_depth = x_original*256/1920, y_depth = y_original*192/1440; depth sample = raw[floor(y_depth), floor(x_depth)]; scale_final, rescale_margin and crop_left_top are the pinned official K-transform values (0.27222223, [0.667,1.4e-5], (2,0)); derived from the same official transform that produces the supplied K",
+  "interpolation": "nearest-neighbour (floor of the continuous coordinate); frozen before any inference; no smoothing, no interpolated metric values",
+  "invalid_handling": "non-finite or <=0 -> 0.0 (MapAnything invalid); counts recorded per frame; the frozen tier has none",
+  "confidence": "not an input, not a filter; not read by the adapter",
+  "tensor": "float32 (1,392,518) z-depth in meters per view",
+  "validation": {
+   "coordinate_derivation_vs_independent_ray_map_max_depth_px": 0.0001,
+   "z_exact": true,
+   "lateral_rel_max": 0.004,
+   "lateral_rel_basis": "half diagonal of a depth pixel (5.3 RGB px) / minimum focal (1350 px) = 0.0039; i.e. the adapter geometry stays within half a depth pixel; bound derived before running, not tuned",
+   "scope": "input-adapter validation against the M9 backprojection (m10_common.backproject); not a reconstruction-quality or tuning criterion; fail-closed per frame before inference"
+  },
+  "alignment_note": "the mapping follows the official K transform (isotropic scale_final + margin), which is what the supplied K and therefore the model rays assume; the actual PIL resampling is anisotropic (522/1920 horizontally) and differs by at most about 0.16 depth px (45 of 518 columns select a neighbouring depth pixel); rows on exact depth-pixel boundaries are decided deterministically by floating-point floor"
+ },
+ "inference": {
+  "memory_efficient_inference": true,
+  "minibatch_size": 1,
+  "use_amp": true,
+  "amp_dtype": "bf16",
+  "bf16_fallback": "forbidden",
+  "seed": 0,
+  "eval": true,
+  "inference_mode": true,
+  "cudnn_benchmark": false,
+  "tf32_matmul": true,
+  "tf32_cudnn": true,
+  "allocator": "expandable_segments:True",
+  "is_metric_scale": true,
+  "ignore_calibration_inputs": false,
+  "ignore_depth_inputs": false,
+  "ignore_pose_inputs": false,
+  "ignore_depth_scale_inputs": false,
+  "ignore_pose_scale_inputs": false,
+  "use_multiview_confidence": false,
+  "canonical_order": [
+   "capture-a/primary",
+   "capture-a/rerun",
+   "capture-b/primary",
+   "capture-b/rerun"
+  ],
+  "quality_retries": "forbidden; one primary and one rerun per capture",
+  "canonical_policy": "exactly four canonical runs; no third run; no best-of-N; no post-result setting changes"
+ },
+ "resource_smoke": {
+  "runs": "at most one; capture-a medium/32; quality-blind (resources/provenance/status only; native tensors discarded; no geometry export, evaluator, render or review)",
+  "max_reserved_gib": 10.0,
+  "max_total_gpu_mib": 11776,
+  "stop": "SAFETY_LIMIT/OOM/ERROR -> STOP, Outcome D candidate; no 16-view fallback; no memory-setting workaround"
+ },
+ "filter": {
+  "apply_mask": true,
+  "mask_edges": true,
+  "edge_normal_threshold": 5.0,
+  "edge_depth_threshold": 0.03,
+  "apply_confidence_mask": false,
+  "confidence_percentile": 10,
+  "edge_rejection": "reject = depth_edges AND normal_edges; edge_mask = NOT(reject), never OR; remove only pixels satisfying both edge conditions, exactly official",
+  "candidate": "official combined mask AND finite native pts3d",
+  "additional_cleanup": "none; no custom background/ROI filtering, subsampling or mesh",
+  "implementation": "M10-06 native_points unchanged"
+ },
+ "export": {
+  "scale_class": "METRIC_PRIOR_ASSISTED",
+  "scale_class_reason": "metric information enters through ARKit camera translations and raw ARKit depth; no new scale class; no external scale correction",
+  "coordinate_frame": "CANDIDATE_LOCAL (predicted poses in the model's view-0 reference frame)",
+  "metric_scaling_factor": "already applied inside native forward; diagnostic only; NEVER multiplied again; preserved per view",
+  "native_pose": "predicted OpenCV c2w; M10 poses.jsonl = native c2w @ diag(1,-1,-1,1) exactly as M10-06",
+  "input_pose_evidence": "per-view input ARKit c2w and converted OpenCV c2w tensors preserved outside Git next to native outputs",
+  "native_outputs": "every exposed per-view tensor preserved outside Git with dtype/shape/hash (identical to M10-06 export)",
+  "candidate_id": "<A|B>-candidate/mapanything-apache-arkit-pose-intrinsics-depth/medium/<primary|rerun>",
+  "input_calibration_evidence": "per-view original ARKit K, OpenCV K and processed K preserved outside Git next to native outputs",
+  "input_depth_evidence": "per-view processed depth_z preserved outside Git next to native outputs; compact statistics tracked",
+  "candidate_construction": "unchanged official native output: apply_mask AND finite pts3d; ARKit depth points are never added or substituted"
+ },
+ "evaluation": {
+  "evaluator": "scripts/m10_evaluate.py unchanged",
+  "baseline": "configs/m10-gate3-baselines-v1.json unchanged",
+  "placement": "existing METRIC_* rigid Kabsch from camera centres; scale-free fit diagnostic/Gate2 only; no free-scale correction",
+  "gates": "Gate1-4 required point-geometry gates; Gate5 N/A: no mesh (not PASS)",
+  "roi": "same frozen per-capture ROI",
+  "renders": "evaluator deterministic renders",
+  "known_asymmetry": "pose-consuming lanes can obtain small centre residuals by construction (contract lines 79-82); numeric Gate2 pose RMS PASS alone is not evidence of repaired geometry"
+ },
+ "paired_diagnostics": {
+  "against": "immutable M10-09 primary result.json/run_log.json per capture (M10-08 and M10-06 as context)",
+  "fields": [
+   "pose_alignment_rms_m",
+   "scale_free_fitted_scale",
+   "registered/input views",
+   "sector_coverage_fraction",
+   "largest_component_fraction",
+   "isolated_voxel_fraction",
+   "metric_scaling_factor",
+   "wall_clock_s",
+   "inference_s",
+   "peak_reserved_gib",
+   "peak_total_gpu_used_mib",
+   "predicted vs supplied processed focal/principal point",
+   "predicted depth vs supplied conditioning depth (relative difference median/p90)",
+   "input depth coverage (valid/invalid fraction, range percentiles)"
+  ],
+  "qualitative_from_blind_review": [
+   "wheel/chassis separation",
+   "ghost surfaces / duplication / smear",
+   "isolated streaks",
+   "thin-structure coherence",
+   "geometry coherence"
+  ],
+  "diagnostics_only": "input-depth coverage and predicted-depth behaviour are not gates and are not used for tuning"
+ },
+ "reproducibility": {
+  "preferred": "byte-identical native arrays, poses and dense.ply",
+  "fallback": "M10-06 compare_native bounds unchanged: depth relative p99 <= 1e-3, camera centre <= 1e-3 m, rotation <= 0.1 deg, bounds <= 1e-3 m, identical point count; identical Gate decisions",
+  "tolerance_change": "none"
+ },
+ "blind_review": {
+  "candidates_per_capture": [
+   "M10-10 primary",
+   "M10-09 primary (existing renders)",
+   "M10-08 primary (existing renders)",
+   "M10-02 full L0",
+   "M10-02 full L1"
+  ],
+  "context_exclusion": "M10-06 is omitted: the frozen review design does not require it and the set is not grown unnecessarily",
+  "sheets": "views (overview, top, front_pos_z, back_neg_z, side_pos_x, side_neg_x) + slices (020, 050, 080, 110 mm) per anonymous code; random code order per capture; mapping hash committed before review, mapping file gitignored until reveal",
+  "reviewer": "fresh independent CLI session; only anonymous PNGs + fixed rubric; not told which MapAnything candidate received depth, calibration or pose, that an ablation exists, prior identities or the hypothesis",
+  "rubric": "M10-09 rubric unchanged (Gate2/Gate4 + within-capture comparison incl. thin structures)",
+  "freeze": "anonymous verdict committed before identity reveal",
+  "mapping_commitment": "SHA-256 of mapping plus 128-bit nonce; nonce disclosed at reveal",
+  "known_limitation": "MapAnything candidates share a model family. The Gate3 coverage baseline and L0 come from the same raw ARKit LiDAR depth that M10-10 uses as conditioning input (gate3-baselines arkit-lidar-raw; m10_evaluate.py Gate3), and L1 is a TSDF of the same sensor: Gate3 coverage and visual similarity to L0/L1 are therefore not independent evidence for M10-10 and no superiority over L0/L1 is claimed; outcomes A-C are decided only by the same-session M10-10 vs M10-09 comparison and the required gates"
+ },
+ "hypotheses": {
+  "H1": "the remaining ghost/smear is materially caused by inaccurate learned dense depth / point geometry; measured ARKit depth conditioning should improve the geometry",
+  "H0": "even with pose + calibration + measured depth the MapAnything architecture does not produce coherent geometry for this target at 518x392 and this domain",
+  "interpretation_rule": "H1 strongly supported only by actual geometry improvement over M10-09 in the same blind session (blind Gate2/Gate4 improvement, fewer ghost surfaces, restored wheel/chassis separation, better thin-structure coherence); better numeric depth or pose diagnostics alone are insufficient; improvement judged against a differing M10-09 verdict from another session is not used",
+  "if_coherent": "M10-10 coherent while M10-09 incoherent: strong evidence that measured depth materially repairs the learned reconstruction and that dense depth/point prediction was a major remaining failure source",
+  "if_still_failing": "M10-10 still failing Gate2/4: do not stack more priors automatically; reconsider the reconstruction architecture rather than tuning this lane"
+ },
+ "outcomes": {
+  "A": "both captures pass Gate1, numeric Gate2, blind Gate2 coherence, Gate3 and blind Gate4, AND in the same blind session M10-10 is ranked above M10-09 on geometry coherence in both captures",
+  "B": "not A, and in at least one capture: (M10-10 passes all required gates and the same session ranks M10-10 not below M10-09 on geometry coherence), OR the same blind session gives M10-10 Gate2 coherence PASS while M10-09 is not PASS, OR the same session ranks M10-10 strictly above M10-09 on both geometry coherence and duplication/smear; B is partial evidence only, does not by itself confirm H1, and is reported with per-gate failures",
+  "C": "neither A nor B: measured depth conditioning does not repair required geometry; if the same session ranks M10-10 below M10-09 on geometry coherence in both captures it is reported as C (regression)",
+  "D": "valid reproducible execution cannot be completed (environment, resource, semantics or reproducibility blocker)",
+  "same_session_rule": "all M10-09 vs M10-10 comparisons use the verdicts of the single frozen M10-10 blind session; if that session's M10-09 Gate2/Gate4 verdict differs from M10-09's own frozen verdict it is recorded as reviewer inconsistency and does not change M10-09's outcome",
+  "precedence_and_ties": "D is evaluated first (no A/B/C without a valid reproducible execution); 'ranked above' means a strictly better position or group in the reviewer's within-capture ranking, tied positions/groups are 'not above' and 'not below'",
+  "per_capture_regression": "for every capture where the same session ranks M10-10 below M10-09 on geometry coherence, the regression is reported explicitly regardless of the outcome letter (a mixed result, improvement in one capture and regression in the other, is reported as such)",
+  "after_any_outcome": "no automatic tuning; no smoothed-depth or confidence variant inside #144",
+  "next_step": "A: M10 has enough evidence to move toward a practical sensor-fusion reconstruction architecture rather than another MapAnything ablation. B/C: do not create another MapAnything conditioning ablation automatically; return to the Roadmap for an architecture-level decision"
+ },
+ "reviews": [
+  "depth / calibration / coordinate semantics",
+  "paired-ablation fairness / leakage",
+  "reproducibility / artifact safety",
+  "protocol integrity: Is raw ARKit sceneDepth the only new scientific information relative to M10-09?"
+ ],
+ "artifacts": {
+  "never_commit": [
+   "RGB",
+   "raw/smoothed depth arrays",
+   "confidence arrays",
+   "checkpoint",
+   "native tensors",
+   "point clouds",
+   "renders",
+   "blind mapping before reveal"
+  ],
+  "track": [
+   "protocol",
+   "adapter",
+   "tests",
+   "compact hashes/statistics",
+   "evaluation evidence",
+   "review evidence",
+   "docs"
+  ]
+ },
+ "frozen_hashes": {
+  "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+  "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+  "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+  "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "configs/m10-06-mapanything-apache-v1.json": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+  "scripts/m10_mapanything.py": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+  "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+  "configs/m10-mapanything-environment-v1.json": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+  "configs/m10-mapanything-requirements.txt": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
+  "configs/m10-08-mapanything-arkit-pose-v1.json": "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e",
+  "scripts/m10_mapanything_pose.py": "c5a3b34358485096d16261bd17edbaa1abf2d72f27d17b5b1a89c0575ba52d17",
+  "docs/iphone-capture.md": "0a9bbeb1fdebc9f225edba8ee0c4b92f95c9a01e1376797517881d6adee29972",
+  "configs/m10-09-mapanything-arkit-intrinsics-v1.json": "57a71039b069a1699665a19d1034b1cfd2987ed0cc083d0d213d4145b71ea965",
+  "scripts/m10_mapanything_intrinsics.py": "7106c4c83938f5a00d29dcc2d0062f5889dd99226c7e240c4d477a5d01a393a5"
+ }
+}

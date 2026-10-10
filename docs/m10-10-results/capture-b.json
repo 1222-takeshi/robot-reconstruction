@@ -1,0 +1,201 @@
+{
+ "issue": 144,
+ "capture": "capture-b",
+ "candidate_id": "B-candidate/mapanything-apache-arkit-pose-intrinsics-depth/medium/primary",
+ "scale_class": "METRIC_PRIOR_ASSISTED",
+ "coordinate_frame": "CANDIDATE_LOCAL",
+ "result_sha256": "d73c8d45dc09196afeba41e2f3d5f2a0dcbfe62f02db97f6e45dee18c79d0aa1",
+ "candidate_manifest_sha256": "f17ffd316dd7bd42589dc72c22b39aaf91056e74f7480f715fef0972d2983044",
+ "execution_commit": "98932476b99713ea278c60b114f46a0bf484bb90",
+ "adapter_sha256": "8c4ee0fd95a43840a8150e2572cd16c2da3ef27d99930af86a1577819350f8e6",
+ "protocol_sha256": "19203c5a257638ea739f636bbbc8407db70a62bd8cb43a04719d3cfd97427b3c",
+ "processed_rgb_sha256": "6bc1264ee0c49694a38475a75036d18698c7721419cb0ec27483caedc557deea",
+ "input_pose_sha256": {
+  "arkit": "8b9c8ea276ecd8b5b75f9515b3a7ced6c9dfab39c04433ca818c32ff33af6a8c",
+  "opencv": "1513142ac93f632f54f53e9ae2a830cfc79f2f15f40fde901f0d6d58e632c8d9"
+ },
+ "input_intrinsics_sha256": {
+  "arkit": "a13f55ed89d1544d50ed5924189a0d26ec8664229a84b405acbe791b174a89eb",
+  "processed": "3b7f60060939d2a828d1257cfd671de497b6f1438e54ae5fc840f2fd70441068"
+ },
+ "depth_summary": {
+  "invalid_fraction": 0.0,
+  "percentiles_m": {
+   "1": 0.1160888671875,
+   "25": 0.33349609375,
+   "5": 0.166259765625,
+   "50": 0.78662109375,
+   "75": 1.09375,
+   "95": 1.6220703125,
+   "99": 2.015625
+  },
+  "range_m": [
+   0.0748291015625,
+   2.97265625
+  ],
+  "sampled_depth_sha256": "d6a6c7bba9ebffa158219e291110723857dcc918605dde1fec8f192427c763f6",
+  "valid_fraction": 1.0
+ },
+ "retained_points": 6108526,
+ "metric_scaling_factor_per_view_unique": [
+  0.533660352230072
+ ],
+ "evaluation_frame": {
+  "fitted_scale": 1.0,
+  "method": "kabsch rigid",
+  "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+  "paired_cameras": 32,
+  "pose_alignment_rms_m": 0.012624,
+  "rotation_residual_deg_median": 0.641,
+  "scale_free_fitted_scale": 0.963525667
+ },
+ "metrics": {
+  "dense_points_count": 6108526,
+  "density_comparable": true,
+  "finite_points": 6108526,
+  "geometry_source": "dense_points",
+  "mesh": {
+   "unavailable": "no mesh artifact"
+  },
+  "nonfinite_points": 0,
+  "robot_band": {
+   "azimuth_coverage_fraction": 1.0,
+   "component_count": 8,
+   "isolated_voxel_fraction": 0.001298,
+   "largest_component_fraction": 0.99464,
+   "normalized_voxel_count": 23881,
+   "occupied_voxels": {
+    "0.005": 23881,
+    "0.01": 4675
+   },
+   "raw_density": {
+    "local_thickness_mm_p50_p90": [
+     1.3559,
+     2.4132
+    ],
+    "noise_voxels": 3743,
+    "points_per_voxel_p10_p50_p90": [
+     3.0,
+     69.0,
+     589.2000000000007
+    ]
+   },
+   "robust_extent_m_p1_p99": [
+    0.293612,
+    0.117504,
+    0.258738
+   ],
+   "sector_coverage_fraction": 0.865741,
+   "significant_component_count": 1
+  },
+  "robot_band_points": 935721,
+  "roi_point_fraction": 0.340128,
+  "roi_points": 2077682
+ },
+ "renders": {
+  "back_neg_z.png": "8377cd50acd95869d095958b85c61ed33863bd1e5c2cac57a4b38e4223e9338e",
+  "front_pos_z.png": "c56eafe8f44a4e46fe2dd2e41bcc4d79af1faddcd111f5f2c3fe99caa1ef23de",
+  "overview.png": "420b822e3391a45f78c1118a5b3dd70faeb3f676b489d87904869bcdf23323c5",
+  "side_neg_x.png": "13d74f3d9e19e3511e197c953b67bb0b953f894aad884fae9dacad587214c242",
+  "side_pos_x.png": "345e2c376bcf3b74f41d18364f6dc6d5a4c0e0a4a4dad26f5fc63bffc107315d",
+  "slice_020mm.png": "0929a818699dcd79eecd04f859c8ca697b6926804052229d01cf973ec8c83cb9",
+  "slice_050mm.png": "82e458d5d79cb3ace70140a0a147c5f2116944dd1c3be1c4429c5ca56e705b07",
+  "slice_080mm.png": "7b7efc105ac782062f4fc0f78b97a794c0bb04f25a4723a8def674f4da306216",
+  "slice_110mm.png": "01c4df91cf03fbed609bf412af24bc770044d0a298828bca35ee8e4a57ee2b55",
+  "top.png": "d015af326cfa1e53953f4767a7a6dc63dc51cb29cd27db3ea1c98b3f412da3f5"
+ },
+ "runtime": {
+  "checkpoint_model_load_s": 11.03033590099949,
+  "dtype": "bf16 autocast; official heads disable autocast",
+  "geometry_export_s": 1.8482326320008724,
+  "inference_s": 6.254343474000052,
+  "input_frames": 32,
+  "input_hw": [
+   392,
+   518
+  ],
+  "native_dtypes": {
+   "cam_quats": "torch.float32",
+   "cam_trans": "torch.float32",
+   "camera_poses": "torch.float32",
+   "conf": "torch.float32",
+   "depth_along_ray": "torch.float32",
+   "depth_z": "torch.float32",
+   "img_no_norm": "torch.float32",
+   "intrinsics": "torch.float32",
+   "mask": "torch.bool",
+   "metric_scaling_factor": "torch.float32",
+   "non_ambiguous_mask": "torch.bool",
+   "non_ambiguous_mask_logits": "torch.float32",
+   "pts3d": "torch.float32",
+   "pts3d_cam": "torch.float32",
+   "ray_directions": "torch.float32"
+  },
+  "peak_allocated_gib": 7.511754989624023,
+  "peak_cpu_rss_mb": 10223.05859375,
+  "peak_reserved_gib": 7.94140625,
+  "peak_total_gpu_used_mib": 9264.0,
+  "preprocessing_s": 3.4611988229989947,
+  "tf32_cudnn": true,
+  "tf32_matmul": true,
+  "torch": "2.14.0+cu130",
+  "wall_clock_s": 22.595241822997195
+ },
+ "paired_diagnostics_vs_m10_09": {
+  "capture": "capture-b",
+  "m10_09": {
+   "candidate_id": "B-candidate/mapanything-apache-arkit-pose-intrinsics/medium/primary",
+   "inference_s": 6.274019452976063,
+   "input_views": 32,
+   "isolated_voxel_fraction": 0.006364,
+   "largest_component_fraction": 0.998414,
+   "metric_scaling_factor": {
+    "max": 0.3530726730823517,
+    "min": 0.3530726730823517,
+    "unique": 1
+   },
+   "peak_reserved_gib": 7.892578125,
+   "peak_total_gpu_used_mib": 9571.0,
+   "pose_alignment_rms_m": 0.073856,
+   "registered_views": 32,
+   "roi_points": 953291,
+   "rotation_residual_deg_median": 2.326,
+   "scale_class": "METRIC_PRIOR_ASSISTED",
+   "scale_free_fitted_scale": 1.280334911,
+   "sector_coverage_fraction": 0.972222,
+   "wall_clock_s": 21.824996301002102
+  },
+  "m10_10": {
+   "candidate_id": "B-candidate/mapanything-apache-arkit-pose-intrinsics-depth/medium/primary",
+   "inference_s": 6.254343474000052,
+   "input_views": 32,
+   "isolated_voxel_fraction": 0.001298,
+   "largest_component_fraction": 0.99464,
+   "metric_scaling_factor": {
+    "max": 0.533660352230072,
+    "min": 0.533660352230072,
+    "unique": 1
+   },
+   "peak_reserved_gib": 7.94140625,
+   "peak_total_gpu_used_mib": 9264.0,
+   "pose_alignment_rms_m": 0.012624,
+   "registered_views": 32,
+   "roi_points": 2077682,
+   "rotation_residual_deg_median": 0.641,
+   "scale_class": "METRIC_PRIOR_ASSISTED",
+   "scale_free_fitted_scale": 0.963525667,
+   "sector_coverage_fraction": 0.865741,
+   "wall_clock_s": 22.595241822997195
+  }
+ },
+ "predicted_depth_vs_supplied_depth": {
+  "relative_abs_diff_median": 0.02752821519970894,
+  "relative_abs_diff_p90": 0.044937342405319214,
+  "views": 32
+ },
+ "learned_calibration": {
+  "predicted_fx_median": 388.1810607910156,
+  "predicted_over_supplied_fx_median": 1.0350338293297439,
+  "views": 32
+ }
+}

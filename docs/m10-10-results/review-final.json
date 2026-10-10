@@ -1,0 +1,51 @@
+{
+ "stage": "final independent read-only review after results",
+ "reviewers": [
+  {
+   "perspectives": "depth/calibration/coordinate semantics + paired-ablation fairness/leakage/claims (strongest model)",
+   "blocking": 0,
+   "important": 1,
+   "minor": 3,
+   "important_findings": [
+    {
+     "finding": "depth conditioning also supplies metric depth scale; the README stated that dense depth prediction was a main factor without noting this confound",
+     "disposition": "fixed: claim weakened to 'suggests', confound added to the hypothesis assessment, limitations and final-gates; Outcome B unchanged"
+    }
+   ],
+   "minor_dispositions": [
+    "README range statement now says the range is of the sampled processed-grid depth; raw source has no invalid values",
+    "row-direction boundary effect (4/392 rows, 3.5e-6 px) documented",
+    "predicted-vs-input depth difference moved from observation to measurement"
+   ]
+  },
+  {
+   "perspectives": "reproducibility / artifact safety / resources",
+   "blocking": 0,
+   "important": 0,
+   "minor": 2,
+   "minor_dispositions": [
+    "peak CPU RAM about 10.2 GB has no frozen limit; noted only",
+    "gate_decisions field in reproducibility comparator output remains the M10-06 placeholder string; gates are decided separately in final-gates.json"
+   ]
+  },
+  {
+   "perspectives": "protocol integrity",
+   "question": "Is raw ARKit sceneDepth the only new scientific information relative to M10-09?",
+   "answer": "Yes (depth_z plus the two depth ignore flags needed to consume it; the depth metric-scale feature is part of that conditioning)",
+   "blocking": 0,
+   "important": 0,
+   "minor": 4,
+   "minor_dispositions": [
+    "M10-09 immutability rests on mtime/hash because results/ is git-ignored",
+    "Gate3 baseline shares the LiDAR sensor (documented)",
+    "single blind review run; context candidate verdicts vary across sessions (documented)",
+    "claims limited to M10-10 above M10-09 on coherence (partial support)"
+   ]
+  }
+ ],
+ "totals_after_fixes": {
+  "blocking": 0,
+  "important": 0,
+  "note": "single IMPORTANT was documentation-only and fixed; no scientific rerun, setting change or verdict change"
+ }
+}
