@@ -1,0 +1,21 @@
+{
+ "derive_commit": "aba64e63ea0585cdf721c6223879f331f51c9cc2",
+ "derive_script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+ "derive_worktree_clean": true,
+ "policy_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+ "policy_commit_time": "2026-10-11T02:14:59+09:00",
+ "validate_started_utc": "2026-10-10T17:15:01.133025+00:00",
+ "validate_execution": {
+  "git_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+  "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+  "worktree_clean": true
+ },
+ "reproduce_execution": {
+  "git_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+  "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+  "worktree_clean": true
+ },
+ "statement": "derive commit < policy commit < validate start; the HELD-OUT views were read only by `validate` (and by the later `reproduce`), after the policy was committed",
+ "policy_sha256": "66bdb8e9c43eec67adc24aba61b4086c4cdeac6d973081eff5a8465b242243be",
+ "protocol_sha256": "6b202f22dd7a9a7de1f4f06ca24bee97e9345068659c8e5d7ae53bc0a38f1d1d"
+}
