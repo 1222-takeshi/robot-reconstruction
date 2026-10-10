@@ -1,0 +1,70 @@
+{
+ "issue": 147,
+ "protocol_sha256": "2131c9c4bdfc13b3fbb55ffc626ac15513e0186ea77f65eeffdaa06341ea2f96",
+ "captures": {
+  "A": {
+   "capture": "capture-a",
+   "type": "Sim(3), camera centres COLMAP -> ARKit world, FIT frames only",
+   "scale": 0.09280083965408806,
+   "rotation": [
+    [
+     0.7479672195056281,
+     -0.20432243951665888,
+     -0.6315040611547803
+    ],
+    [
+     -0.6083855433367028,
+     0.1693218451705325,
+     -0.7753690369152945
+    ],
+    [
+     0.2653527260156276,
+     0.9641485639972749,
+     0.0023403713525422987
+    ]
+   ],
+   "translation_m": [
+    0.008003264805358611,
+    -0.21027535585830667,
+    -0.3719313295119445
+   ],
+   "determinant": 0.9999999999999999,
+   "fit_frames": 48,
+   "held_out_frames": 16,
+   "scale_class_after": "METRIC_PRIOR_ASSISTED",
+   "coordinate_frame_after": "ARKIT_WORLD"
+  },
+  "B": {
+   "capture": "capture-b",
+   "type": "Sim(3), camera centres COLMAP -> ARKit world, FIT frames only",
+   "scale": 0.08481625012248069,
+   "rotation": [
+    [
+     -0.811951786868411,
+     -0.1148554025691752,
+     0.5723133165512289
+    ],
+    [
+     -0.576129039083091,
+     0.3153342632072424,
+     -0.7540819801405815
+    ],
+    [
+     -0.09385960859916775,
+     -0.9420045323395313,
+     -0.32220775118763484
+    ]
+   ],
+   "translation_m": [
+    0.02008207307580703,
+    -0.1799355641141437,
+    -0.4004134089258194
+   ],
+   "determinant": 1.0000000000000007,
+   "fit_frames": 47,
+   "held_out_frames": 15,
+   "scale_class_after": "METRIC_PRIOR_ASSISTED",
+   "coordinate_frame_after": "ARKIT_WORLD"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "issue": 147,
+  "pytest_m11": {
+    "command": ".venv-m10/bin/python -m pytest -q tests/test_m11_metricize.py",
+    "result": "17 passed"
+  },
+  "pytest_m10_m11": {
+    "command": ".venv-m10/bin/python -m pytest -q tests/test_m10_*.py tests/test_m11_metricize.py",
+    "result": "189 passed, 8 skipped"
+  },
+  "ruff": "ruff check / ruff format --check on scripts/m11_metricize.py tests/test_m11_metricize.py: PASS",
+  "git_diff_check": "PASS",
+  "frozen_files_untouched": "git diff origin/main...HEAD is empty for scripts/m10_*.py, configs/m10-*.json, docs/m10-*; M10-07 canonical outputs are read only and pinned by sha256",
+  "end_to_end_test": "a synthetic capture runs the complete metricize path (PLY read/transform/write, depth validation, placement stability, candidate/evidence files, rerun byte identity) and asserts every key that capture_pass consumes; added after the attempt-1 operational defect",
+  "root_pytest": "not run in this Issue; earlier root runs have a known untracked MapAnything failure that is not a regression of this PR; not reported as full pytest PASS"
+}
