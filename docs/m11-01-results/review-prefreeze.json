@@ -1,0 +1,15 @@
+{
+ "stage": "pre-freeze, before any held-out residual or metricized geometry was computed",
+ "orchestration": "implemented by the main (orchestrator) session; reviewed by independent read-only reviewers; Opus for the protocol-freeze integrity review per the team policy",
+ "design_time_knowledge": "ARKit camera centres (split design only) and the M10-07 all-camera placement statistics (disclosed in the protocol); no FIT-only held-out residual, no metricized geometry, no depth comparison existed",
+ "rounds": [
+  {"reviewer": "Opus (coordinate/Sim(3) semantics + fit-vs-held-out fairness + protocol integrity)", "blocking": 0, "important": 2,
+   "verified": "the only canonical estimator path is fit_sim3 via fit_from_frames on FIT frames; fold/block/placement fits are validation only; split offset 2 is the only offset that never holds out an endpoint in both captures (B registered 62/64); coordinate and rotation composition, Umeyama reflection handling, M9 pixel-centre projection/back-projection and the evaluator identity placement for ARKIT_WORLD are consistent; residuals had not been computed",
+   "important": [
+    {"finding": "decision flow (evaluator run, rerun byte comparison, evaluator requirements, capture pass, outcome) was not frozen code; script identity was not recorded", "disposition": "fixed: evaluate and decide subcommands, procedure in the protocol, script sha256 + git commit + clean-worktree recorded and cross-checked (mismatch or missing evidence -> Outcome D)"},
+    {"finding": "depth thresholds measured accuracy rather than gross contradiction and had no basis", "disposition": "fixed before freeze, sized without metricized data: median_abs 0.03 m, fraction within 5 cm >= 0.6, |signed median| <= 0.03 m, with an explicit basis"}],
+   "minor_dispositions": ["HELD_OUT_FAILED now persists metrics.json (evidence for Outcome C)", "zero held-out pairs fails the criterion instead of raising", "trivially-passing checks (azimuth, evaluator scale-free, placement stability) labelled non-independent", "fold criteria described as required (offsets 0 and 3 hold out an endpoint: stricter)", "unused depth_validation argument removed"]},
+  {"reviewer": "re-review of the fixes", "blocking": 0, "important": 0, "minor": 3,
+   "minor_dispositions": ["worktree-clean check and primary/rerun/decider identity cross-check added", "missing evidence handled as Outcome D with decision.json still written"]}
+ ]
+}

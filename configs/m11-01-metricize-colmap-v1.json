@@ -1,0 +1,225 @@
+{
+ "version": "m11-01-metricize-colmap-v1",
+ "issue": 147,
+ "parent": 146,
+ "question": "Can the frozen M10-07 COLMAP reconstruction be transformed into the matching ARKit metric world using ONLY exact same-frame camera-centre correspondences, validated on held-out cameras?",
+ "design_time_knowledge_disclosure": "Before this protocol was frozen the following were known: (a) ARKit camera centres of the registered frames (split design only: azimuth coverage, trajectory extent, endpoint rule); (b) the M10-07 evaluation placed COLMAP with an all-camera Umeyama fit (pose RMS 0.004228 m / 0.011842 m, median rotation residual 0.4607 deg / 0.6209 deg, scale 0.0928 / 0.0849 for A / B) and reported ROI metrics. No held-out residual of a FIT-only transform and no metricized geometry had been computed or inspected. Thresholds below follow the M10 contract bounds (5 cm centre bound) and physical reasoning, with margin over the known all-camera statistics, and are not tuned.",
+ "inputs": {
+  "m10_07_canonical_root": "results/m10/colmap-m10-07/canonical",
+  "use": "primary role; rerun artifacts must be byte-identical for poses, dense and sparse geometry",
+  "immutable": "M10-07 artifacts, evaluations and renders are read only; no new COLMAP reconstruction",
+  "arkit_source": "results/m10/datasets/<capture>/poses/poses.jsonl camera_transform (frozen poses_sha256); frames matched by frame_index == sample_index == COLMAP image stem; RGB sha256 of the COLMAP input must equal the ARKit capture manifest",
+  "captures": {
+   "A": {
+    "candidate": "b1674fb1c5b7f473a2b7ebceab5bb1b34699821bdf0872586b125cdc3778a275",
+    "poses": "5608d2d11d8faaa337d46317af5bfb8561fbe7e57e432dcddecb8485168eb821",
+    "dense": "41fc0ad20313b88a760b83bd9591f4c442ab3f3babcad191901d2089dd68891f",
+    "sparse": "3eff2b41ea9ce90a01dcd93ad84d8a21361cdccd502d538e5192403df374e8c0",
+    "input": "388e4b79cb6ce580419e2daf3024e5a4e7fe2a31b8ddb7b56ba33140d2875c79",
+    "tier_frames": 64,
+    "registered_frames": 64,
+    "m10_07_result_sha256": "5acc1932bae45419917536b087026e9c1768779d40aef5dc38294967a39c83eb"
+   },
+   "B": {
+    "candidate": "9b71200d4ad1260779e741c766d442eeb0a51df1566b5cc2aee7770b0a1d77ab",
+    "poses": "f48aba7c6b510a6366b4cb09c7e8142ea5f2526b0005c03e3122a6615993f775",
+    "dense": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8",
+    "sparse": "9497c55291ae8b12b2c0d4b5f5271e94d0b82b66e77f9faa0302fd5ed93b95e7",
+    "input": "5a494697e07597d3e055fbcfcabec14d9d56561bd2b2a08ec0d839b60b937317",
+    "tier_frames": 64,
+    "registered_frames": 62,
+    "m10_07_result_sha256": "6a3e2fd3b4afe6135987d564f8e632e6b84434f4e93b4462ab352b859a81725b"
+   }
+  }
+ },
+ "forbidden": [
+  "LiDAR / TSDF / depth geometry for fitting or tuning",
+  "ICP or mesh alignment",
+  "manual correspondences",
+  "robot/background image features",
+  "physical measurements",
+  "RANSAC or post-hoc outlier removal",
+  "selecting the split, thresholds or transform after seeing residuals",
+  "A-to-B registration",
+  "cropping or removing surfaces by sensor agreement"
+ ],
+ "split": {
+  "rule": "time-ordered registered frame_index list; HELD-OUT = positions p with p % period == held_out_offset; FIT = all others",
+  "period": 4,
+  "held_out_offset": 2,
+  "reason": "periodic rule distributes held-out cameras along the whole orbit; offset 2 is the only offset that never holds out the first or last registered frame in both captures (a position-structure argument, chosen before any residual was computed)",
+  "never_held_out": "first and last registered frames (code fails closed)",
+  "registered_frames_note": "B registered 62 of 64 tier frames; the split is over the registered frames only"
+ },
+ "transform": {
+  "type": "Sim(3)",
+  "estimator": "scripts/m10_common.similarity_fit(with_scale=True): deterministic Umeyama on FIT camera centres only",
+  "requirements": [
+   "scale > 0",
+   "det(R) = +1 and R orthonormal",
+   "no RANSAC",
+   "no geometry-based refinement",
+   "no outlier removal"
+  ],
+  "apply": "p' = s R p + t on sparse and dense points; camera c2w' = [R R_c | s R c + t] (no scale in rotation); applied only after the held-out trajectory criteria pass; geometry is written as float32 xyz (colours and normals are not carried into the evidence artifact)",
+  "scale_class": "METRIC_PRIOR_ASSISTED",
+  "coordinate_frame": "ARKIT_WORLD",
+  "not_native_metric": "metric information enters only through the ARKit camera trajectory"
+ },
+ "criteria": {
+  "translation_m": {
+   "median_max": 0.02,
+   "p90_max": 0.03,
+   "max_max": 0.05,
+   "basis": "max = M10 contract 5 cm centre bound; others are margins over the known all-camera RMS of 4-12 mm"
+  },
+  "orientation_deg": {
+   "median_max": 2.0,
+   "p90_max": 5.0,
+   "basis": "after applying the fitted Sim(3) rotation; margin over the known all-camera median 0.46-0.62 deg"
+  },
+  "shape": {
+   "min_pair_separation_m": 0.3,
+   "median_max": 0.03,
+   "p90_max": 0.08,
+   "basis": "relative error of held-out pairwise camera distances (ARKit separation >= 0.3 m) after the transform; trajectory extent is about 0.8 m"
+  },
+  "azimuth": {
+   "sector_deg": 30,
+   "held_out_sectors_min": 9,
+   "basis": "held-out ARKit centres must cover the orbit (9 of 12 sectors); computed from ARKit centres only"
+  },
+  "folds": {
+   "scale_relative_deviation_max": 0.015,
+   "translation_median_max": 0.02,
+   "translation_p90_max": 0.04,
+   "basis": "each periodic offset 0-3 as the held-out fold; scale stability and held-out residuals are REQUIRED criteria (offsets 0 and 3 hold out an endpoint, which makes them an extrapolation test and only makes the criterion stricter); folds are never used to select or alter the canonical transform"
+  }
+ },
+ "diagnostics": {
+  "blocks": 4,
+  "note": "leave-one-contiguous-block-out extrapolation stress test; reported only, no pass criterion"
+ },
+ "validation": {
+  "evidence_independence": "ARKit depth, L0 and L1 come from the same LiDAR sensor and are not independent evidence; they are never used for fitting and are not counted as independent checks",
+  "depth": {
+   "cameras": "HELD-OUT cameras only",
+   "method": "metricized dense points inside the frozen M10 ROI are projected with the ARKit pose and K (M9 convention, depth resolution, floor of the continuous coordinate); per-cell z-buffer minimum is compared with the raw ARKit depth of the same cell, restricted to cells whose ARKit back-projected point is also inside the ROI",
+   "minimum_z_m": 0.05,
+   "within_m": [
+    0.01,
+    0.02,
+    0.05
+   ],
+   "required_within_m": 0.05,
+   "required_fraction": 0.6,
+   "median_abs_max_m": 0.03,
+   "bias_max_m": 0.03,
+   "role": "gross-contradiction check, not an accuracy claim",
+   "basis": "gross-contradiction sizing: ARKit LiDAR depth noise and mixed edge pixels are about 1-2 cm, the COLMAP z-buffer minimum is biased toward floaters, and no confidence filter is used; the bounds are 1.5-3x that combined error so that only a systematic misplacement of about 3 cm or more (roughly 10 percent of the 0.3 m robot) fails; this is not an accuracy claim; sized before any metricized geometry or depth comparison was computed"
+  },
+  "evaluator": {
+   "command": "scripts/m10_evaluate.py evaluate (unchanged) on the metricized candidate (ARKIT_WORLD / METRIC_PRIOR_ASSISTED, identity placement)",
+   "require": {
+    "gate2_numeric": "pose RMS (all cameras, FIT + HELD-OUT mixed) <= 0.05 m and |scale-free scale - 1| <= 0.05 and largest component >= 0.5 (frozen Gate 2 numeric rules)",
+    "gate3_numeric_note": "registered views >= 90 percent and sector coverage >= 0.8 x pinned L0 are reported; the L0 baseline shares the LiDAR sensor",
+    "m10_07_consistency": {
+     "largest_component_abs_diff_max": 0.05,
+     "sector_coverage_abs_diff_max": 0.05,
+     "roi_points_ratio_range": [
+      0.9,
+      1.1
+     ],
+     "local_thickness_p90_ratio_range": [
+      0.8,
+      1.25
+     ],
+     "basis": "the transform is a similarity of a rigid scene, so ROI metrics must stay close to the M10-07 all-camera placement; large changes would indicate duplication or a bad placement"
+    }
+   },
+   "renders": "deterministic evaluator renders (views and slices) are produced and hashed for the record; no blind review is run in M11-01"
+  },
+  "placement_stability": {
+   "statement": "p99 displacement of dense ROI points between the canonical FIT-only Sim(3) and the all-camera Umeyama placement of M10-07 (validation only) is at most 0.02 m",
+   "p99_max_m": 0.02
+  },
+  "non_independent_checks": [
+   "azimuth coverage is fixed by ARKit centres before any fit and only checks the split design",
+   "evaluator gate2 scale-free scale is close to 1 by construction because 3/4 of the cameras are FIT cameras",
+   "placement stability compares with an all-camera fit that contains the FIT cameras, which dilutes the difference",
+   "ARKit depth, L0 and L1 share the LiDAR sensor"
+  ]
+ },
+ "reproducibility": {
+  "rerun": "the full pipeline is run twice (primary, rerun) from the same pinned inputs; poses.jsonl, dense.ply, sparse_points.ply, metrics.json and candidate.json must be byte-identical",
+  "no_best_of_n": true,
+  "note": "primary and rerun are the same deterministic pipeline; rerun exists to prove byte identity, never to pick a candidate"
+ },
+ "outcomes": {
+  "per_capture_pass": "trajectory criteria all true AND depth validation criteria all true AND evaluator requirements all true AND placement stability true AND rerun byte-identical",
+  "A": "both captures pass",
+  "B": "exactly one capture passes",
+  "C": "neither capture passes (including a failed held-out trajectory criterion, in which case no geometry is transformed)",
+  "D": "valid reproducible execution cannot be completed (input pin mismatch, nondeterminism, tooling failure that the protocol does not allow to retry)",
+  "no_rescue": "no ICP, threshold change, split change or outlier removal after any outcome",
+  "next_step": "A: create M11-02 (compare metricized COLMAP with ARKit depth/TSDF and freeze a hybrid geometry policy; no fusion before the policy). B/C/D: return to the Roadmap (escalate to the human / Roadmap Director)"
+ },
+ "does_not_establish": [
+  "dimensional accuracy",
+  "final mesh quality",
+  "fusion readiness",
+  "A/B registration"
+ ],
+ "reviews": [
+  "COLMAP / ARKit coordinate and Sim(3) semantics",
+  "fit-vs-held-out scientific fairness",
+  "reproducibility / artifact safety",
+  "protocol integrity: Was the metric transform derived only from the precommitted FIT camera trajectory, with HELD-OUT cameras and sensor geometry never used to tune it?"
+ ],
+ "artifacts": {
+  "never_commit": [
+   "RGB",
+   "COLMAP database/workspace",
+   "sparse/dense point clouds",
+   "transformed point clouds",
+   "renders",
+   "ARKit capture packages"
+  ],
+  "track": [
+   "protocol",
+   "frame correspondence manifest",
+   "transform",
+   "compact metrics",
+   "hashes",
+   "tests",
+   "review evidence",
+   "docs"
+  ]
+ },
+ "frozen_hashes": {
+  "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
+  "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+  "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
+  "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
+  "configs/m10-07-colmap-rgb-only-v1.json": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b"
+ },
+ "operational_failure_policy": {
+  "statement": "The fit is deterministic and fixed by the frozen split, estimator and inputs, so an exception raised after fitting (a code defect in geometry I/O, depth reading, file writing or reporting) cannot change any residual. Such a defect may be fixed without changing any frozen element (split, estimator, thresholds, criteria, outcomes, inputs) and the stage rerun; the failed attempt and the fix are recorded in the evidence. A scientific criterion that fails is final: no rerun, threshold change, split change, outlier removal or ICP.",
+  "not_allowed": "any change motivated by a residual, a criterion value or a sensor comparison"
+ },
+ "procedure": {
+  "code_identity": "configs/, scripts/m11_metricize.py and tests/ are committed before the first run; metrics.json and decision.json record the script sha256 and the git commit that produced them; every run, the rerun and `decide` must report the same script sha256 and git commit with a clean configs/scripts/tests worktree, otherwise the execution is not valid (Outcome D)",
+  "steps": [
+   "run --label A --role primary",
+   "run --label A --role rerun",
+   "run --label B --role primary",
+   "run --label B --role rerun",
+   "evaluate --label A / B (frozen scripts/m10_evaluate.py on the primary metricized candidate)",
+   "decide (byte comparison of primary vs rerun, evaluator requirements, per-capture pass, outcome)"
+  ],
+  "failed_trajectory": "if a held-out trajectory criterion fails the run writes metrics.json (status HELD_OUT_FAILED) without transforming any geometry; evaluator and depth steps are skipped for that capture and the capture does not pass",
+  "decision": "the outcome is computed only by `decide` from the frozen criteria; no manual override",
+  "missing_evidence": "a missing primary/rerun metrics.json or evaluator result at decision time marks the execution as not completed (Outcome D) and decision.json is still written"
+ }
+}
