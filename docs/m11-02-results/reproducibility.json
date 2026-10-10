@@ -1,0 +1,15 @@
+{
+ "issue": 149,
+ "reproduced": true,
+ "checks": [
+  "policy recomputed from FIT views byte-identical to the committed policy (execution identity ignored)",
+  "validation recomputed from HELD-OUT views byte-identical to the saved validation",
+  "saved policy hash equals the policy file",
+  "saved decision equals the decision recomputed from the evidence"
+ ],
+ "execution": {
+  "git_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+  "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+  "worktree_clean": true
+ }
+}

@@ -1,0 +1,135 @@
+{
+  "decision": {
+    "outcome": "B",
+    "proceed_to_fusion": false,
+    "reason": "sources are not compatible: fusion rejected"
+  },
+  "execution": {
+    "git_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+    "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+    "worktree_clean": true
+  },
+  "freeze": {
+    "policy_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+    "policy_commit_time": "2026-10-11T02:14:59+09:00",
+    "validate_started_utc": "2026-10-10T17:15:01.133025+00:00"
+  },
+  "policy_sha256": "66bdb8e9c43eec67adc24aba61b4086c4cdeac6d973081eff5a8465b242243be",
+  "validation": {
+    "conditions_on_held_out": {
+      "added_value": {
+        "pass": false,
+        "per_capture_pass": {
+          "A": false,
+          "B": false
+        },
+        "threshold": 0.03,
+        "values": {
+          "A": 0.0,
+          "B": 0.0
+        }
+      },
+      "compatibility": {
+        "pass": false,
+        "threshold": 0.7,
+        "values": {
+          "A": 0.7244698218796449,
+          "B": 0.6816616357043009
+        }
+      }
+    },
+    "held_out_class_fractions": {
+      "A": {
+        "agree_fraction_of_both": 0.7244698218796449,
+        "both_cells": 123119,
+        "counted_cells": 138460,
+        "counts": {
+          "AGREE": 89196,
+          "COLMAP_FARTHER": 14194,
+          "COLMAP_NEARER": 19729,
+          "COLMAP_ONLY_LIDAR_BEHIND": 7604,
+          "COLMAP_ONLY_LIDAR_INVALID": 0,
+          "COLMAP_ONLY_LIDAR_NEAR": 0,
+          "EXCLUDED": 52534,
+          "LIDAR_ONLY": 7737
+        },
+        "excluded_non_counted_fraction": 0.2750557609139554,
+        "groups": {
+          "both_agree": 0.644200491116568,
+          "both_disagree": 0.245002166690741,
+          "colmap_only": 0.05491838798208869,
+          "lidar_only": 0.05587895421060234,
+          "lidar_only_addable": 0.0
+        },
+        "lidar_only_by_trust": {
+          "trusted": 0,
+          "uncertain": 2607,
+          "unreliable": 5130
+        },
+        "quantisation_cells_not_in_table": 8606
+      },
+      "B": {
+        "agree_fraction_of_both": 0.6816616357043009,
+        "both_cells": 98722,
+        "counted_cells": 114241,
+        "counts": {
+          "AGREE": 67295,
+          "COLMAP_FARTHER": 12776,
+          "COLMAP_NEARER": 18651,
+          "COLMAP_ONLY_LIDAR_BEHIND": 6949,
+          "COLMAP_ONLY_LIDAR_INVALID": 0,
+          "COLMAP_ONLY_LIDAR_NEAR": 0,
+          "EXCLUDED": 46632,
+          "LIDAR_ONLY": 8570
+        },
+        "excluded_non_counted_fraction": 0.2898684055124228,
+        "groups": {
+          "both_agree": 0.5890617203981058,
+          "both_disagree": 0.2750938804807381,
+          "colmap_only": 0.06082754877845957,
+          "lidar_only": 0.07501685034269658,
+          "lidar_only_addable": 0.0
+        },
+        "lidar_only_by_trust": {
+          "trusted": 0,
+          "uncertain": 3490,
+          "unreliable": 5080
+        },
+        "quantisation_cells_not_in_table": 12726
+      }
+    },
+    "held_out_tau_rederived": {
+      "at_cap": false,
+      "at_floor": true,
+      "clean_cells": 35027,
+      "clean_median_delta_m": -0.009661870760669183,
+      "k_sigma_m": 0.02378719091497518,
+      "sigma_clean_m": 0.00792906363832506,
+      "tau_agree_m": 0.03
+    },
+    "stability": {
+      "A": {
+        "group_differences": {
+          "both_agree": 0.0048152714336989755,
+          "both_disagree": 0.02246886739439416,
+          "colmap_only": 0.01364941503126156,
+          "lidar_only": 0.031303010991956745,
+          "lidar_only_addable": 0.0
+        },
+        "pass": true
+      },
+      "B": {
+        "group_differences": {
+          "both_agree": 0.02511962491581643,
+          "both_disagree": 0.012396033460935707,
+          "colmap_only": 0.007867294188289478,
+          "lidar_only": 0.004856297266591314,
+          "lidar_only_addable": 0.0
+        },
+        "pass": true
+      }
+    },
+    "stable": true,
+    "tau_stable": true
+  }
+}

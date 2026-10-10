@@ -1,0 +1,16 @@
+{
+  "issue": 149,
+  "pytest_m11_policy": {
+    "command": ".venv-m10/bin/python -m pytest -q tests/test_m11_policy.py",
+    "result": "25 passed"
+  },
+  "pytest_m10_m11": {
+    "command": ".venv-m10/bin/python -m pytest -q tests/test_m10_*.py tests/test_m11_metricize.py tests/test_m11_policy.py",
+    "result": "214 passed, 8 skipped"
+  },
+  "ruff": "ruff check / ruff format --check on scripts/m11_policy.py tests/test_m11_policy.py: PASS",
+  "git_diff_check": "PASS",
+  "frozen_files_untouched": "git diff origin/main...HEAD is empty for scripts/m10_*.py, scripts/m11_metricize.py, configs/m10-*.json, configs/m11-01-*.json and docs/m10-*, docs/m11-01-*",
+  "end_to_end_tests": "derive -> validate -> reproduce chain with tamper detection (decision, policy hash, policy), spy tests proving derive reads only FIT views and validate only HELD-OUT views, frozen-policy git check, fail-closed outcome, DataInsufficient -> Outcome C",
+  "root_pytest": "not run in this Issue; earlier root runs have a known untracked MapAnything failure that is not a regression of this PR; not reported as full pytest PASS"
+}

@@ -1,0 +1,21 @@
+{
+ "stage": "pre-freeze, before any FIT or HELD-OUT cell statistic was computed on real data",
+ "orchestration": "implemented by the main (orchestrator) session; independent read-only reviewers; Opus for the protocol-freeze integrity reviews per the team policy",
+ "design_time_knowledge": "M11-01 results (held-out residuals, depth gross-contradiction check, Capture B end-camera misfit) and M10 evidence; no FIT-view class fraction, trust-table entry, tau, per-camera agreement or HELD-OUT classification existed",
+ "rounds": [
+  {"reviewer": "Opus (measurement semantics + derive/validate separation + policy fairness)", "blocking": 1, "important": 5,
+   "blocking_findings": [{"finding": "`reproduce` was not implemented and silently fell into the supplementary branch (a post-format replacement had not applied)", "disposition": "fixed: dedicated branch; all replacements are now asserted to apply"}],
+   "important_findings": [
+    {"finding": "added value used all LIDAR_ONLY cells instead of R6-addable cells; M11-03 coverage denominator had the same problem", "disposition": "fixed: addable = LIDAR_ONLY cells whose trust label is trusted; M11-03 criterion uses the addable cells"},
+    {"finding": "combination of the four marginal trust labels undefined", "disposition": "fixed: trusted only if all four features consistent; unreliable if any unreliable; otherwise uncertain; undefined bins uncertain"},
+    {"finding": "added value could pass on FIT in one capture and on HELD-OUT in another", "disposition": "fixed: same capture on both"},
+    {"finding": "zero-cell cases crashed instead of Outcome C", "disposition": "fixed: DataInsufficient -> Outcome C with exit 2 and no policy"},
+    {"finding": "HELD-OUT independence from the COLMAP/LiDAR geometry not disclosed", "disposition": "fixed: protocol states that HELD-OUT stability is view-sampling stability, not generalisation to unseen data"}],
+   "minor_dispositions": ["tau at_floor / at_cap recorded", "compatibility expected to pass given M11-01 rates; stated", "quantisation cells reported separately and EXCLUDED defined precisely", "robot-band-only z-buffer difference from M11-01 documented", "validate checks the policy's protocol sha", "freeze order evidence (policy commit and validate start) recorded"]},
+  {"reviewer": "Opus re-review of the fixes", "blocking": 0, "important": 1,
+   "important_findings": [{"finding": "`reproduce` compared only the validation key; a rewritten decision or policy hash still printed reproduced=True", "disposition": "fixed: it also checks the saved policy hash and recomputes the decision from the evidence; tamper tests added"}],
+   "minor_dispositions": ["outcome() fail-closed without per_capture_pass", "capture with zero BOTH cells -> DataInsufficient (C) instead of B", "undefined (NaN) feature bins never labelled", "lidar_only_addable included in the stability check"]},
+  {"reviewer": "verification of the last fixes", "blocking": 0, "important": 0, "note": "see the verification result recorded in the PR"}
+ ],
+ "process_lesson": "two silent no-op text replacements (after automatic reformatting) were caught by review in M11-01/M11-02; every scripted replacement is now asserted to apply and the CLI branches have end-to-end tests"
+}

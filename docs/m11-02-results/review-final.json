@@ -1,0 +1,60 @@
+{
+ "stage": "final independent read-only review after results",
+ "reviewers": [
+  {
+   "perspectives": "measurement semantics + fairness + M11 architecture decision (Opus, with independent recomputation)",
+   "blocking": 0,
+   "important": 3,
+   "independent_recomputation": "FIT class counts, tau (3 cm at floor, sigma 8.85 mm, 94,056 clean cells), the full trust table and the flagged-camera agreement (352: 0.577, 360: 0.460) reproduced exactly with the committed functions",
+   "important_findings": [
+    {
+     "finding": "the robot-band comparison is strongly shaped by the support plane; EXCLUDED (29 percent) is 100 percent LiDAR hits at or below the 1 cm support-exclusion height with depth within tau (agreement including them: 0.798 / 0.769), and the README called them 'unclassifiable'",
+     "disposition": "fixed: description corrected; post-hoc height-binned agreement added (1-3 cm: 0.88; body above 6 cm: 0.649 / 0.648), labelled descriptive and not used in any decision"
+    },
+    {
+     "finding": "the supplementary within-radius statement '1-1.7 cm' was wrong (1-voxel neighbourhood of 10 mm voxels tolerates up to about 3.5 cm; about half the points are near the support; L0 is dense)",
+     "disposition": "fixed in the M11-02 README and the M11 summary"
+    },
+    {
+     "finding": "the R6 added value of 0 is structurally unreachable, not 'almost' (no consistent depth bin exists; about 90 percent of BOTH cells lie in the depth < 0.4 m bin with agreement 0.715), which also couples the outcome to overall agreement reaching 0.8",
+     "disposition": "fixed: stated as a structural consequence of the frozen rule, not as a measured LiDAR value; the M11 conclusion is scoped to 'under the frozen policy' and the risk is listed for the Roadmap"
+    }
+   ],
+   "minor_dispositions": [
+    "disagreement concentration quantified (confidence 0: 50 / 44 percent, confidence 1: 38 / 42 percent of disagreeing cells)",
+    "compatibility is sensitive to the systematic -1.2 cm offset (0.758 / 0.723 without it); the cause is stated as unseparated",
+    "supplementary table's colmap_near_l1 omission explained by the sparse L1 vertices",
+    "Outcome B and the decision to adopt metricized COLMAP are valid under the frozen rules; no human/Roadmap escalation is required to close M11, but the structural risk is recorded for the Roadmap Director"
+   ]
+  },
+  {
+   "perspectives": "reproducibility / artifact safety",
+   "blocking": 0,
+   "important": 0,
+   "minor": 3,
+   "minor_dispositions": [
+    "ordering margin is 2 seconds but commit time and validate start are both recorded",
+    "docs/supplementary.json differs from the results copy only in formatting (semantically identical)",
+    "third parties need the M11-01 attempt-2 artifacts; sha256 pins documented"
+   ]
+  },
+  {
+   "perspectives": "protocol integrity",
+   "question": "Was the hybrid policy derived only from FIT-camera views, with HELD-OUT views and any validation result never used to adjust it?",
+   "answer": "Yes",
+   "blocking": 0,
+   "important": 0,
+   "minor": 3,
+   "minor_dispositions": [
+    "the one wrongly typed protocol hash is now documented (the script refuses mismatching hashes, so no run happened under it)",
+    "FIT compatibility of Capture B (0.662) was already below 0.70",
+    "README states both FIT and HELD-OUT values"
+   ]
+  }
+ ],
+ "totals_after_fixes": {
+  "blocking": 0,
+  "important": 0,
+  "note": "all IMPORTANT findings were documentation corrections; no scientific rerun, rule, threshold, policy or verdict change"
+ }
+}

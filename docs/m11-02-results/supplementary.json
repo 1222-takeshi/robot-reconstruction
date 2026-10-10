@@ -1,0 +1,51 @@
+{
+ "execution": {
+  "git_commit": "9e9b48038bee212e50e832d86a9fdaf507a299d6",
+  "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+  "worktree_clean": true
+ },
+ "supplementary": {
+  "A": {
+   "points": {
+    "colmap": 628367,
+    "l0": 683607,
+    "l1_vertices": 6141
+   },
+   "within": {
+    "1_voxels_of_10mm": {
+     "colmap_near_l0": 0.9938093502682349,
+     "colmap_near_l1": 0.39152437986081384,
+     "l0_near_colmap": 0.9970743424218886,
+     "l1_near_colmap": 0.9591271779840417
+    },
+    "2_voxels_of_10mm": {
+     "colmap_near_l0": 0.9999920428666687,
+     "colmap_near_l1": 0.5277600510529674,
+     "l0_near_colmap": 0.9992539573175816,
+     "l1_near_colmap": 0.9809477283829995
+    }
+   }
+  },
+  "B": {
+   "points": {
+    "colmap": 404448,
+    "l0": 738812,
+    "l1_vertices": 6396
+   },
+   "within": {
+    "1_voxels_of_10mm": {
+     "colmap_near_l0": 0.9942563691747764,
+     "colmap_near_l1": 0.534669475433183,
+     "l0_near_colmap": 0.9881444805985826,
+     "l1_near_colmap": 0.8764853033145716
+    },
+    "2_voxels_of_10mm": {
+     "colmap_near_l0": 0.9999975274942637,
+     "colmap_near_l1": 0.6975977134266952,
+     "l0_near_colmap": 0.9979074514220126,
+     "l1_near_colmap": 0.9254221388367729
+    }
+   }
+  }
+ }
+}

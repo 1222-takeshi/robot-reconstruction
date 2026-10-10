@@ -1,0 +1,223 @@
+{
+  "class_fractions_fit": {
+    "A": {
+      "agree_fraction_of_both": 0.7050568566144985,
+      "both_cells": 344463,
+      "counted_cells": 379843,
+      "counts": {
+        "AGREE": 242866,
+        "COLMAP_FARTHER": 40000,
+        "COLMAP_NEARER": 61597,
+        "COLMAP_ONLY_LIDAR_BEHIND": 25953,
+        "COLMAP_ONLY_LIDAR_INVALID": 0,
+        "COLMAP_ONLY_LIDAR_NEAR": 92,
+        "EXCLUDED": 158191,
+        "LIDAR_ONLY": 9335
+      },
+      "excluded_non_counted_fraction": 0.2940167350018772,
+      "groups": {
+        "both_agree": 0.639385219682869,
+        "both_disagree": 0.2674710340851352,
+        "colmap_only": 0.06856780301335025,
+        "lidar_only": 0.024575943218645598,
+        "lidar_only_addable": 0.0
+      },
+      "lidar_only_by_trust": {
+        "trusted": 0,
+        "uncertain": 2997,
+        "unreliable": 6338
+      },
+      "quantisation_cells_not_in_table": 23013
+    },
+    "B": {
+      "agree_fraction_of_both": 0.6623454242269148,
+      "both_cells": 302845,
+      "counted_cells": 355689,
+      "counts": {
+        "AGREE": 200588,
+        "COLMAP_FARTHER": 36843,
+        "COLMAP_NEARER": 65414,
+        "COLMAP_ONLY_LIDAR_BEHIND": 24434,
+        "COLMAP_ONLY_LIDAR_INVALID": 0,
+        "COLMAP_ONLY_LIDAR_NEAR": 0,
+        "EXCLUDED": 139960,
+        "LIDAR_ONLY": 28410
+      },
+      "excluded_non_counted_fraction": 0.2823772468016681,
+      "groups": {
+        "both_agree": 0.5639420954822894,
+        "both_disagree": 0.2874899139416738,
+        "colmap_only": 0.06869484296674905,
+        "lidar_only": 0.07987314760928789,
+        "lidar_only_addable": 0.0
+      },
+      "lidar_only_by_trust": {
+        "trusted": 0,
+        "uncertain": 16360,
+        "unreliable": 12050
+      },
+      "quantisation_cells_not_in_table": 36551
+    }
+  },
+  "conditions_on_fit": {
+    "added_value": {
+      "pass": false,
+      "per_capture_pass": {
+        "A": false,
+        "B": false
+      },
+      "threshold": 0.03,
+      "values": {
+        "A": 0.0,
+        "B": 0.0
+      }
+    },
+    "compatibility": {
+      "pass": false,
+      "threshold": 0.7,
+      "values": {
+        "A": 0.7050568566144985,
+        "B": 0.6623454242269148
+      }
+    }
+  },
+  "derived_from": "FIT-camera views only (M11-01 split)",
+  "execution": {
+    "git_commit": "aba64e63ea0585cdf721c6223879f331f51c9cc2",
+    "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+    "worktree_clean": true
+  },
+  "flagged_cameras": {
+    "A": {
+      "fit_median_residual_m": 0.003918876679513407,
+      "flagged": {},
+      "limit_m": 0.02
+    },
+    "B": {
+      "fit_median_residual_m": 0.004277218202742143,
+      "flagged": {
+        "352": 0.05108475169182449,
+        "360": 0.06365764741755886
+      },
+      "limit_m": 0.02
+    }
+  },
+  "fusion_proceed_conditions": {
+    "added_value_lidar_only_fraction_min": 0.03,
+    "basis": "0.70 leaves margin below the M11-01 within-5-cm rates (about 0.9) given a 3 cm floor; 0.03 is the smallest coverage gain that would justify the complexity of a hybrid; neither was chosen after seeing cell classes",
+    "compatibility_agree_fraction_min": 0.7,
+    "definitions": "compatibility: AGREE fraction among BOTH cells >= 0.70 in every capture (FIT and HELD-OUT); added value: the ADDABLE LIDAR_ONLY fraction (R6) of the counted cells >= 0.03 in at least one capture and in that SAME capture on both FIT and HELD-OUT, with the trust table frozen from the FIT derivation"
+  },
+  "m11_03_acceptance": {
+    "criteria": [
+      "AGREE fraction among BOTH cells >= baseline - 0.01",
+      "covered fraction of the baseline ADDABLE LIDAR_ONLY cells (R6) >= 0.5",
+      "COLMAP geometry inside AGREE cells byte-unchanged (only additions allowed)",
+      "robot-band local thickness p90 <= 1.25 x baseline (frozen evaluator metric)",
+      "frozen scripts/m10_evaluate.py numeric Gate1-3 not worse than the baseline, blind Gate2/Gate4 verdict not worse than the baseline",
+      "every point carries a source label; no manual edit",
+      "rerun byte-identical"
+    ],
+    "evaluated_on": "HELD-OUT views only, against the metricized-COLMAP baseline",
+    "note": "thresholds above are fixed now so that M11-03 cannot tune them"
+  },
+  "per_camera_agreement_fit": {
+    "A": {
+      "flagged_agree_fraction_of_both": {},
+      "unflagged_median_agree_fraction_of_both": 0.7001360328971459
+    },
+    "B": {
+      "flagged_agree_fraction_of_both": {
+        "352": 0.5767328173194436,
+        "360": 0.4600533333333333
+      },
+      "unflagged_median_agree_fraction_of_both": 0.6866086956521739
+    }
+  },
+  "protocol_sha256": "6b202f22dd7a9a7de1f4f06ca24bee97e9345068659c8e5d7ae53bc0a38f1d1d",
+  "rules": {
+    "R1_roles": "metricized COLMAP dense geometry is the base (detail) source; ARKit LiDAR depth is the metric-consistency and gap-fill source",
+    "R2_agree": "AGREE cells keep the COLMAP geometry unchanged (no averaging, no resampling of metric values)",
+    "R3_trust_regions": "a cell's trust label is derived from the marginal trust table: 'trusted' only if its bins for ALL four features (depth, incidence, edge distance, confidence) are labelled consistent; 'unreliable' if ANY bin is labelled unreliable; otherwise 'uncertain' (uncertain, insufficient or undefined bins). Unreliable cells are not attributed to either source: they are flagged unverified and excluded from acceptance metrics; bins of undefined features (e.g. NaN incidence) are never labelled and therefore make a cell uncertain",
+    "R4_disagreement": "COLMAP_NEARER / COLMAP_FARTHER cells keep both sources untouched, are flagged disputed, reported as a fraction, and no source is chosen without independent evidence; a hybrid may never move or delete COLMAP geometry in disputed cells",
+    "R5_single_source_colmap": "COLMAP_ONLY cells keep COLMAP (LiDAR behind or invalid means LiDAR lacks the surface; LiDAR near is an occluder or an over-extent and is flagged)",
+    "R6_gap_fill": "LIDAR_ONLY cells are the only candidates for additions, and only the ADDABLE ones: LIDAR_ONLY cells whose trust label is 'trusted' (which requires every bin to be consistent, including ARKit confidence 2); LiDAR points may be ADDED there, carrying a source label; nothing is replaced",
+    "R7_flagged_cameras": "geometry supported mainly by flagged cameras is reported as metric-uncertain; nothing is deleted",
+    "R8_fixed_transform": "the M11-01 Sim(3) is fixed; no ICP, no re-registration, no A-to-B registration"
+  },
+  "tau": {
+    "at_cap": false,
+    "at_floor": true,
+    "clean_cells": 94056,
+    "clean_median_delta_m": -0.010439445702771555,
+    "k_sigma_m": 0.026535463912253178,
+    "sigma_clean_m": 0.008845154637417725,
+    "tau_agree_m": 0.03
+  },
+  "trust_table_pooled": {
+    "confidence": {
+      "confidence=0": {
+        "agree_fraction": 0.48446611893034974,
+        "cells": 185369,
+        "label": "unreliable"
+      },
+      "confidence=1": {
+        "agree_fraction": 0.743760913280004,
+        "cells": 317274,
+        "label": "uncertain"
+      },
+      "confidence=2": {
+        "agree_fraction": 0.8134172052673417,
+        "cells": 144665,
+        "label": "consistent"
+      }
+    },
+    "depth_m": {
+      "depth_m=[-inf,0.4)": {
+        "agree_fraction": 0.7146573204457709,
+        "cells": 584336,
+        "label": "uncertain"
+      },
+      "depth_m=[0.4,0.8)": {
+        "agree_fraction": 0.41056342501429205,
+        "cells": 62972,
+        "label": "unreliable"
+      }
+    },
+    "edge_cells": {
+      "edge_cells=[-inf,2)": {
+        "agree_fraction": 0.49125965624803736,
+        "cells": 95534,
+        "label": "unreliable"
+      },
+      "edge_cells=[2,4)": {
+        "agree_fraction": 0.6404068607897886,
+        "cells": 85238,
+        "label": "uncertain"
+      },
+      "edge_cells=[4,inf)": {
+        "agree_fraction": 0.7329230756040263,
+        "cells": 466536,
+        "label": "uncertain"
+      }
+    },
+    "incidence_deg": {
+      "incidence_deg=[-inf,30)": {
+        "agree_fraction": 0.7185401901238739,
+        "cells": 112453,
+        "label": "uncertain"
+      },
+      "incidence_deg=[30,60)": {
+        "agree_fraction": 0.7143498274335053,
+        "cells": 251787,
+        "label": "uncertain"
+      },
+      "incidence_deg=[60,inf)": {
+        "agree_fraction": 0.6455847339928007,
+        "cells": 282248,
+        "label": "uncertain"
+      }
+    }
+  },
+  "version": "m11-02-hybrid-policy-v1"
+}
