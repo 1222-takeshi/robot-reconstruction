@@ -1,0 +1,105 @@
+{
+ "captures": {
+  "A": {
+   "evaluation": {
+    "checks": {
+     "all": true,
+     "gate2_largest_component": true,
+     "gate2_pose_rms": true,
+     "gate2_scale_free": true,
+     "largest_component_consistent": true,
+     "roi_points_ratio": true,
+     "sector_coverage_consistent": true,
+     "thickness_p90_ratio": true
+    },
+    "values": {
+     "largest_component_fraction": [
+      0.999326,
+      0.999326
+     ],
+     "pose_rms_all_cameras_m": 0.004231,
+     "registered_over_input_views": [
+      64,
+      64
+     ],
+     "roi_points_ratio": 1.0000355535239256,
+     "scale_free_fitted_scale": 1.000207495,
+     "sector_coverage_fraction": [
+      0.828704,
+      0.828704
+     ],
+     "thickness_p90_ratio": 0.9948217017770978
+    }
+   },
+   "execution": {
+    "git_commit": "c7c3b5d0eaf0359da004714ec15426d7818390a5",
+    "script_sha256": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+    "worktree_clean": true
+   },
+   "parts": {
+    "depth": true,
+    "evaluator": true,
+    "placement_stability": true,
+    "rerun_byte_identical": true,
+    "trajectory": true
+   },
+   "pass": true,
+   "rerun_byte_identical": true,
+   "status": "COMPLETED"
+  },
+  "B": {
+   "evaluation": {
+    "checks": {
+     "all": true,
+     "gate2_largest_component": true,
+     "gate2_pose_rms": true,
+     "gate2_scale_free": true,
+     "largest_component_consistent": true,
+     "roi_points_ratio": true,
+     "sector_coverage_consistent": true,
+     "thickness_p90_ratio": true
+    },
+    "values": {
+     "largest_component_fraction": [
+      0.999658,
+      0.999657
+     ],
+     "pose_rms_all_cameras_m": 0.011869,
+     "registered_over_input_views": [
+      62,
+      64
+     ],
+     "roi_points_ratio": 1.0004648569566699,
+     "scale_free_fitted_scale": 1.00049665,
+     "sector_coverage_fraction": [
+      0.759259,
+      0.763889
+     ],
+     "thickness_p90_ratio": 1.0084112149532711
+    }
+   },
+   "execution": {
+    "git_commit": "c7c3b5d0eaf0359da004714ec15426d7818390a5",
+    "script_sha256": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+    "worktree_clean": true
+   },
+   "parts": {
+    "depth": true,
+    "evaluator": true,
+    "placement_stability": true,
+    "rerun_byte_identical": true,
+    "trajectory": true
+   },
+   "pass": true,
+   "rerun_byte_identical": true,
+   "status": "COMPLETED"
+  }
+ },
+ "decider": {
+  "git_commit": "c7c3b5d0eaf0359da004714ec15426d7818390a5",
+  "script_sha256": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+  "worktree_clean": true
+ },
+ "outcome": "A",
+ "protocol_sha256": "2131c9c4bdfc13b3fbb55ffc626ac15513e0186ea77f65eeffdaa06341ea2f96"
+}

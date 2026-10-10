@@ -1,0 +1,40 @@
+{
+ "issue": 147,
+ "attempt": 1,
+ "status": "INCOMPLETE_OPERATIONAL_DEFECT",
+ "defect": "scripts/m11_metricize.py never called placement_stability (an insertion that did not match after reformatting) and still passed the unused transform argument to depth_validation; metrics.json therefore lacked placement_stability and `decide` would have failed the capture on a missing key",
+ "classification": "operational (code) defect after fitting; the fit is deterministic and fixed by the frozen split/estimator/inputs, so it cannot change any residual (protocol operational_failure_policy)",
+ "frozen_elements_changed": false,
+ "what_was_observed_before_the_fix": "held-out trajectory criteria passed in both captures (geometry was transformed), depth validation was computed; placement stability and the evaluator/decision steps had not run",
+ "preserved_evidence": "results/m11/m11-01 (git-ignored, untouched)",
+ "captures": {
+  "A-primary": {
+   "status": "COMPLETED",
+   "script_sha256": "45b7111b3c5753bf4aefd4c5a56cf34663cd618a8d73607d913e889cc60b3e81",
+   "git_commit": "8f260af6c2a52e1737023a6ac5eeaad5fa0d85cb",
+   "transform_and_heldout_sha256": "16777557123a590fbd21244a10c4035baec613cfb900951c57a05e926d42e570",
+   "depth_validation_sha256": "020dd4434b2424ad07b16fea89c15eb2dfa7805bbfb1c3ae9b27e417d442e866"
+  },
+  "A-rerun": {
+   "status": "COMPLETED",
+   "script_sha256": "45b7111b3c5753bf4aefd4c5a56cf34663cd618a8d73607d913e889cc60b3e81",
+   "git_commit": "8f260af6c2a52e1737023a6ac5eeaad5fa0d85cb",
+   "transform_and_heldout_sha256": "16777557123a590fbd21244a10c4035baec613cfb900951c57a05e926d42e570",
+   "depth_validation_sha256": "020dd4434b2424ad07b16fea89c15eb2dfa7805bbfb1c3ae9b27e417d442e866"
+  },
+  "B-primary": {
+   "status": "COMPLETED",
+   "script_sha256": "45b7111b3c5753bf4aefd4c5a56cf34663cd618a8d73607d913e889cc60b3e81",
+   "git_commit": "8f260af6c2a52e1737023a6ac5eeaad5fa0d85cb",
+   "transform_and_heldout_sha256": "9976b5b544436c12ba278d86b7b99aa1d305c11949ed69f282e88407ec713c7e",
+   "depth_validation_sha256": "869ce1ecbc2192d968b253856f5642bfd54e34890a61899fc614f0613b6d7f09"
+  },
+  "B-rerun": {
+   "status": "COMPLETED",
+   "script_sha256": "45b7111b3c5753bf4aefd4c5a56cf34663cd618a8d73607d913e889cc60b3e81",
+   "git_commit": "8f260af6c2a52e1737023a6ac5eeaad5fa0d85cb",
+   "transform_and_heldout_sha256": "9976b5b544436c12ba278d86b7b99aa1d305c11949ed69f282e88407ec713c7e",
+   "depth_validation_sha256": "869ce1ecbc2192d968b253856f5642bfd54e34890a61899fc614f0613b6d7f09"
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "stage": "final independent read-only review after results",
+ "reviewers": [
+  {
+   "perspectives": "coordinate/Sim(3) semantics + fit-vs-held-out fairness (Opus)",
+   "blocking": 0,
+   "important": 1,
+   "minor": 2,
+   "independent_recomputation": "FIT-only Umeyama recomputed from the raw pinned pose files reproduced scale, rotation, translation and every held-out residual; transformed dense.ply is exactly s R p + t of fused.ply; attempt-1 and attempt-2 numbers identical",
+   "important_findings": [
+    {
+     "finding": "Capture B end-of-trajectory cameras (frames 352 and 360) have 51/64 mm and ~8.6 deg canonical residuals and sit in FIT by rule; held-out max passed partly because of this; README did not state it and omitted fold/block max values",
+     "disposition": "fixed: observation, fold/block max values, canonical-split qualification and M11-02 hand-off added; Outcome A unchanged (frozen criteria judge held-out median/p90/max of the canonical split; folds judged by median/p90)"
+    }
+   ],
+   "minor_dispositions": [
+    "reproduction note: decide requires HEAD == c7c3b5d; documented",
+    "depth comparison relies on the ROI restriction to exclude invalid cells; documented"
+   ]
+  },
+  {
+   "perspectives": "reproducibility / artifact safety",
+   "blocking": 0,
+   "important": 0,
+   "minor": 2,
+   "minor_dispositions": [
+    "attempt-1 identity claim is verifiable via attempt-1-defect.json hashes only; documented",
+    "results/ is git-ignored: third parties verify via tracked hashes; documented"
+   ]
+  },
+  {
+   "perspectives": "protocol integrity",
+   "question": "Was the metric transform derived only from the precommitted FIT camera trajectory, with HELD-OUT cameras and sensor geometry never used to tune it?",
+   "answer": "Yes",
+   "blocking": 0,
+   "important": 0,
+   "minor": 2,
+   "minor_dispositions": [
+    "attempt-1 held-out results were seen before the operational fix; the fix added an uncalled validation step and cannot change values (frozen operational_failure_policy; numbers byte-identical)"
+   ]
+  }
+ ],
+ "totals_after_fixes": {
+  "blocking": 0,
+  "important": 0,
+  "note": "single IMPORTANT was documentation-only and fixed; no scientific rerun, setting change or verdict change"
+ }
+}

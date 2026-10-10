@@ -1,0 +1,700 @@
+{
+ "issue": 147,
+ "captures": {
+  "A": {
+   "capture": "capture-a",
+   "status": "COMPLETED",
+   "execution": {
+    "git_commit": "c7c3b5d0eaf0359da004714ec15426d7818390a5",
+    "script_sha256": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+    "worktree_clean": true
+   },
+   "held_out": {
+    "orientation_deg": {
+     "count": 16,
+     "max": 0.5709080772633752,
+     "median": 0.4400350100871804,
+     "p90": 0.5179703997962073
+    },
+    "pairwise_distance_relative_error": {
+     "count": 97,
+     "max": 0.018584535778734805,
+     "median": 0.006328756932343067,
+     "p90": 0.012332307322469782
+    },
+    "translation_m": {
+     "count": 16,
+     "max": 0.006365179138223831,
+     "median": 0.00362983512877403,
+     "p90": 0.005643129164036455
+    }
+   },
+   "held_out_per_camera_translation_m": {
+    "115": 0.002062561007720976,
+    "136": 0.0031951498702794826,
+    "15": 0.00467390184741332,
+    "177": 0.003519770305939509,
+    "209": 0.00505181150899193,
+    "225": 0.006365179138223831,
+    "248": 0.004897630921500164,
+    "287": 0.0039566716695427755,
+    "315": 0.0029657646709326654,
+    "341": 0.0062344468190809795,
+    "360": 0.003739899951608551,
+    "382": 0.003479225605699419,
+    "404": 0.00260122512257712,
+    "53": 0.004655048571073345,
+    "70": 0.003295392951240124,
+    "97": 0.0031497439016421516
+   },
+   "fit_cameras_not_primary_evidence": {
+    "count": 48,
+    "max": 0.007206339916567379,
+    "median": 0.003918876679513407,
+    "p90": 0.006117542400135619
+   },
+   "fit_rms_m_not_primary_evidence": 0.004252792159333,
+   "held_out_azimuth_sectors": 11,
+   "folds": [
+    {
+     "held_out_offset": 0,
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.898416779312411,
+      "median": 0.4858258932069782,
+      "p90": 0.7336053773225886
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.006877519712442546,
+      "median": 0.004163370357464717,
+      "p90": 0.006461680677339865
+     },
+     "scale": 0.09282574568922333,
+     "scale_relative_deviation": 0.00026838157098697785
+    },
+    {
+     "held_out_offset": 1,
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.6168854684739559,
+      "median": 0.45821302361148997,
+      "p90": 0.5728479417091905
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.00601219608857019,
+      "median": 0.0036958835968019586,
+      "p90": 0.0056718891666901645
+     },
+     "scale": 0.09279384554764307,
+     "scale_relative_deviation": 7.53668444278983e-05
+    },
+    {
+     "held_out_offset": 2,
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.5709080772633752,
+      "median": 0.4400350100871804,
+      "p90": 0.5179703997962073
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.006365179138223831,
+      "median": 0.00362983512877403,
+      "p90": 0.005643129164036455
+     },
+     "scale": 0.09280083965408806,
+     "scale_relative_deviation": 0.0
+    },
+    {
+     "held_out_offset": 3,
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.9882470330100646,
+      "median": 0.43893969272418176,
+      "p90": 0.5835590668052537
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.007602385605780983,
+      "median": 0.0036282921170152638,
+      "p90": 0.00577291711789223
+     },
+     "scale": 0.09286021541290415,
+     "scale_relative_deviation": 0.0006398191981604347
+    }
+   ],
+   "block_diagnostic": [
+    {
+     "held_out_frames": [
+      0,
+      103
+     ],
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.7062144141484127,
+      "median": 0.4768396004619717,
+      "p90": 0.6148466805112794
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.009529864186292092,
+      "median": 0.005689114122934031,
+      "p90": 0.008190638619617876
+     },
+     "scale": 0.09318248492218766
+    },
+    {
+     "held_out_frames": [
+      108,
+      213
+     ],
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 1.1026727302873272,
+      "median": 0.43004672474754146,
+      "p90": 0.8633317111695278
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.005086896204152003,
+      "median": 0.003992232149414732,
+      "p90": 0.004979242107110496
+     },
+     "scale": 0.0928381682422201
+    },
+    {
+     "held_out_frames": [
+      217,
+      321
+     ],
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.9287110867468871,
+      "median": 0.6069110701015603,
+      "p90": 0.8281206806737617
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.010159631099693863,
+      "median": 0.0075708712852515046,
+      "p90": 0.009754095897336742
+     },
+     "scale": 0.09240665903351729
+    },
+    {
+     "held_out_frames": [
+      326,
+      409
+     ],
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 0.8537007679080517,
+      "median": 0.6869990799487867,
+      "p90": 0.7970919167029322
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.008717716871576488,
+      "median": 0.006378849706031444,
+      "p90": 0.007581105609821223
+     },
+     "scale": 0.09276376900603836
+    }
+   ],
+   "trajectory_criteria": {
+    "all": true,
+    "fold_scale_stability": true,
+    "fold_translation_median": true,
+    "fold_translation_p90": true,
+    "held_out_azimuth_coverage": true,
+    "held_out_orientation_median": true,
+    "held_out_orientation_p90": true,
+    "held_out_translation_max": true,
+    "held_out_translation_median": true,
+    "held_out_translation_p90": true,
+    "shape_median": true,
+    "shape_p90": true
+   },
+   "depth_validation": {
+    "abs_difference_m": {
+     "median": 0.014198755981729039,
+     "p90": 0.04402948144164348
+    },
+    "cameras": 16,
+    "colmap_cells": 243919,
+    "compared_cells": 230951,
+    "criteria": {
+     "all": true,
+     "bias": true,
+     "fraction_within": true,
+     "median_abs": true
+    },
+    "fraction_within_m": {
+     "0.01": 0.285662326640716,
+     "0.02": 0.7176847036817333,
+     "0.05": 0.9179522929106174
+    },
+    "signed_median_m": -0.01236447803451124
+   },
+   "placement_stability": {
+    "all_camera_scale": 0.0928200953754899,
+    "max_m": 9.877832633034638e-05,
+    "p50_m": 4.401463830407805e-05,
+    "p99_m": 9.336388068725127e-05,
+    "passes": true,
+    "roi_points": 787573,
+    "scale_relative_difference": 0.00020749512044946884
+   },
+   "transformed_camera_centres_rms_all_m_mixed": 0.004230631420836717,
+   "evaluator": {
+    "result_sha256": "ebe3f66231610e19eb59d0a0375728e9495aa23a810d93c81ce06ed73f2d4770",
+    "evaluation_frame": {
+     "fitted_scale": 1.0,
+     "method": "identity (ARKIT_WORLD)",
+     "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+     "paired_cameras": 64,
+     "pose_alignment_rms_m": 0.004231,
+     "rotation_residual_deg_median": 0.4685,
+     "scale_free_fitted_scale": 1.000207495
+    },
+    "metrics": {
+     "roi_points": 787573,
+     "dense_points_count": 875755,
+     "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 4,
+      "isolated_voxel_fraction": 0.00256,
+      "largest_component_fraction": 0.999326,
+      "normalized_voxel_count": 7423,
+      "occupied_voxels": {
+       "0.005": 7423,
+       "0.01": 1835
+      },
+      "raw_density": {
+       "local_thickness_mm_p50_p90": [
+        0.2957,
+        0.8453
+       ],
+       "noise_voxels": 1618,
+       "points_per_voxel_p10_p50_p90": [
+        7.0,
+        292.0,
+        775.0
+       ]
+      },
+      "robust_extent_m_p1_p99": [
+       0.256874,
+       0.117539,
+       0.260382
+      ],
+      "sector_coverage_fraction": 0.828704,
+      "significant_component_count": 1
+     }
+    },
+    "renders": {
+     "back_neg_z.png": "ebc051a6f05cbc3c6e172ee918db752d9712b8e38c20a01260c3fe179e5668bf",
+     "front_pos_z.png": "6b13c5590692d4fe06d109e5b30ef7e3d1783c5b37b0549a507ac7369846952e",
+     "overview.png": "c39dd2ce4e2a900e5b94f3712da3b2600d981dd6067fac25b5f983d3f12ed7fa",
+     "side_neg_x.png": "96d92d74795ef71479b164adc6a8a635aae4a8575cc3c72e1ac525e051efff43",
+     "side_pos_x.png": "69e8bcac010353e53b0f622d9d1a7ac6e9952ec7999c6ba5dc29fb2c397c081d",
+     "slice_020mm.png": "cb39fe4d1e43709874b5e7652fe1aea517d3f0a77de609d74180ca42a7688582",
+     "slice_050mm.png": "85409591bc02fa00a7618a7fa076ce9e7553adb63402fd36b83ea0378499ffb0",
+     "slice_080mm.png": "67a06fc6bbe7f270773e90d26fae9943d171bec219b25e53ac37a6221f52053e",
+     "slice_110mm.png": "b3ff18312cdab00bb27385edd28b5dac4257c18951ae2bff4b873e2da30b6660",
+     "top.png": "7c782de89fda0d60821ee315edf88ea0928184cf1897f9d9c20663269e7832b7"
+    },
+    "m10_07_all_camera_reference": {
+     "evaluation_frame": {
+      "fitted_scale": 0.092820095,
+      "method": "umeyama similarity",
+      "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+      "paired_cameras": 64,
+      "pose_alignment_rms_m": 0.004228,
+      "rotation_residual_deg_median": 0.4607,
+      "scale_free_fitted_scale": 0.092820095
+     },
+     "roi_points": 787545,
+     "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 4,
+      "isolated_voxel_fraction": 0.002695,
+      "largest_component_fraction": 0.999326,
+      "normalized_voxel_count": 7422,
+      "occupied_voxels": {
+       "0.005": 7422,
+       "0.01": 1837
+      },
+      "raw_density": {
+       "local_thickness_mm_p50_p90": [
+        0.2962,
+        0.8497
+       ],
+       "noise_voxels": 1617,
+       "points_per_voxel_p10_p50_p90": [
+        7.0,
+        290.0,
+        776.4000000000001
+       ]
+      },
+      "robust_extent_m_p1_p99": [
+       0.25675,
+       0.117552,
+       0.260396
+      ],
+      "sector_coverage_fraction": 0.828704,
+      "significant_component_count": 1
+     }
+    }
+   }
+  },
+  "B": {
+   "capture": "capture-b",
+   "status": "COMPLETED",
+   "execution": {
+    "git_commit": "c7c3b5d0eaf0359da004714ec15426d7818390a5",
+    "script_sha256": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+    "worktree_clean": true
+   },
+   "held_out": {
+    "orientation_deg": {
+     "count": 15,
+     "max": 1.0290349230788802,
+     "median": 0.6672200863949632,
+     "p90": 1.0174579810472308
+    },
+    "pairwise_distance_relative_error": {
+     "count": 83,
+     "max": 0.0454992505825926,
+     "median": 0.0051121446462837,
+     "p90": 0.013417550742417307
+    },
+    "translation_m": {
+     "count": 15,
+     "max": 0.014038446008850564,
+     "median": 0.0034725989881068064,
+     "p90": 0.009674201433196573
+    }
+   },
+   "held_out_per_camera_translation_m": {
+    "126": 0.014038446008850564,
+    "151": 0.007456610490178228,
+    "175": 0.0042513218623827145,
+    "190": 0.0015150431861397555,
+    "201": 0.002821336428456159,
+    "213": 0.0028050402794269685,
+    "235": 0.003269110761501725,
+    "25": 0.0019267861763556144,
+    "279": 0.003987329954348753,
+    "297": 0.0034725989881068064,
+    "317": 0.0060018146899308,
+    "340": 0.002201366141722628,
+    "42": 0.0022289403426643158,
+    "57": 0.004916852413543974,
+    "99": 0.011152595395208804
+   },
+   "fit_cameras_not_primary_evidence": {
+    "count": 47,
+    "max": 0.06365764741755886,
+    "median": 0.004277218202742143,
+    "p90": 0.011593223826563854
+   },
+   "fit_rms_m_not_primary_evidence": 0.013215112002158346,
+   "held_out_azimuth_sectors": 10,
+   "folds": [
+    {
+     "held_out_offset": 0,
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 8.682326431202362,
+      "median": 0.5102015149586165,
+      "p90": 0.8639498022768921
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.05301302672934146,
+      "median": 0.003663291022938867,
+      "p90": 0.009754346556601493
+     },
+     "scale": 0.08492467537055588,
+     "scale_relative_deviation": 0.0012783546539562977
+    },
+    {
+     "held_out_offset": 1,
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 8.933828483114427,
+      "median": 0.5610803731545605,
+      "p90": 1.0050395259147669
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.06639327767226416,
+      "median": 0.004092483707088532,
+      "p90": 0.011117047066352274
+     },
+     "scale": 0.08487100152723556,
+     "scale_relative_deviation": 0.0006455296558832682
+    },
+    {
+     "held_out_offset": 2,
+     "held_out_orientation_deg": {
+      "count": 15,
+      "max": 1.0290349230788802,
+      "median": 0.6672200863949632,
+      "p90": 1.0174579810472308
+     },
+     "held_out_translation_m": {
+      "count": 15,
+      "max": 0.014038446008850564,
+      "median": 0.0034725989881068064,
+      "p90": 0.009674201433196573
+     },
+     "scale": 0.08481625012248069,
+     "scale_relative_deviation": 0.0
+    },
+    {
+     "held_out_offset": 3,
+     "held_out_orientation_deg": {
+      "count": 15,
+      "max": 1.0248515385361312,
+      "median": 0.6053823496385337,
+      "p90": 0.8724519477937775
+     },
+     "held_out_translation_m": {
+      "count": 15,
+      "max": 0.011838971957047357,
+      "median": 0.004337899828840968,
+      "p90": 0.009507782831070618
+     },
+     "scale": 0.0848203152278219,
+     "scale_relative_deviation": 4.7928378528114844e-05
+    }
+   ],
+   "block_diagnostic": [
+    {
+     "held_out_frames": [
+      0,
+      108
+     ],
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 1.006348497134159,
+      "median": 0.5980106123770315,
+      "p90": 0.9363545147321761
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.012716797863763517,
+      "median": 0.0063529433892016585,
+      "p90": 0.010714837633537958
+     },
+     "scale": 0.0846112092839866
+    },
+    {
+     "held_out_frames": [
+      116,
+      193
+     ],
+     "held_out_orientation_deg": {
+      "count": 16,
+      "max": 1.3732765968144418,
+      "median": 0.9718979630993145,
+      "p90": 1.165027487551384
+     },
+     "held_out_translation_m": {
+      "count": 16,
+      "max": 0.020488921401364376,
+      "median": 0.009029036665449568,
+      "p90": 0.01784592424119791
+     },
+     "scale": 0.08507235329391018
+    },
+    {
+     "held_out_frames": [
+      195,
+      279
+     ],
+     "held_out_orientation_deg": {
+      "count": 15,
+      "max": 1.0457347784497142,
+      "median": 0.5670300588216529,
+      "p90": 0.7967406337432398
+     },
+     "held_out_translation_m": {
+      "count": 15,
+      "max": 0.004856816098938618,
+      "median": 0.0037042858209634572,
+      "p90": 0.0044456400305393625
+     },
+     "scale": 0.08485079458738612
+    },
+    {
+     "held_out_frames": [
+      283,
+      360
+     ],
+     "held_out_orientation_deg": {
+      "count": 15,
+      "max": 9.442781576056314,
+      "median": 1.319155795642498,
+      "p90": 6.274484408949113
+     },
+     "held_out_translation_m": {
+      "count": 15,
+      "max": 0.07147193184882483,
+      "median": 0.011096520919714156,
+      "p90": 0.03966993315700272
+     },
+     "scale": 0.08510426031640789
+    }
+   ],
+   "trajectory_criteria": {
+    "all": true,
+    "fold_scale_stability": true,
+    "fold_translation_median": true,
+    "fold_translation_p90": true,
+    "held_out_azimuth_coverage": true,
+    "held_out_orientation_median": true,
+    "held_out_orientation_p90": true,
+    "held_out_translation_max": true,
+    "held_out_translation_median": true,
+    "held_out_translation_p90": true,
+    "shape_median": true,
+    "shape_p90": true
+   },
+   "depth_validation": {
+    "abs_difference_m": {
+     "median": 0.012250430797681233,
+     "p90": 0.05258278349310679
+    },
+    "cameras": 15,
+    "colmap_cells": 220328,
+    "compared_cells": 207745,
+    "criteria": {
+     "all": true,
+     "bias": true,
+     "fraction_within": true,
+     "median_abs": true
+    },
+    "fraction_within_m": {
+     "0.01": 0.39076752749765337,
+     "0.02": 0.7315603263616453,
+     "0.05": 0.8932007990565357
+    },
+    "signed_median_m": -0.01006555628333658
+   },
+   "placement_stability": {
+    "all_camera_scale": 0.0848583741257048,
+    "max_m": 0.0010744892886244324,
+    "p50_m": 0.0007350569705713495,
+    "p99_m": 0.0010383119692769917,
+    "passes": true,
+    "roi_points": 701617,
+    "scale_relative_difference": 0.0004966501485655872
+   },
+   "transformed_camera_centres_rms_all_m_mixed": 0.011868681421883518,
+   "evaluator": {
+    "result_sha256": "01b5f63aac6822534dbd59d11be6192be07216c2dd9d64b5fd7adc99121d46fb",
+    "evaluation_frame": {
+     "fitted_scale": 1.0,
+     "method": "identity (ARKIT_WORLD)",
+     "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+     "paired_cameras": 62,
+     "pose_alignment_rms_m": 0.011869,
+     "rotation_residual_deg_median": 0.6603,
+     "scale_free_fitted_scale": 1.00049665
+    },
+    "metrics": {
+     "roi_points": 701617,
+     "dense_points_count": 811335,
+     "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 3,
+      "isolated_voxel_fraction": 0.003761,
+      "largest_component_fraction": 0.999658,
+      "normalized_voxel_count": 5849,
+      "occupied_voxels": {
+       "0.005": 5849,
+       "0.01": 1589
+      },
+      "raw_density": {
+       "local_thickness_mm_p50_p90": [
+        0.3279,
+        0.9711
+       ],
+       "noise_voxels": 1319,
+       "points_per_voxel_p10_p50_p90": [
+        4.0,
+        149.0,
+        637.2
+       ]
+      },
+      "robust_extent_m_p1_p99": [
+       0.212793,
+       0.12349,
+       0.239879
+      ],
+      "sector_coverage_fraction": 0.759259,
+      "significant_component_count": 1
+     }
+    },
+    "renders": {
+     "back_neg_z.png": "e2b15f909c187e6ff54f8db5b796abf3586a65f2e7a2c4ed5fb4ac9be91149ea",
+     "front_pos_z.png": "c02dcca9f9614e1875eb915c44169f3bddf94dd8fe132a53f2d9438abd28ff83",
+     "overview.png": "6ffe984982da67ffefd0210493dc13cad1a3f36b03b6ec165dffa10e43ab7bf6",
+     "side_neg_x.png": "b29f868e539bd37e74dde8b7d33b42e8873ec7f27e60a3d549efb2c2b99a6475",
+     "side_pos_x.png": "5bb22fea3b320002c122fca7bd4e41db636c97483550da88f887046ffff056f3",
+     "slice_020mm.png": "5020959373327d870ebca3f375e4dfc1187462481807f6a060c634215cccf6ca",
+     "slice_050mm.png": "78b4d91148c33f98d55b9c0d979e8c619b02fe4f7b04437cb5c97256cbd16f56",
+     "slice_080mm.png": "0a9eefa5308436b2688515140409842b1bda1a9caa3d7d8d276a07ecaa91797e",
+     "slice_110mm.png": "1d0b081d72bc509653a79deeeced7eff008cc22c468b9be60df99a9cadd3d21d",
+     "top.png": "65a5bdc33786b7e77999517b11ca0b410e5ce1b5656bd51a2695e8c87147d596"
+    },
+    "m10_07_all_camera_reference": {
+     "evaluation_frame": {
+      "fitted_scale": 0.084858374,
+      "method": "umeyama similarity",
+      "note": "placement only; ARKit poses are a reference, not ground truth; scale class unchanged",
+      "paired_cameras": 62,
+      "pose_alignment_rms_m": 0.011842,
+      "rotation_residual_deg_median": 0.6209,
+      "scale_free_fitted_scale": 0.084858374
+     },
+     "roi_points": 701291,
+     "robot_band": {
+      "azimuth_coverage_fraction": 1.0,
+      "component_count": 3,
+      "isolated_voxel_fraction": 0.004799,
+      "largest_component_fraction": 0.999657,
+      "normalized_voxel_count": 5835,
+      "occupied_voxels": {
+       "0.005": 5835,
+       "0.01": 1588
+      },
+      "raw_density": {
+       "local_thickness_mm_p50_p90": [
+        0.3221,
+        0.963
+       ],
+       "noise_voxels": 1329,
+       "points_per_voxel_p10_p50_p90": [
+        4.0,
+        146.5,
+        636.5999999999999
+       ]
+      },
+      "robust_extent_m_p1_p99": [
+       0.211471,
+       0.123631,
+       0.241008
+      ],
+      "sector_coverage_fraction": 0.763889,
+      "significant_component_count": 1
+     }
+    }
+   }
+  }
+ }
+}

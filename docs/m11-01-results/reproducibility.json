@@ -1,0 +1,27 @@
+{
+ "issue": 147,
+ "note": "primary and rerun are the same deterministic pipeline; byte identity of all five artifacts per capture",
+ "captures": {
+  "A": {
+   "byte_identical": true,
+   "artifact_sha256": {
+    "poses.jsonl": "23c5c5b4dc83d18280a44c0c798f92b95fe2b8075a0d77c10409110ab5f5a5cd",
+    "dense.ply": "71e3caadf9c126e39b296d4794172ecb0a250ebd0c417c8b6719e984a7b8d7f1",
+    "sparse_points.ply": "75cdf4bc1434b7e2ced02f630db2418ffea701128796ac9cba23e74b99c06d70",
+    "metrics.json": "5c6630f76a553b2db688c344ba6d2bab888d50593f6e972c777a781e540aa8ef",
+    "candidate.json": "91b6bd859215570e3ee8fa3f89d44f61d1946a4394f7d93d2865e5fabfbfd922"
+   }
+  },
+  "B": {
+   "byte_identical": true,
+   "artifact_sha256": {
+    "poses.jsonl": "64fdad89386524dc2c7788fe4b126dfaa7688bd570fbc3301c799f00ec8db336",
+    "dense.ply": "0ad92bc22c8995e2030ca5f8c40b45d3f427cc56d34707ec5439d79a0077205b",
+    "sparse_points.ply": "9a3af2ccb8985b0373d35bd1c0aa65e41eb87fc2923d3020328621670a212835",
+    "metrics.json": "628f0e725249a58f06ec38501a6aa77ab68ce0d4310adc0b9c8acd5a9ffd4dfe",
+    "candidate.json": "daf17154d68e7b44f32afbd1b45573ca4cc5bad6636b23e4b757f50c0148725e"
+   }
+  }
+ },
+ "attempt_1": "docs/m11-01-results/attempt-1-defect.json: held-out/transform/fold/block/depth numbers byte-identical between attempt 1 and attempt 2"
+}
