@@ -74,7 +74,7 @@ robot band内の全geometry（L0は全frame、L1は全frameから作られてい
 | L0の点のうちCOLMAPが近傍にある割合 | 99.7% | 98.8% |
 | L1の頂点のうちCOLMAPが近傍にある割合（1 / 2 voxel） | 95.9% / 98.1% | 87.6% / 92.5% |
 
-全体のgeometryとしては、COLMAPとL0は約1〜1.7 cm以内で一致している。
+全体のgeometryとしては、COLMAPとL0の大半の点が、1 voxel（10 mm）の近傍で一致している（許容は最悪で約3.5 cm、典型的には1〜2 cm。支持面の近くの点を含み、本体だけのcm単位の一致を示すものではない）。L1の頂点は疎（約6,000点）なので、「COLMAPの点のうちL1が近傍にある割合」（A 39%、B 54%）は、頂点の密度の違いを反映し、一致の指標にならない（表では省いた）。
 
 ## 解釈（観察・測定・仮説の分離）
 
@@ -94,7 +94,7 @@ robot band内の全geometry（L0は全frame、L1は全frameから作られてい
   fusionは拒否される。
 - 仮説（未検証）: cellごとの不一致の一部は、LiDARのcellごとのノイズ・混合pixel・z-bufferの最小値の偏りと、
   約−1.2 cmの系統的なoffsetに起因する可能性がある。offsetの中央値を除くとAGREEは0.758（A）/ 0.723（B）に
-  なり、互換性の判定はこのoffsetに敏感である（Bの不足は0.038）。どちらが正しいのか（COLMAPのscale、
+  なり、互換性の判定はこのoffsetに敏感である（FITでのBの不足は0.038、HELD-OUTでは0.018）。どちらが正しいのか（COLMAPのscale、
   LiDARのbias、またはその両方）は、本Issueでは分離していない。
 - 構造上の限界（事前に気づけなかった設計上の欠陥）: R6の追加価値は、4つの特徴量のbinがすべてconsistent
   （AGREE ≥ 0.8）であることを要求する。BOTHのcellの約90%はdepth 0.4 m未満のbin（AGREE 0.715）に
