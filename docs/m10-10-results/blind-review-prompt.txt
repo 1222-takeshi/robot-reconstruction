@@ -1,0 +1,14 @@
+独立した匿名geometryレビューを実施してください。このsessionには親sessionの履歴を渡していません。方法名、候補mapping、過去の結果、desired conclusionは未開示です。添付された20枚だけを見て判定してください。repo、docs、GitHub、他agent、mappingへのアクセスは禁止。ファイル変更、shell、GPU、再構築は禁止。
+
+入力順: A01〜A05、B01〜B05の順に各候補のviews/slices。Aは通常向きrobot、Bは物理的に裏返した同じrobotの別captureです。A/Bは別worldなのでoverlay禁止。候補は各captureで5つです。
+
+固定views: overview,top,front_pos_z,back_neg_z,side_pos_x,side_neg_x。固定slices: supportから20/50/80/110mm、厚さ6mm。全候補に同じlimitsが使われています。匿名code以外のidentityを推測しないでください。
+
+固定M10 rubric:
+Gate2 geometry coherence: slices and views show one coherent robot body。
+Gate4 no duplication or smear: no doubled walls or ghost copies in horizontal slices; local thickness p90 is evidence only。
+各候補についてoverall geometry coherence,wheel separation,chassis continuity,duplicated surfaces,smear,isolated streaks,thin structures,missing regions,background leakage,underside coverage where visibleを確認してください。
+さらに各captureの中で、5候補のgeometry coherence、wheel/chassis separation、duplication/smear（ghost surfaceを含む）、isolated streaks、thin-structure coherenceを相対比較してください（同じcapture内だけ）。同順位は同じグループとして明示してください。
+数値pose placement/coverage/runtimeをこのレビューでは評価しません。点の多さや見た目の密度だけでpassにしないでください。小さな欠損とmajor incoherenceを区別してください。画像の限界で判断不能ならINCONCLUSIVEを明記してください。個別候補はPASS/FAIL/INCONCLUSIVEと具体的な画像根拠を記録し、方法identityの推測は書かないでください。
+
+最終回答はJSONのみ。keys: mapping_disclosed=false, prior_outcomes_disclosed=false, verdict_frozen_before_identity_reveal=true, candidates (A01..A05,B01..B05それぞれgate2,gate4,wheel_chassis_separation,duplication_smear,isolated_streaks,thin_structures,rationale,limitations)、within_capture_comparison (A,Bそれぞれgeometry_coherence,wheel_chassis_separation,duplication_smear,isolated_streaks,thin_structuresについてranking_best_to_worst（同順位はグループ配列）と根拠)、general_limitations。日本語rationaleを使ってください。これをidentity開示前の固定verdictとします。
