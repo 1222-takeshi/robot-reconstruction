@@ -14,8 +14,8 @@ CFG = json.loads(
     .read_text()
 )["extraction"]
 
-TIRE_R, TIRE_W, SPACING = 0.031, 0.058, 0.090
-PLATE = {"x": 0.134, "z0": -0.071, "z1": 0.125, "y": -0.011}
+TIRE_R, TIRE_W, SPACING = 0.038, 0.044, 0.108
+PLATE = {"x": 0.121, "z0": -0.083, "z1": 0.131, "y": -0.016}
 
 
 def synthetic(seed=0, flip=False, noise=0.0005, rotate=None):
@@ -64,14 +64,14 @@ def test_recovers_known_dimensions_upright_and_flipped():
         d = m.extract(p, c, CFG)["dimensions"]
         mm = {k: v["value_m"] * 1000 for k, v in d.items() if v["available"]}
         assert set(mm) == set(m.DIMENSIONS)
-        assert mm["D01"] == pytest.approx(62, abs=2)
-        assert mm["D02"] == pytest.approx(58, abs=2)
-        assert mm["D03"] == pytest.approx(148, abs=3)
-        assert mm["D04"] == pytest.approx(196, abs=3)
-        assert mm["D05"] == pytest.approx(134, abs=3)
-        assert mm["D06"] == pytest.approx(71, abs=3)
-        assert mm["D07"] == pytest.approx(125, abs=3)
-        assert mm["D08"] == pytest.approx(90, abs=2)
+        assert mm["D01"] == pytest.approx(76, abs=2)
+        assert mm["D02"] == pytest.approx(44, abs=2)
+        assert mm["D03"] == pytest.approx(152, abs=3)
+        assert mm["D04"] == pytest.approx(214, abs=3)
+        assert mm["D05"] == pytest.approx(121, abs=3)
+        assert mm["D06"] == pytest.approx(83, abs=3)
+        assert mm["D07"] == pytest.approx(131, abs=3)
+        assert mm["D08"] == pytest.approx(108, abs=2)
 
 
 def test_rotation_invariant():
@@ -79,8 +79,8 @@ def test_rotation_invariant():
     rot = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
     p, c = synthetic(rotate=rot)
     d = m.extract(p, c, CFG)["dimensions"]
-    assert d["D04"]["value_m"] * 1000 == pytest.approx(196, abs=3)
-    assert d["D01"]["value_m"] * 1000 == pytest.approx(62, abs=2)
+    assert d["D04"]["value_m"] * 1000 == pytest.approx(214, abs=3)
+    assert d["D01"]["value_m"] * 1000 == pytest.approx(76, abs=2)
 
 
 def test_scale_equivariant():
@@ -169,5 +169,5 @@ def test_half_tire_visible_as_after_support_crop():
     keep = p[:, 1] >= -0.4 + 0.001  # tire centres sit at y = -0.4; lower half removed
     d = m.extract(p[keep], c[keep], CFG)["dimensions"]
     assert d["D01"]["available"]
-    assert d["D01"]["value_m"] * 1000 == pytest.approx(62, abs=3)
-    assert d["D03"]["value_m"] * 1000 == pytest.approx(148, abs=3)
+    assert d["D01"]["value_m"] * 1000 == pytest.approx(76, abs=3)
+    assert d["D03"]["value_m"] * 1000 == pytest.approx(152, abs=3)

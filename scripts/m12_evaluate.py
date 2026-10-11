@@ -19,13 +19,19 @@ from scripts import m10_common as common
 from scripts import m12_dimensions as dims
 
 
-def reference(entry: dict) -> tuple[float, float]:
-    """(p_i mm, u_phys_i mm) from raw readings and nominal resolution."""
-    readings = np.asarray(entry["readings_mm"], dtype=float)
-    if len(readings) < 3:
-        raise ValueError("at least 3 raw readings are required")
+def reference(entry: dict) -> tuple[float, float] | None:
+    """(p_i mm, u_phys_i mm) from raw readings and nominal resolution; None when invalid."""
+    try:
+        readings = np.asarray(entry["readings_mm"], dtype=float)
+        resolution = float(entry["resolution_mm"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if readings.ndim != 1 or len(readings) < 3 or not np.isfinite(readings).all():
+        return None
+    if not math.isfinite(resolution) or resolution <= 0 or readings.mean() <= 0:
+        return None
     sd = float(np.std(readings, ddof=1))
-    u = math.sqrt(sd**2 / len(readings) + (float(entry["resolution_mm"]) ** 2) / 12.0)
+    u = math.sqrt(sd**2 / len(readings) + (resolution**2) / 12.0)
     return float(readings.mean()), u
 
 
@@ -37,7 +43,10 @@ def per_capture(extraction: dict, truth: dict, cfg: dict) -> dict:
         rep = extraction["repeatability"][key]
         if not item["available"] or key not in truth or rep["sd_m"] is None:
             continue
-        p, u_phys = reference(truth[key])
+        ref = reference(truth[key])
+        if ref is None:
+            continue
+        p, u_phys = ref
         g = item["value_mm"]
         u_rep = rep["sd_m"] * 1000.0
         tol = tol_cfg["k"] * math.sqrt(tol_cfg["u_res_mm"] ** 2 + u_rep**2 + u_phys**2)
@@ -138,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--extraction-a", type=Path, required=True)
     parser.add_argument("--extraction-b", type=Path, required=True)
     parser.add_argument("--truth", type=Path, required=True)
+    parser.add_argument("--sealed", type=Path, required=True)
     parser.add_argument("--protocol-sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -145,6 +155,10 @@ def main(argv: list[str] | None = None) -> int:
         cfg = dims.protocol_config(args.protocol_sha256)
         if args.out.exists():
             raise ValueError("output exists")
+        sealed = common.load_json(args.sealed)["extraction_sha256"]
+        for label, path in (("A", args.extraction_a), ("B", args.extraction_b)):
+            if common.sha256_file(path) != sealed[label]:
+                raise ValueError(f"extraction {label} differs from the sealed hash")
         result = evaluate(
             {
                 "A": common.load_json(args.extraction_a),

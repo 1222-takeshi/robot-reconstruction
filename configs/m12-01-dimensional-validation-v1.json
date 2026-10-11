@@ -1,6 +1,6 @@
 {
  "artifact_policy": "No RGB, point clouds, rendered images, ARKit packages or large geometry in Git. Tracked: protocol, code, tests, definitions, measurement request, ground-truth readings, compact extracted dimensions, hashes, analysis, reviews.",
- "development_disclosure": "The developer viewed M11 reconstructed values of tire/plate geometry while designing the extractor (physical values were never seen). Dimension selection and rejection used raw-geometry ambiguity of endpoints, not physical values. The extractor was run on the candidates for design only; sealed extraction output is committed before values are requested. Synthetic test-fixture constants (tire 62 mm, width 58 mm, spacing 90 mm, plate 134x196 mm) mirror the reconstructed values seen during development; they are not physical values.",
+ "development_disclosure": "The developer viewed M11 reconstructed values of tire/plate geometry while designing the extractor (physical values were never seen). Dimension selection and rejection used raw-geometry ambiguity of endpoints, not physical values. The extractor was run on the candidates for design only; sealed extraction output is committed before values are requested. Synthetic test-fixture dimensions are deliberately different round numbers, not reconstructed or physical values.",
  "diagnostic_scale": {
   "definition": "s_diag = sum(g_i*p_i)/sum(g_i^2) over the dimensions with a valid reference and available measurement, per capture, computed only after the physical values are revealed; reported only when N_valid >= 4",
   "use": "report s_diag-1, residuals p_i - s_diag*g_i, and the median of p_i/g_i as a robustness check. It gates scale_ok in the Outcome but is never applied to canonical geometry"
@@ -178,7 +178,8 @@
   "pass": "dimension i passes when |e_i| <= tol_i",
   "pass_fraction": "exact ratio passes/N_valid (no rounding); n/a when N_valid = 0",
   "post_fit_ok": "|p_i - s_diag*g_i| <= tol_i for every valid dimension (per capture)",
-  "scale_ok": "|s_diag - 1| <= 0.02 (per capture)"
+  "scale_ok": "|s_diag - 1| <= 0.02 (per capture)",
+  "sign_note": "sign(0) is treated as negative in the frozen code"
  },
  "issue": 152,
  "known_biases": "Percentile extents use the uniform-fill correction (about +2% of an extent, ~4 mm on D04); sparse/occluded edges, cutouts or tabs can bias D04/D06/D07 by a few mm. The tread axial band is measured at max radius, so rounded shoulders may bias D02/D03 low relative to a caliper. tol floor is 2*3.5 = 7 mm (~11% of D01/D02), so only scale_ok (2%) tests scale tightly.",
@@ -219,7 +220,7 @@
   "A": "not D, and for both captures pass_fraction >= 0.75 AND scale_ok AND post_fit_ok, and ab_consistent",
   "B": "the residual: not D, not A, not C",
   "C": "not D, not A, and both captures have pass_fraction < 0.5",
-  "D": "either capture has N_valid < 4, or a required physical reference is missing/invalid per valid_reference",
+  "D": "either capture has N_valid < 4 (N_valid counts dimensions with a valid physical reference AND an available extractor measurement; a missing or invalid reference simply makes that dimension not valid)",
   "meaning": {
    "A": "supports the metricized-COLMAP architecture for dimensional use at the characterised tolerance",
    "B": "partial validity: one capture / axis / scale range or a systematic bias prevents full acceptance",
@@ -255,8 +256,9 @@
   }
  ],
  "repeatability_checks": "half-sample resamples (10, fixed seed) of the robot point set; synthetic-robot tests with known dimensions (upright/flipped/rotated); determinism test",
- "sealed_extraction": "Extractor output for A and B is hashed and recorded in docs/m12-01-results/sealed-extraction.json and committed before the measurement request is issued; evaluation must use files with those hashes.",
+ "repeatability_note": "Half-sample sd is larger than the full-sample sd (roughly sqrt(2)); u_rep is therefore conservative.",
+ "sealed_extraction": "The extractor output for A and B is kept OUT of Git (values stay blinded); only its SHA-256 is committed in docs/m12-01-results/sealed-extraction.json before the measurement request is issued. The evaluator requires --sealed and refuses extraction files whose hashes differ.",
  "unavailable_policy": "A dimension that the frozen extractor cannot measure for a capture is recorded as unavailable with its reason and is excluded from that capture's pass counts; the extractor, ROI and parameters are never changed after the physical values are revealed. Unavailable is not a pass and not an error. If every dimension of a capture is unavailable, pass_fraction is n/a and D applies. Availability must not depend on physical values.",
  "uncertainty_combination": "quadrature: u_phys = sqrt(sd^2/n + (res/sqrt(12))^2); tol_i = k*sqrt(u_res^2+u_rep_i^2+u_phys_i^2)",
- "valid_reference": "A reference is valid iff >= 3 raw readings and a nominal resolution are supplied for the dimension. All raw readings are used (no outlier removal, no post-hoc invalidation). The measurer must not see any extracted geometry value before submitting readings."
+ "valid_reference": "A reference is valid iff >= 3 finite raw readings and a nominal resolution > 0 are supplied for the dimension; otherwise the dimension is not valid (skipped), never an error. All valid raw readings are used (no outlier removal, no post-hoc invalidation). The measurer must not see any extracted geometry value, and must not inspect the repository, before submitting readings."
 }
