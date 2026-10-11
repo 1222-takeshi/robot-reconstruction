@@ -185,3 +185,26 @@ def test_cli_prints_only_hash(tmp_path, capsys, monkeypatch):
         == 0
     )
     assert capsys.readouterr().out.strip() == m.common.sha256_file(out)
+
+
+def test_run_uses_extraction_section(monkeypatch):
+    p, c = synthetic()
+    cfg = m.protocol_config()
+    monkeypatch.setattr(
+        m, "load_geometry", lambda label, config: (p, c, {"support_y_m": -9.0})
+    )
+    monkeypatch.setattr(
+        m.common,
+        "roi_masks",
+        lambda pts, roi: (np.ones(len(pts), bool), np.ones(len(pts), bool)),
+    )
+    cfg = {
+        **cfg,
+        "extraction": {
+            **cfg["extraction"],
+            "repeatability": {"resamples": 2, "seed": 1, "fraction": 0.7},
+        },
+    }
+    out = m.run("A", cfg)
+    assert out["dimensions_mm"]["D01"]["available"]
+    assert out["repeatability"]["D01"]["resamples_available"] == 2

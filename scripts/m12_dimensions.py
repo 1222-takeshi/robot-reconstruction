@@ -431,8 +431,9 @@ def robot_points(
 
 def run(label: str, config: dict) -> dict:
     xyz, colors, roi = load_geometry(label, config)
-    points, c = robot_points(xyz, colors, roi, config)
-    result = extract(points, c, config)
+    ext = config["extraction"]
+    points, c = robot_points(xyz, colors, roi, ext)
+    result = extract(points, c, ext)
     return {
         "label": label,
         "capture": CAPTURES[label],
@@ -442,7 +443,7 @@ def run(label: str, config: dict) -> dict:
             for k, v in result["dimensions"].items()
         },
         "diagnostics": result["diagnostics"],
-        "repeatability": repeatability(points, c, config),
+        "repeatability": repeatability(points, c, ext),
     }
 
 
