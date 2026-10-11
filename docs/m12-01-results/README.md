@@ -17,6 +17,13 @@ M11のmetricize済みCOLMAP（A/B）が、実機の物理寸法を、**scale補�
 - 実測の扱い: D01/D02は左右の読み値を連結（6件）。D08 trial 2の inner_gap は 104.1 mm（204.1は転記ミス、計測者が確認）。
   D04（ノギスの上限155 mm）、D06、D07（軸中心の基準が定まらない）は**測定不能**として、補完・代用なしで評価から除外した。
 
+### D08の転記訂正と感度（重要）
+受け取った提出文にはD08 trial 2の訂正（「earlier 204.1 mm entry was a transcription error」、正しくは104.1 mm、D08_mm 128.7）が含まれ、
+私が受け取ったD08_mmは 128.8 / 128.7 / 128.7 である。訂正前の値は私は受け取っていない。
+独立レビューの試算では、訂正前の値（228.7）を使うとBのD08が許容内に入り、Bのpass_fractionが0.6となってOutcomeがCではなくBになる。
+訂正は成分の合計（104.1+24.6=128.7）と他のtrialに整合し、結果を良く見せる方向ではない（候補に不利な側）ため、提出文のとおり採用した。
+ただし**Outcomeはこの1件の転記訂正に感度がある**ことを明記する。
+
 ## 結果（mm、e = 再構成 − 実測）
 
 | ID | 実測 p | A 再構成 / e / tol / 合否 | B 再構成 / e / tol / 合否 | A−B |
@@ -49,10 +56,21 @@ M11のmetricize済みCOLMAP（A/B）が、実機の物理寸法を、**scale補�
 
 ## Outcomeの根拠と限界
 - Outcome C（凍結規則）。理由: 両captureで pass_fraction = 0.40 < 0.5。
+- offset判定は、長基線の2寸法（D03、D05）にしか依存しない（D04・D06・D07が測定不能）。e_longは正（D05が主因）なのにs_diag<1で向きが逆であり、判定の根拠は弱い。
+- 「D03が最も信頼できる」は解釈（仮説）で、検証していない。
 - 有効な寸法が5（要求は4以上）。D04・D06・D07が測定不能で、板の長さと、軸基準の寸法は検証できていない。
 - 寸法間の相関（D08≈D03−D02）のため、実質的な独立量は約3〜4で、pass_fractionは粗い。
 - 許容は抽出の繰り返し性に依存し、Aの D01/D02 で大きい（tol 20 mm超）。凍結規則どおり。
 - 結果を救済するためのscale補正、抽出の変更、寸法の除外は行っていない。
+
+## 再現手順
+```
+H=$(sha256sum configs/m12-01-dimensional-validation-v1.json | cut -d' ' -f1)
+python scripts/m12_evaluate.py --extraction-a docs/m12-01-results/extraction-A.json \
+  --extraction-b docs/m12-01-results/extraction-B.json --truth docs/m12-01-results/truth-for-evaluator.json \
+  --sealed docs/m12-01-results/sealed-extraction.json --protocol-sha256 $H --out /tmp/evaluation.json
+```
+`ground-truth.json` は記録用で、評価器に渡すのは `truth-for-evaluator.json`（その `truth_for_evaluator` と同一）。出力は `evaluation.json` とbyte一致する。
 
 ## 次の手順（1つだけ）
 Roadmap Directorに戻り、「D02/D05/D08の抽出定義の不一致を扱う新しいIssue（物理定義に合う抽出を、事前に凍結し、独立に再検証する）を作るか」を判断する。
