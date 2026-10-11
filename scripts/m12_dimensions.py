@@ -459,8 +459,8 @@ def main(argv: list[str] | None = None) -> int:
         result = run(args.label, config)
         args.out.write_text(common.dump_json(result), encoding="utf-8")
         print(
-            common.dump_json({k: v for k, v in result["dimensions_mm"].items()}), end=""
-        )
+            common.sha256_file(args.out)
+        )  # values stay blinded; only the hash is shown
         return 0
     except Exception as error:  # noqa: BLE001
         print(f"m12_dimensions: {error}", file=sys.stderr)

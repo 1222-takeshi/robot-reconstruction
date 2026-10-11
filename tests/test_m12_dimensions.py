@@ -171,3 +171,17 @@ def test_half_tire_visible_as_after_support_crop():
     assert d["D01"]["available"]
     assert d["D01"]["value_m"] * 1000 == pytest.approx(76, abs=3)
     assert d["D03"]["value_m"] * 1000 == pytest.approx(152, abs=3)
+
+
+def test_cli_prints_only_hash(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(
+        m, "run", lambda label, config: {"dimensions_mm": {"D01": {"value_mm": 1.0}}}
+    )
+    out = tmp_path / "o.json"
+    assert (
+        m.main(
+            ["--label", "A", "--protocol-sha256", m.PROTOCOL_SHA256, "--out", str(out)]
+        )
+        == 0
+    )
+    assert capsys.readouterr().out.strip() == m.common.sha256_file(out)
