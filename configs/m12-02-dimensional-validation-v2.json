@@ -1,0 +1,259 @@
+{
+ "artifact_policy": "No RGB, point clouds, rendered images, ARKit packages or large geometry in Git. Tracked: protocol, code, tests, definitions, measurement request, ground-truth readings, compact extracted dimensions, hashes, analysis, reviews.",
+ "blindness": "Outcome dimensions have no revealed physical value (E02-E05, E08 are measured after this freeze). Confirm dimensions reuse M12-01 truth (D02->E01, D01->E06, D03->E07) that the developer already knew when the diagnosis was made; they are reported, not scored.",
+ "confirm_dimension_ids": [
+  "E01",
+  "E06",
+  "E07"
+ ],
+ "development_disclosure": "The developer knew the M12-01 truth when diagnosing D02/D05/D08 and when choosing the v2 rules; the blind dimensions (E02-E05, E08) have no revealed truth. The v2 extractor was run on A/B for design checks and reconstructed values were viewed; physical values for E02-E05/E08 were not. Parameters were fixed by principle (20% of peak, 36 sectors, between-inner-faces) and not tuned on any physical value.",
+ "dimensions": [
+  {
+   "geometry_extraction": "contiguous dense block (>=20% of the peak count, 2 mm bins) of the tread-ring black points along the axle",
+   "id": "E01",
+   "name": "Tire width (dense tread block)",
+   "physical_tool": "confirm (already measured as M12-01 D02)",
+   "semantic": "Axial width of the tread surface between the tire's two side faces (mean of two tires); hubs excluded",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "largest in-plane component of plate-coloured plane inliers between the tire inner faces; 1-99% extent with uniform-fill correction",
+   "id": "E02",
+   "name": "Base plate length",
+   "physical_tool": "300 mm metal ruler or caliper steps; 3+ readings",
+   "semantic": "Extent of the flat base plate in the direction perpendicular to the axle, end to end",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "near plate end minus mean tire radius",
+   "id": "E03",
+   "name": "Plate end to tire tangent (shorter side)",
+   "physical_tool": "caliper/ruler; 3+ readings",
+   "semantic": "Distance, measured parallel to the plate's long direction, from the plate end that extends less beyond the tires to the nearest surface of the tire on that side",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "far plate end minus mean tire radius",
+   "id": "E04",
+   "name": "Plate end to tire tangent (longer side)",
+   "physical_tool": "caliper/ruler; 3+ readings",
+   "semantic": "Same as E03 for the other plate end",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "circle fit to 36 angular edge points of the hub-face slab",
+   "id": "E05",
+   "name": "Hub diameter",
+   "physical_tool": "caliper; 3+ readings per hub",
+   "semantic": "Outer diameter of the yellow hub disc (mean of two hubs)",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "unchanged M12-01 circle fit",
+   "id": "E06",
+   "name": "Tire outer diameter",
+   "physical_tool": "confirm (M12-01 D01 truth)",
+   "semantic": "Same as M12-01 D01",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "unchanged M12-01 outer tire faces",
+   "id": "E07",
+   "name": "Overall width over tires",
+   "physical_tool": "confirm (M12-01 D03 truth)",
+   "semantic": "Same as M12-01 D03",
+   "unit": "mm"
+  },
+  {
+   "geometry_extraction": "distance between the two hub-face slab positions",
+   "id": "E08",
+   "name": "Hub outer-face spacing",
+   "physical_tool": "caliper (limit 155 mm); 3+ readings",
+   "semantic": "Distance between the two outer faces of the yellow hub discs, parallel to the axle (correlated with E07)",
+   "unit": "mm"
+  }
+ ],
+ "frozen_before_physical_values": true,
+ "frozen_hashes": {
+  "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
+  "configs/m12-01-dimensional-validation-v1.json": "d6c709cc5b6b62cb19dda444e92a43005e1e12e8e5f573820e6fd6a69cfca3c3",
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481"
+ },
+ "hub_fit": {
+  "bin_m": 0.002,
+  "min_points": 300,
+  "min_sector_points": 5,
+  "min_sectors": 30,
+  "search_radius_m": 0.05,
+  "sectors": 36,
+  "slab_m": 0.003,
+  "window_m": 0.08
+ },
+ "inputs": {
+  "captures": {
+   "A": {
+    "m10_07_fused": "41fc0ad20313b88a760b83bd9591f4c442ab3f3babcad191901d2089dd68891f",
+    "m11_candidate_json": "91b6bd859215570e3ee8fa3f89d44f61d1946a4394f7d93d2865e5fabfbfd922",
+    "metricized_dense": "71e3caadf9c126e39b296d4794172ecb0a250ebd0c417c8b6719e984a7b8d7f1"
+   },
+   "B": {
+    "m10_07_fused": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8",
+    "m11_candidate_json": "daf17154d68e7b44f32afbd1b45573ca4cc5bad6636b23e4b757f50c0148725e",
+    "metricized_dense": "0ad92bc22c8995e2030ca5f8c40b45d3f427cc56d34707ec5439d79a0077205b"
+   }
+  },
+  "geometry": "M11-01 metricized dense.ply (xyz); colours from M10-07 fused.ply (same vertex order); frozen ROI robot band, height >= extraction.robot.min_height_m above support_y",
+  "m10_07_root": "results/m10/colmap-m10-07/canonical",
+  "m11_01_root": "results/m11/m11-01-attempt-2"
+ },
+ "interpretation_rule": {
+  "N_valid": "per capture: number of dimensions with a valid physical reference AND an available extractor measurement. Availability is decided by the frozen extractor and never depends on physical values.",
+  "ab_consistent": "let S = dimensions valid in both captures (same physical robot, one reference p_i). ab_consistent when |S| >= 1 and the number of i in S with |g_A,i - g_B,i| <= sqrt(tol_A,i^2 + tol_B,i^2) is >= ceil(0.75*|S|)",
+  "computation": "the Outcome letter is computed by the frozen function scripts/m12_evaluate.py; no manual override",
+  "pass": "dimension i passes when |e_i| <= tol_i",
+  "pass_fraction": "exact ratio passes/N_valid (no rounding); n/a when N_valid = 0",
+  "post_fit_ok": "|p_i - s_diag*g_i| <= tol_i for every valid dimension (per capture)",
+  "scale_ok": "|s_diag - 1| <= 0.02 (per capture)",
+  "sign_note": "sign(0) is treated as negative in the frozen code"
+ },
+ "issue": 158,
+ "known_biases": "Tread width depends on the 20%-of-peak rule; plate length depends on the colour classes and the region between the tire inner faces. Hub merged with the gearbox in Capture B may bias E05/E08. E02-E04 rely on the tan classifier, whose scene contamination (cardboard) is a known risk.",
+ "l1_main_dimension": "E02",
+ "l1_note": "L1 = main dimensions within 2%. The only blind main (>150 mm) dimension is E02; smaller dimensions are judged with the k-sigma tolerance (the 3.5 mm spatial resolution is ~3.7% of a 95 mm dimension, so a 2% rule would be unfalsifiably strict for them).",
+ "l1_relative_limit": 0.02,
+ "milestone": "M12-02",
+ "offset_interpretation": {
+  "cases": {
+   "colmap_metric_scale_error": "|s_diag-1| > 0.02 in both captures AND sign(e_long) equal in both captures",
+   "lidar_or_alignment_bias": "scale_ok in both captures AND |e_long| <= tol_long in both captures",
+   "mixed_local_geometry": "every other combination with N_valid >= 4",
+   "not_discriminating": "fewer than 2 valid long dimensions in a capture, or s_diag unavailable"
+  },
+  "context": "M11-02 reported a ~-12 mm COLMAP-nearer median offset vs LiDAR",
+  "e_long": "mean signed error e_i over valid long dimensions of a capture",
+  "long_dimensions": "E02, E04, E08 (>= ~90 mm)",
+  "note": "a 2% scale error over a 600 mm span is ~12 mm; on this ~200 mm robot scale_ok (2% = ~4 mm on a 200 mm span) cannot by itself reproduce a 12 mm offset, so the lidar_or_alignment_bias case only states that physical evidence does not show a COLMAP scale error large enough to explain it",
+  "tol_long": "mean of tol_i over the same dimensions"
+ },
+ "offset_long_dimensions": [
+  "E02",
+  "E04",
+  "E08"
+ ],
+ "outcome_dimension_ids": [
+  "E02",
+  "E03",
+  "E04",
+  "E05",
+  "E08"
+ ],
+ "outcomes": {
+  "A": "not D; both captures: pass_fraction >= 0.75 AND scale_ok AND post_fit_ok AND l1_main_ok (|rel err of E02| <= 2%); and ab_consistent. L1 supported on the blind dimensions.",
+  "B": "residual (including A conditions met except l1_main_ok)",
+  "C": "not D, not A, both pass_fraction < 0.5",
+  "D": "either capture has N_valid < 4",
+  "no_rescue": "No geometry tuning, no physical scale fitting. Capture C and any new extraction go to a new Issue.",
+  "precedence": "D, A, C, B"
+ },
+ "per_dimension_tolerance": {
+  "formula": "tol_i = k*sqrt(u_res^2 + u_rep_i^2 + u_phys_i^2) in mm",
+  "k": 2.0,
+  "k_note": "~95% coverage under normality is the interpretation only, not a verified coverage claim",
+  "note": "derived from instrument, repeatability and spatial resolution; no value-dependent choice; no universal tolerance claimed",
+  "signed_error": "e_i = g_i - p_i (reconstruction minus physical), mm; relative error = e_i/p_i",
+  "u_phys_i": "sqrt(sd_readings^2/n + (resolution/sqrt(12))^2) from the raw readings and the instrument nominal resolution only (sd_readings = sample sd, ddof=1, n >= 3 readings)",
+  "u_rep_i": "sample sd (ddof=1) of the dimension over the frozen half-sample resamples (extraction.repeatability), computed by the frozen code from the candidate geometry only; if fewer than 2 resamples are available the dimension is unavailable",
+  "u_res_mm": 3.5,
+  "u_res_note": "constant for every dimension; spatial-resolution allowance taken from the M11-01 held-out camera translation residual (median ~3.5 mm)"
+ },
+ "plate_v2": {
+  "extent_percentile": 1.0,
+  "min_points": 2000,
+  "voxel_m": 0.005
+ },
+ "repeatability": {
+  "fraction": 0.5,
+  "resamples": 10,
+  "seed": 20261012
+ },
+ "scope_change": "Capture C is NOT part of M12-02; it becomes a follow-up Issue if the Roadmap wants an independent replicate.",
+ "sealed_extraction": "Extractor output stays out of Git; only SHA-256 in docs/m12-02-results/sealed-extraction.json (committed before the measurement request). Evaluator requires --sealed.",
+ "supersedes": "M12-01 definitions D02/D05/D06/D07/D08 for L1 purposes; M12-01 evidence is unchanged",
+ "tread": {
+  "band_m": 0.004,
+  "bin_m": 0.002,
+  "fraction": 0.2,
+  "min_points": 500,
+  "window_m": 0.08
+ },
+ "truth_mapping": {
+  "E01": "D02",
+  "E06": "D01",
+  "E07": "D03"
+ },
+ "unavailable_policy": "A dimension that the frozen extractor cannot measure for a capture is recorded as unavailable with its reason and is excluded from that capture's pass counts; the extractor, ROI and parameters are never changed after the physical values are revealed. Unavailable is not a pass and not an error. If every dimension of a capture is unavailable, pass_fraction is n/a and D applies. Availability must not depend on physical values.",
+ "uncertainty_combination": "quadrature: u_phys = sqrt(sd^2/n + (res/sqrt(12))^2); tol_i = k*sqrt(u_res^2+u_rep_i^2+u_phys_i^2)",
+ "v1": {
+  "colour": {
+   "black_max": 75,
+   "tan": {
+    "r_min": 120,
+    "rb_max": 90,
+    "rb_min": 25
+   },
+   "yellow": {
+    "b_max": 90,
+    "g_min": 110,
+    "gb_min": 60,
+    "r_min": 140,
+    "rb_min": 90
+   }
+  },
+  "extent_rule": "percentile range [p,100-p] divided by (1-2p/100) about its midpoint (unbiased for uniformly filled extents)",
+  "hub": {
+   "distance_range_m": [
+    0.05,
+    0.6
+   ],
+   "min_points": 150,
+   "voxel_m": 0.005
+  },
+  "plate": {
+   "angle_step_deg": 1.0,
+   "bin_m": 0.004,
+   "extent_percentile": 1.0,
+   "inlier_m": 0.008,
+   "min_inliers": 2000,
+   "min_points": 2000,
+   "offset_window_m": 0.2,
+   "roi_radius_m": 0.5
+  },
+  "repeatability": {
+   "fraction": 0.5,
+   "resamples": 10,
+   "seed": 20261011
+  },
+  "robot": {
+   "min_height_m": 0.03
+  },
+  "tire": {
+   "axial_percentile": 1.0,
+   "axial_window_m": 0.06,
+   "axis_converged_deg": 1.0,
+   "bin_m": 0.002,
+   "centre_search_m": 0.03,
+   "centre_step_m": 0.005,
+   "min_peak_points": 300,
+   "min_points": 500,
+   "min_tread_points": 300,
+   "peak_fraction": 0.6,
+   "r_max_m": 0.09,
+   "r_min_m": 0.02,
+   "refine_m": 0.005,
+   "refine_step_m": 0.001,
+   "search_radius_m": 0.1,
+   "tread_band_m": 0.004
+  }
+ },
+ "valid_reference": "A reference is valid iff >= 3 finite raw readings and a nominal resolution > 0 are supplied for the dimension; otherwise the dimension is not valid (skipped), never an error. All valid raw readings are used (no outlier removal, no post-hoc invalidation). The measurer must not see any extracted geometry value, and must not inspect the repository, before submitting readings."
+}
