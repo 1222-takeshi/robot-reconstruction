@@ -1,9 +1,9 @@
 {
  "artifact_policy": "No RGB, point clouds, rendered images, ARKit packages or large geometry in Git. Tracked: protocol, code, tests, definitions, measurement request, ground-truth readings, compact extracted dimensions, hashes, analysis, reviews.",
- "development_disclosure": "The developer viewed M11 reconstructed values of tire/plate geometry while designing the extractor (physical values were never seen). Dimension selection and rejection used raw-geometry ambiguity of endpoints, not physical values. The extractor was run on the candidates for design only; sealed extraction output is committed before values are requested.",
+ "development_disclosure": "The developer viewed M11 reconstructed values of tire/plate geometry while designing the extractor (physical values were never seen). Dimension selection and rejection used raw-geometry ambiguity of endpoints, not physical values. The extractor was run on the candidates for design only; sealed extraction output is committed before values are requested. Synthetic test-fixture constants (tire 62 mm, width 58 mm, spacing 90 mm, plate 134x196 mm) mirror the reconstructed values seen during development; they are not physical values.",
  "diagnostic_scale": {
-  "definition": "s_diag = sum(g_i*p_i)/sum(g_i^2) over available dimensions (least squares through origin of physical p_i on reconstructed g_i), per capture, computed only after the physical values are revealed",
-  "use": "diagnostic only, never applied to canonical geometry; report s_diag-1 and residuals before/after"
+  "definition": "s_diag = sum(g_i*p_i)/sum(g_i^2) over the dimensions with a valid reference and available measurement, per capture, computed only after the physical values are revealed; reported only when N_valid >= 4",
+  "use": "report s_diag-1, residuals p_i - s_diag*g_i, and the median of p_i/g_i as a robustness check. It gates scale_ok in the Outcome but is never applied to canonical geometry"
  },
  "dimensions": [
   {
@@ -12,7 +12,7 @@
    "id": "D01",
    "name": "Tire diameter",
    "physical_tool": "caliper across the tread, 3+ readings per tire at different rotation angles",
-   "semantic": "Outer diameter of the tread of a drive tire (mean of the two tires; both are the same part)",
+   "semantic": "Outer diameter of the tread surface of a drive tire, measured across the tire perpendicular to the axle (mean of the two tires; hubs/bolts excluded)",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -22,7 +22,7 @@
    "id": "D02",
    "name": "Tire width",
    "physical_tool": "caliper across the tread",
-   "semantic": "Axial width of the tread, parallel to the axle (mean of two tires)",
+   "semantic": "Axial width of the tread surface measured parallel to the axle, between the tire's two side faces (mean of two tires); hubs excluded",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -32,7 +32,7 @@
    "id": "D03",
    "name": "Overall width over tires",
    "physical_tool": "caliper/ruler across both outer faces",
-   "semantic": "Distance between the two outer tire side faces, parallel to the axle",
+   "semantic": "Distance parallel to the axle between the two outermost tire side faces; hubs, bolts and motors excluded",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -42,7 +42,7 @@
    "id": "D04",
    "name": "Base plate length",
    "physical_tool": "ruler/caliper on plate edges",
-   "semantic": "Longer in-plane side of the flat tan base plate",
+   "semantic": "Extent of the flat tan base plate perpendicular to the axle (in-plane, the 'length' direction)",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -52,7 +52,7 @@
    "id": "D05",
    "name": "Base plate width",
    "physical_tool": "ruler/caliper",
-   "semantic": "Side of the base plate parallel to the axle",
+   "semantic": "Extent of the flat tan base plate parallel to the axle",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -62,7 +62,7 @@
    "id": "D06",
    "name": "Axle to near plate edge",
    "physical_tool": "ruler from axle centre",
-   "semantic": "In-plane distance from the axle centre line to the nearer short plate edge",
+   "semantic": "In-plane distance, measured perpendicular to the axle, from the axle centre line (projected perpendicularly onto the plate) to the nearer of the plate's two edges perpendicular to that direction",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -72,7 +72,7 @@
    "id": "D07",
    "name": "Axle to far plate edge",
    "physical_tool": "ruler from axle centre",
-   "semantic": "In-plane distance from the axle centre line to the farther short plate edge",
+   "semantic": "As D06 but to the farther edge",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
   },
@@ -81,7 +81,7 @@
    "geometry_extraction": "distance between the two fitted tire centres",
    "id": "D08",
    "name": "Tire centre-plane spacing",
-   "physical_tool": "derive from D03-D02 or caliper",
+   "physical_tool": "measure inner-to-inner tire face distance plus one tire width, as an independent caliper/ruler reading; not computed from the D03/D02 readings",
    "semantic": "Distance between the mid planes of the two tires, parallel to the axle",
    "uncertainty_handling": "u_phys = sample sd of raw readings (+ resolution/sqrt(12)); u_rep = half-sample sd from the frozen resamples",
    "unit": "mm"
@@ -172,12 +172,17 @@
   "m11_01_root": "results/m11/m11-01-attempt-2"
  },
  "interpretation_rule": {
-  "ab_consistent": "for every dimension available in both captures |A-B| <= sqrt(tol_A^2+tol_B^2)",
-  "capture_pass_fraction": "passes / available dimensions with a valid physical reference",
-  "pass": "dimension passes when |signed error| <= tol_i",
-  "scale_ok": "|s_diag - 1| <= 0.02"
+  "N_valid": "per capture: number of dimensions with a valid physical reference AND an available extractor measurement. Availability is decided by the frozen extractor and never depends on physical values.",
+  "ab_consistent": "let S = dimensions valid in both captures (same physical robot, one reference p_i). ab_consistent when |S| >= 1 and the number of i in S with |g_A,i - g_B,i| <= sqrt(tol_A,i^2 + tol_B,i^2) is >= ceil(0.75*|S|)",
+  "computation": "the Outcome letter is computed by the frozen function scripts/m12_evaluate.py; no manual override",
+  "pass": "dimension i passes when |e_i| <= tol_i",
+  "pass_fraction": "exact ratio passes/N_valid (no rounding); n/a when N_valid = 0",
+  "post_fit_ok": "|p_i - s_diag*g_i| <= tol_i for every valid dimension (per capture)",
+  "scale_ok": "|s_diag - 1| <= 0.02 (per capture)"
  },
  "issue": 152,
+ "known_biases": "Percentile extents use the uniform-fill correction (about +2% of an extent, ~4 mm on D04); sparse/occluded edges, cutouts or tabs can bias D04/D06/D07 by a few mm. The tread axial band is measured at max radius, so rounded shoulders may bias D02/D03 low relative to a caliper. tol floor is 2*3.5 = 7 mm (~11% of D01/D02), so only scale_ok (2%) tests scale tightly.",
+ "known_dependencies": "Geometry: D06 + D07 = D04 and D08 ~ D03 - D02, so the 8 dimensions carry ~5 independent quantities; pass_fraction is a descriptive equal-weight count and shared errors count several times. Disclosed, not corrected.",
  "metrics": [
   "signed_error_mm",
   "absolute_error_mm",
@@ -192,22 +197,48 @@
  "milestone": "M12-01",
  "no_post_hoc_exclusion": "Capture B terminal cameras (frames 352/360) are known to misfit by 5-6 cm; no geometry is removed or corrected and no dimension is excluded by its error.",
  "offset_interpretation": {
-  "rule": "M11-02 reported a ~-1.2 cm COLMAP-nearer offset vs LiDAR. If scale_ok in both captures and long dimensions are within tolerance, the offset is attributed to LiDAR/alignment bias; if not scale_ok, to COLMAP/ARKit metric scale error; mixed evidence is reported as mixed/local geometry error. No claim is made when the physical evidence does not discriminate."
+  "cases": {
+   "colmap_metric_scale_error": "|s_diag-1| > 0.02 in both captures AND sign(e_long) equal in both captures",
+   "lidar_or_alignment_bias": "scale_ok in both captures AND |e_long| <= tol_long in both captures",
+   "mixed_local_geometry": "every other combination with N_valid >= 4",
+   "not_discriminating": "fewer than 2 valid long dimensions in a capture, or s_diag unavailable"
+  },
+  "context": "M11-02 reported a ~-12 mm COLMAP-nearer median offset vs LiDAR",
+  "e_long": "mean signed error e_i over valid long dimensions of a capture",
+  "long_dimensions": "D03, D04, D05, D07 (fixed by ID; the dimensions whose reconstructed value exceeds ~100 mm)",
+  "note": "a 2% scale error over a 600 mm span is ~12 mm; on this ~200 mm robot scale_ok (2% = ~4 mm on a 200 mm span) cannot by itself reproduce a 12 mm offset, so the lidar_or_alignment_bias case only states that physical evidence does not show a COLMAP scale error large enough to explain it",
+  "tol_long": "mean of tol_i over the same dimensions"
  },
+ "offset_long_dimensions": [
+  "D03",
+  "D04",
+  "D05",
+  "D07"
+ ],
  "outcomes": {
-  "A": "both captures: pass fraction >= 0.75 AND scale_ok AND residuals after diagnostic fit all within tol AND ab_consistent for >= 75% of shared dimensions; supports the metricized-COLMAP architecture for dimensional use at the characterised tolerance",
-  "B": "not A, and at least one capture has pass fraction >= 0.5 with at least 4 valid dimensions; partial validity (one capture/axis/scale range or a systematic bias prevents full acceptance)",
-  "C": "valid experiment, but both captures have pass fraction < 0.5 (or both have |s_diag-1| > 0.05): candidate not dimensionally defensible",
-  "D": "fewer than 4 dimensions with both a valid physical reference and an unambiguous geometry measurement in a capture, or required reference not provided",
-  "no_rescue": "No geometry tuning, no physical scale fitting to rescue any outcome. Next-phase choice goes back to the Roadmap Director.",
-  "precedence": "D, then A, then C, then B"
+  "A": "not D, and for both captures pass_fraction >= 0.75 AND scale_ok AND post_fit_ok, and ab_consistent",
+  "B": "the residual: not D, not A, not C",
+  "C": "not D, not A, and both captures have pass_fraction < 0.5",
+  "D": "either capture has N_valid < 4, or a required physical reference is missing/invalid per valid_reference",
+  "meaning": {
+   "A": "supports the metricized-COLMAP architecture for dimensional use at the characterised tolerance",
+   "B": "partial validity: one capture / axis / scale range or a systematic bias prevents full acceptance",
+   "C": "valid experiment but candidate not dimensionally defensible",
+   "D": "required reference or unambiguous geometry measurement unavailable"
+  },
+  "no_rescue": "No geometry tuning, no physical scale fitting to rescue any outcome. s_diag-1 is a diagnostic only. Next-phase choice goes back to the Roadmap Director.",
+  "precedence": "D, A, C, B (mutually exclusive by construction; B is the explicit residual)"
  },
  "per_dimension_tolerance": {
-  "formula": "tol_i = k*sqrt(u_res^2 + u_rep_i^2 + u_phys_i^2)",
+  "formula": "tol_i = k*sqrt(u_res^2 + u_rep_i^2 + u_phys_i^2) in mm",
   "k": 2.0,
-  "note": "derived from instrument, repeatability and spatial resolution; not tuned after values; no universal tolerance claimed",
+  "k_note": "~95% coverage under normality is the interpretation only, not a verified coverage claim",
+  "note": "derived from instrument, repeatability and spatial resolution; no value-dependent choice; no universal tolerance claimed",
+  "signed_error": "e_i = g_i - p_i (reconstruction minus physical), mm; relative error = e_i/p_i",
+  "u_phys_i": "sqrt(sd_readings^2/n + (resolution/sqrt(12))^2) from the raw readings and the instrument nominal resolution only (sd_readings = sample sd, ddof=1, n >= 3 readings)",
+  "u_rep_i": "sample sd (ddof=1) of the dimension over the frozen half-sample resamples (extraction.repeatability), computed by the frozen code from the candidate geometry only; if fewer than 2 resamples are available the dimension is unavailable",
   "u_res_mm": 3.5,
-  "u_res_source": "M11-01 held-out camera translation residual median ~3.5 mm (spatial resolution of the metricized geometry)"
+  "u_res_note": "constant for every dimension; spatial-resolution allowance taken from the M11-01 held-out camera translation residual (median ~3.5 mm)"
  },
  "rejected_dimensions": [
   {
@@ -224,5 +255,8 @@
   }
  ],
  "repeatability_checks": "half-sample resamples (10, fixed seed) of the robot point set; synthetic-robot tests with known dimensions (upright/flipped/rotated); determinism test",
- "unavailable_policy": "A dimension that the frozen extractor cannot measure for a capture is recorded as unavailable with its reason and is excluded from that capture's pass counts; the extractor, ROI and parameters are never changed after the physical values are revealed. Unavailable is not a pass and not an error."
+ "sealed_extraction": "Extractor output for A and B is hashed and recorded in docs/m12-01-results/sealed-extraction.json and committed before the measurement request is issued; evaluation must use files with those hashes.",
+ "unavailable_policy": "A dimension that the frozen extractor cannot measure for a capture is recorded as unavailable with its reason and is excluded from that capture's pass counts; the extractor, ROI and parameters are never changed after the physical values are revealed. Unavailable is not a pass and not an error. If every dimension of a capture is unavailable, pass_fraction is n/a and D applies. Availability must not depend on physical values.",
+ "uncertainty_combination": "quadrature: u_phys = sqrt(sd^2/n + (res/sqrt(12))^2); tol_i = k*sqrt(u_res^2+u_rep_i^2+u_phys_i^2)",
+ "valid_reference": "A reference is valid iff >= 3 raw readings and a nominal resolution are supplied for the dimension. All raw readings are used (no outlier removal, no post-hoc invalidation). The measurer must not see any extracted geometry value before submitting readings."
 }

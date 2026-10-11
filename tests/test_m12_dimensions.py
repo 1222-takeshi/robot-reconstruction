@@ -149,3 +149,25 @@ def test_cli_refuses_existing_output(tmp_path):
         == 1
     )
     assert out.read_text() == "{}"
+
+
+def test_robot_points_crops_below_min_height():
+    roi = {"support_y_m": 0.0}
+    xyz = np.array([[0.0, 0.01, 0.0], [0.0, 0.05, 0.0]])
+    colors = np.zeros((2, 3), dtype=np.uint8)
+    original = m.common.roi_masks
+    m.common.roi_masks = lambda p, r: (np.ones(len(p), bool), np.ones(len(p), bool))
+    try:
+        pts, _ = m.robot_points(xyz, colors, roi, {"robot": {"min_height_m": 0.03}})
+    finally:
+        m.common.roi_masks = original
+    assert len(pts) == 1 and pts[0][1] == 0.05
+
+
+def test_half_tire_visible_as_after_support_crop():
+    p, c = synthetic()
+    keep = p[:, 1] >= -0.4 + 0.001  # tire centres sit at y = -0.4; lower half removed
+    d = m.extract(p[keep], c[keep], CFG)["dimensions"]
+    assert d["D01"]["available"]
+    assert d["D01"]["value_m"] * 1000 == pytest.approx(62, abs=3)
+    assert d["D03"]["value_m"] * 1000 == pytest.approx(148, abs=3)

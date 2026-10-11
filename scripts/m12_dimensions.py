@@ -22,7 +22,7 @@ from scripts import m10_common as common
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m12-01-dimensional-validation-v1.json"
-PROTOCOL_SHA256 = "fb26202a17451d9204bf994728cc15ed0436b1c114036eb53f0b65d93ea0f8f2"
+PROTOCOL_SHA256 = "3703c6a1b1845235332a83d874a7d0b627c1dfb56e3109394c1224677aeb915f"
 CAPTURES = {"A": "capture-a", "B": "capture-b"}
 DIMENSIONS = ("D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08")
 
@@ -395,6 +395,7 @@ def load_geometry(label: str, config: dict) -> tuple[np.ndarray, np.ndarray, dic
     for path, key in (
         (base11 / "dense.ply", "metricized_dense"),
         (base10 / "fused.ply", "m10_07_fused"),
+        (base11 / "candidate.json", "m11_candidate_json"),
     ):
         if common.sha256_file(path) != pinned[key]:
             raise ValueError(f"{path.name} differs from the pin")
@@ -405,6 +406,12 @@ def load_geometry(label: str, config: dict) -> tuple[np.ndarray, np.ndarray, dic
     end = data.index(b"end_header\n") + len(b"end_header\n")
     header = data[:end].decode("ascii").splitlines()
     n = int(next(h for h in header if h.startswith("element vertex")).split()[2])
+    layout = [tuple(h.split()[1:]) for h in header if h.startswith("property")]
+    expected = [("float", n) for n in ("x", "y", "z", "nx", "ny", "nz")] + [
+        ("uchar", n) for n in ("red", "green", "blue")
+    ]
+    if layout != expected:
+        raise ValueError("unexpected M10-07 fused.ply layout")
     dtype = np.dtype([("p", "<f4", 3), ("n", "<f4", 3), ("c", "u1", 3)])
     rows = np.frombuffer(data, dtype=dtype, count=n, offset=end)
     if n != len(xyz):
