@@ -6,7 +6,7 @@
   "E06",
   "E07"
  ],
- "development_disclosure": "The developer knew the M12-01 truth when diagnosing D02/D05/D08 and when choosing the v2 rules; the blind dimensions (E02-E05, E08) have no revealed truth. The v2 extractor was run on A/B for design checks and reconstructed values were viewed; physical values for E02-E05/E08 were not. Parameters were fixed by principle (20% of peak, 36 sectors, between-inner-faces) and not tuned on any physical value.",
+ "development_disclosure": "The developer knew the M12-01 truth when diagnosing D02/D05/D08 and when choosing the v2 rules; the blind dimensions (E02-E05, E08) have no revealed truth. The v2 extractor was run on A/B for design checks and reconstructed values were viewed; physical values for E02-E05/E08 were not. Parameters were fixed by principle (20% of peak, 36 sectors, between-inner-faces) and not tuned on any physical value. Additional leakage disclosure: the rule that clips the plate between the tire inner faces was chosen while knowing the M12-01 plate width (99.3 mm) fits between the inner faces (D03-2*D02 ~ 102.6 mm), and the 20%-of-peak tread rule was chosen knowing D02 = 24.6 mm. The v2 plate width is not reported as evidence. E08 (hub outer faces) is not fully blind: it is bracketed by the known D03 (151.8) and D08 (128.7) values. E02 is not constrained by the clip along the long direction, but the choice of the largest component influences it indirectly.",
  "dimensions": [
   {
    "geometry_extraction": "contiguous dense block (>=20% of the peak count, 2 mm bins) of the tread-ring black points along the axle",
@@ -29,7 +29,7 @@
    "id": "E03",
    "name": "Plate end to tire tangent (shorter side)",
    "physical_tool": "caliper/ruler; 3+ readings",
-   "semantic": "Distance, measured parallel to the plate's long direction, from the plate end that extends less beyond the tires to the nearest surface of the tire on that side",
+   "semantic": "Distance parallel to the plate's long direction from the plate end that extends less beyond the tires to the tangent plane of the tire on that side (the plane perpendicular to the long direction touching the tire's outermost point); measure with a square/straightedge held against the tire's outermost point",
    "unit": "mm"
   },
   {
@@ -37,7 +37,7 @@
    "id": "E04",
    "name": "Plate end to tire tangent (longer side)",
    "physical_tool": "caliper/ruler; 3+ readings",
-   "semantic": "Same as E03 for the other plate end",
+   "semantic": "Same as E03 for the other plate end (the one that extends further beyond the tires)",
    "unit": "mm"
   },
   {
@@ -69,7 +69,7 @@
    "id": "E08",
    "name": "Hub outer-face spacing",
    "physical_tool": "caliper (limit 155 mm); 3+ readings",
-   "semantic": "Distance between the two outer faces of the yellow hub discs, parallel to the axle (correlated with E07)",
+   "semantic": "Distance between the two outer faces of the yellow hub discs, parallel to the axle; the densest yellow plane of each hub is assumed to be its outer face (correlated with E07; in Capture B the hub may merge with a yellow gearbox)",
    "unit": "mm"
   }
  ],
@@ -77,7 +77,8 @@
  "frozen_hashes": {
   "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
   "configs/m12-01-dimensional-validation-v1.json": "d6c709cc5b6b62cb19dda444e92a43005e1e12e8e5f573820e6fd6a69cfca3c3",
-  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481"
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436"
  },
  "hub_fit": {
   "bin_m": 0.002,
@@ -109,7 +110,7 @@
  "interpretation_rule": {
   "N_valid": "per capture: number of dimensions with a valid physical reference AND an available extractor measurement. Availability is decided by the frozen extractor and never depends on physical values.",
   "ab_consistent": "let S = dimensions valid in both captures (same physical robot, one reference p_i). ab_consistent when |S| >= 1 and the number of i in S with |g_A,i - g_B,i| <= sqrt(tol_A,i^2 + tol_B,i^2) is >= ceil(0.75*|S|)",
-  "computation": "the Outcome letter is computed by the frozen function scripts/m12_evaluate.py; no manual override",
+  "computation": "the Outcome letter is computed by the frozen function scripts/m12_02_evaluate.py (which reuses the pinned scripts/m12_evaluate.py helpers); no manual override",
   "pass": "dimension i passes when |e_i| <= tol_i",
   "pass_fraction": "exact ratio passes/N_valid (no rounding); n/a when N_valid = 0",
   "post_fit_ok": "|p_i - s_diag*g_i| <= tol_i for every valid dimension (per capture)",
@@ -117,7 +118,7 @@
   "sign_note": "sign(0) is treated as negative in the frozen code"
  },
  "issue": 158,
- "known_biases": "Tread width depends on the 20%-of-peak rule; plate length depends on the colour classes and the region between the tire inner faces. Hub merged with the gearbox in Capture B may bias E05/E08. E02-E04 rely on the tan classifier, whose scene contamination (cardboard) is a known risk.",
+ "known_biases": "Tread width depends on the 20%-of-peak rule; plate length depends on the colour classes and the region between the tire inner faces. Hub merged with the gearbox in Capture B may bias E05/E08. E02-E04 rely on the tan classifier, whose scene contamination (cardboard) is a known risk. Dependencies: geometry E02 = E03 + E04 + 2*tire radius (identically) and E08 is correlated with E07, so the five blind dimensions carry ~3 independent quantities; if the plate group (E02-E04) or the hub group (E05, E08) is unusable, or two measurements cannot be taken, N_valid < 4 and the Outcome is D. Outcome A therefore means 'L1 supported on ~3 independent blind quantities', not full dimensional validation. offset_long_dimensions (E02, E04, E08) were chosen from reconstructed sizes, not from physical values.",
  "l1_main_dimension": "E02",
  "l1_note": "L1 = main dimensions within 2%. The only blind main (>150 mm) dimension is E02; smaller dimensions are judged with the k-sigma tolerance (the 3.5 mm spatial resolution is ~3.7% of a 95 mm dimension, so a 2% rule would be unfalsifiably strict for them).",
  "l1_relative_limit": 0.02,
@@ -186,6 +187,7 @@
   "min_points": 500,
   "window_m": 0.08
  },
+ "truth_construction": "truth for the evaluator is built by scripts/m12_02_evaluate.py build_truth: E05 = concatenated E05_left and E05_right readings; each other blind ID uses its own readings; resolution_mm = the larger reported resolution; confirm IDs are copied from the M12-01 truth_for_evaluator through truth_mapping; unknown keys are ignored.",
  "truth_mapping": {
   "E01": "D02",
   "E06": "D01",

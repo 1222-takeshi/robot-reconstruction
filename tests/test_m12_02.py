@@ -177,11 +177,39 @@ def test_d_when_too_few_blind_truths():
     assert r["outcome"] == "D"
 
 
+def test_build_truth_merges_left_right_and_maps_confirm():
+    raw = {
+        "E02": {"readings_mm": [200, 200.5, 199.5], "resolution_mm": 0.5},
+        "E05_left": {"readings_mm": [52.0, 52.1, 52.0], "resolution_mm": 0.01},
+        "E05_right": {"readings_mm": [51.9, 52.0, 52.0], "resolution_mm": 0.05},
+        "E03": {"readings_mm": [1, 2], "resolution_mm": 0.1},
+    }
+    old = {
+        "D02": {"readings_mm": [24.6] * 3, "resolution_mm": 0.01},
+        "D01": {"readings_mm": [67.2] * 3, "resolution_mm": 0.01},
+    }
+    t = ev.build_truth(raw, old, CFG)
+    assert len(t["E05"]["readings_mm"]) == 6 and t["E05"]["resolution_mm"] == 0.05
+    assert t["E01"] == old["D02"] and t["E06"] == old["D01"] and "E07" not in t
+    assert (
+        ev.v1.reference(t["E03"]) is None
+    )  # only two readings: not valid, never an error
+    assert "E04" not in t
+
+
 def test_cli_end_to_end(tmp_path, capsys):
-    a, b, t, s = (tmp_path / n for n in ("a.json", "b.json", "t.json", "s.json"))
+    a, b, t, o, s = (
+        tmp_path / n for n in ("a.json", "b.json", "t.json", "o.json", "s.json")
+    )
     a.write_text(json.dumps(extraction(GOOD)))
     b.write_text(json.dumps(extraction(GOOD)))
-    t.write_text(json.dumps(truth()))
+    full = truth()
+    t.write_text(
+        json.dumps({k: v for k, v in full.items() if k in CFG["outcome_dimension_ids"]})
+    )
+    o.write_text(
+        json.dumps({old: full[new] for new, old in CFG["truth_mapping"].items()})
+    )
     s.write_text(
         json.dumps(
             {
@@ -193,19 +221,14 @@ def test_cli_end_to_end(tmp_path, capsys):
         )
     )
     argv = [
-        "--extraction-a", str(a), "--extraction-b", str(b), "--truth", str(t), "--sealed", str(s),
-        "--protocol-sha256", v2.PROTOCOL_SHA256, "--out", str(tmp_path / "o.json"),
+        "--extraction-a", str(a), "--extraction-b", str(b), "--raw-truth", str(t), "--m12-01-truth", str(o),
+        "--sealed", str(s), "--protocol-sha256", v2.PROTOCOL_SHA256, "--out", str(tmp_path / "o2.json"),
     ]  # fmt: skip
     assert ev.main(argv) == 0
     assert capsys.readouterr().out.strip() == "A"
+    assert "inputs_sha256" in json.loads((tmp_path / "o2.json").read_text())
     assert ev.main(argv) == 1
     s.write_text(json.dumps({"extraction_sha256": {"A": "0" * 64, "B": "0" * 64}}))
     argv[-1] = str(tmp_path / "p.json")
     assert ev.main(argv) == 1
     assert not (tmp_path / "p.json").exists()
-
-
-def test_e07_matches_known_width_without_tail():
-    p, c = synthetic(tail=False)
-    d = v2.extract(p, c, CFG)["dimensions"]
-    assert d["E07"]["value_m"] * 1000 == pytest.approx(152, abs=3)

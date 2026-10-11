@@ -98,11 +98,37 @@ def evaluate(extractions: dict, truth: dict, cfg: dict) -> dict:
     return {"A": a, "B": b, **result}
 
 
+def build_truth(raw: dict, m12_01_truth: dict, cfg: dict) -> dict:
+    """Evaluator-format truth: blind readings from the new request, confirm readings from M12-01."""
+    truth = {}
+    for key in cfg["outcome_dimension_ids"]:
+        parts = [raw[k] for k in (key, f"{key}_left", f"{key}_right") if k in raw]
+        if not parts:
+            continue
+        readings: list = []
+        resolutions = []
+        for part in parts:
+            try:
+                readings += list(part["readings_mm"])
+                resolutions.append(float(part["resolution_mm"]))
+            except (KeyError, TypeError, ValueError):
+                readings = []
+                resolutions = []
+                break
+        if readings and resolutions:
+            truth[key] = {"readings_mm": readings, "resolution_mm": max(resolutions)}
+    for new, old in cfg["truth_mapping"].items():
+        if old in m12_01_truth:
+            truth[new] = m12_01_truth[old]
+    return truth
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extraction-a", type=Path, required=True)
     parser.add_argument("--extraction-b", type=Path, required=True)
-    parser.add_argument("--truth", type=Path, required=True)
+    parser.add_argument("--raw-truth", type=Path, required=True)
+    parser.add_argument("--m12-01-truth", type=Path, required=True)
     parser.add_argument("--sealed", type=Path, required=True)
     parser.add_argument("--protocol-sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -120,9 +146,19 @@ def main(argv: list[str] | None = None) -> int:
                 "A": common.load_json(args.extraction_a),
                 "B": common.load_json(args.extraction_b),
             },
-            common.load_json(args.truth),
+            build_truth(
+                common.load_json(args.raw_truth),
+                common.load_json(args.m12_01_truth),
+                cfg,
+            ),
             cfg,
         )
+        result["inputs_sha256"] = {
+            "raw_truth": common.sha256_file(args.raw_truth),
+            "m12_01_truth": common.sha256_file(args.m12_01_truth),
+            "extraction_A": common.sha256_file(args.extraction_a),
+            "extraction_B": common.sha256_file(args.extraction_b),
+        }
         args.out.write_text(common.dump_json(result), encoding="utf-8")
         print(result["outcome"])
         return 0

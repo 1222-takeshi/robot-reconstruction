@@ -22,7 +22,7 @@ from scripts import m12_dimensions as base
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m12-02-dimensional-validation-v2.json"
-PROTOCOL_SHA256 = "32925cdf562e258687f18bb69c0742cfbd6905e8022f4d33b99abdf3551d6ca3"
+PROTOCOL_SHA256 = "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38"
 
 Unavailable = base.Unavailable
 DIMENSIONS_V2 = ("E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08")
