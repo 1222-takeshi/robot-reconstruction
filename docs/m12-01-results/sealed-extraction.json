@@ -1,0 +1,81 @@
+{
+ "availability": {
+  "A": {
+   "D01": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D02": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D03": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D04": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D05": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D06": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D07": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D08": {
+    "available": true,
+    "repeat_resamples": 10
+   }
+  },
+  "B": {
+   "D01": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D02": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D03": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D04": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D05": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D06": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D07": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "D08": {
+    "available": true,
+    "repeat_resamples": 10
+   }
+  }
+ },
+ "code_commit": "c10294305b4497e470190d0ad27b18fe599e375e",
+ "extraction_sha256": {
+  "A": "7d0c8b6dfc9883ffbb032e68107857f4fbdb004bcd6660d8c9829959bb573422",
+  "B": "b557ee7886a7cc7710dcdc5b49f8b205b39a79315a1146f03fc493d390118a1e"
+ },
+ "note": "hash-only: extracted values stay outside Git until the physical readings are received",
+ "numpy": "2.5.3",
+ "protocol_sha256": "d6c709cc5b6b62cb19dda444e92a43005e1e12e8e5f573820e6fd6a69cfca3c3",
+ "python": "3.12.3"
+}

@@ -1,0 +1,124 @@
+{
+  "capture": "capture-b",
+  "diagnostics": {
+    "plate": {
+      "inliers": 42043,
+      "offset_from_axle_m": 0.012458348888831353
+    },
+    "tires": {
+      "centre_distance_m": 0.09691542766833247,
+      "diameter_spread_m": 0.00017497062541247527,
+      "diameters_m": [
+        0.06077655073202084,
+        0.060951521357433314
+      ],
+      "peak_points": [
+        9655,
+        5350
+      ],
+      "tread_points": [
+        11559,
+        6876
+      ],
+      "widths_m": [
+        0.052238721444979375,
+        0.055421323758639764
+      ]
+    }
+  },
+  "dimensions_mm": {
+    "D01": {
+      "available": true,
+      "spread_m": 0.00017497062541247527,
+      "value_m": 0.06086403604472708,
+      "value_mm": 60.86403604472708
+    },
+    "D02": {
+      "available": true,
+      "value_m": 0.053830022601809566,
+      "value_mm": 53.83002260180957
+    },
+    "D03": {
+      "available": true,
+      "value_m": 0.14793261389372464,
+      "value_mm": 147.93261389372464
+    },
+    "D04": {
+      "available": true,
+      "value_m": 0.20410441194240703,
+      "value_mm": 204.10441194240704
+    },
+    "D05": {
+      "available": true,
+      "value_m": 0.13655248194196073,
+      "value_mm": 136.55248194196074
+    },
+    "D06": {
+      "available": true,
+      "value_m": 0.07880602899665265,
+      "value_mm": 78.80602899665264
+    },
+    "D07": {
+      "available": true,
+      "value_m": 0.12529838294575438,
+      "value_mm": 125.29838294575438
+    },
+    "D08": {
+      "available": true,
+      "value_m": 0.09691542766833247,
+      "value_mm": 96.91542766833247
+    }
+  },
+  "label": "B",
+  "repeatability": {
+    "D01": {
+      "base_available": true,
+      "range_m": 0.002349829194639469,
+      "resamples_available": 10,
+      "sd_m": 0.0009622281623654381
+    },
+    "D02": {
+      "base_available": true,
+      "range_m": 0.008348979171752952,
+      "resamples_available": 10,
+      "sd_m": 0.0024715512628970164
+    },
+    "D03": {
+      "base_available": true,
+      "range_m": 0.02336213491656744,
+      "resamples_available": 10,
+      "sd_m": 0.007747977851866525
+    },
+    "D04": {
+      "base_available": true,
+      "range_m": 0.00029085490557298477,
+      "resamples_available": 10,
+      "sd_m": 9.750311489631465e-05
+    },
+    "D05": {
+      "base_available": true,
+      "range_m": 0.004678701313851702,
+      "resamples_available": 10,
+      "sd_m": 0.0013431638050930188
+    },
+    "D06": {
+      "base_available": true,
+      "range_m": 0.0009639449690086593,
+      "resamples_available": 10,
+      "sd_m": 0.00035156539682741655
+    },
+    "D07": {
+      "base_available": true,
+      "range_m": 0.0010570884284113735,
+      "resamples_available": 10,
+      "sd_m": 0.0003898493557799713
+    },
+    "D08": {
+      "base_available": true,
+      "range_m": 0.007034622317662373,
+      "resamples_available": 10,
+      "sd_m": 0.002061090184738218
+    }
+  },
+  "robot_points": 232464
+}
