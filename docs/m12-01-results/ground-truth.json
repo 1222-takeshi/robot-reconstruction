@@ -1,0 +1,117 @@
+{
+ "D08_components": [
+  {
+   "D08_mm": 128.8,
+   "inner_gap_mm": 104.5,
+   "tire_width_new_mm": 24.3
+  },
+  {
+   "D08_mm": 128.7,
+   "inner_gap_mm": 104.1,
+   "tire_width_new_mm": 24.6
+  },
+  {
+   "D08_mm": 128.7,
+   "inner_gap_mm": 104.3,
+   "tire_width_new_mm": 24.4
+  }
+ ],
+ "corrections": "D08 trial 2 inner_gap is 104.1 mm (204.1 was a transcription error, confirmed by the measurer)",
+ "merge_rule": "D01/D02 left and right readings concatenated (6 readings) as announced in the request",
+ "raw_readings_mm": {
+  "D01_left": [
+   67.4,
+   67.3,
+   67.4
+  ],
+  "D01_right": [
+   67.0,
+   67.0,
+   67.0
+  ],
+  "D02_left": [
+   24.8,
+   24.6,
+   24.7
+  ],
+  "D02_right": [
+   24.4,
+   24.5,
+   24.4
+  ],
+  "D03": [
+   151.7,
+   151.9,
+   151.7
+  ],
+  "D05": [
+   99.2,
+   99.4,
+   99.3
+  ],
+  "D08": [
+   128.8,
+   128.7,
+   128.7
+  ]
+ },
+ "source": "human, received 2026-10-11, before any reconstruction value was inspected by the measurer",
+ "truth_for_evaluator": {
+  "D01": {
+   "readings_mm": [
+    67.4,
+    67.3,
+    67.4,
+    67.0,
+    67.0,
+    67.0
+   ],
+   "resolution_mm": 0.01,
+   "tool": "digital caliper"
+  },
+  "D02": {
+   "readings_mm": [
+    24.8,
+    24.6,
+    24.7,
+    24.4,
+    24.5,
+    24.4
+   ],
+   "resolution_mm": 0.01,
+   "tool": "digital caliper"
+  },
+  "D03": {
+   "readings_mm": [
+    151.7,
+    151.9,
+    151.7
+   ],
+   "resolution_mm": 0.01,
+   "tool": "digital caliper"
+  },
+  "D05": {
+   "readings_mm": [
+    99.2,
+    99.4,
+    99.3
+   ],
+   "resolution_mm": 0.01,
+   "tool": "digital caliper"
+  },
+  "D08": {
+   "readings_mm": [
+    128.8,
+    128.7,
+    128.7
+   ],
+   "resolution_mm": 0.01,
+   "tool": "digital caliper"
+  }
+ },
+ "unavailable": {
+  "D04": "caliper limit 155 mm and no suitable ruler",
+  "D06": "axle-centre reference not defensible",
+  "D07": "axle-centre reference not defensible"
+ }
+}
