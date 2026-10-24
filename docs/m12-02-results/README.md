@@ -38,7 +38,7 @@ M12-01（Outcome C）で外れた寸法の原因に対処し、L1（主要寸法
 
 ## L1（主要寸法 ±2%）の判断
 - 主要寸法（E02、約206 mm）は、B で −1.0%（L1内）、A で −3.5%（L1外）。同じロボットでも、captureによって結果が分かれる。
-- 許容誤差（約7 mm）は、空間分解能（3.5 mm）に由来する下限で、小さな寸法（約50〜95 mm）には ±2%（約1〜2 mm）より緩い。したがって、E03〜E05・E08の合格は、「±2%を満たす」ことを意味しない（相対誤差は−6.5%〜+9.3%を含む）。L1（±2%）を直接満たすと言えるのは、Bの E02、E04、E05（|rel| ≤ 2%）だけである。
+- 許容誤差（約7 mm）は、空間分解能（3.5 mm）に由来する下限で、小さな寸法（約50〜95 mm）には ±2%（約1〜2 mm）より緩い。したがって、E03〜E05・E08の合格は、「±2%を満たす」ことを意味しない（相対誤差は−6.5%〜+9.3%を含む）。L1（±2%）を直接満たすと言えるのは、Bの E02、E04、E05と、Aの E04（|rel| ≤ 2%）だけである。
 - したがって、本結果は「L1が全体として支持された」とまでは言えず、「Bの盲検の寸法は凍結した許容内、Aは境界で不合格」にとどまる。
 
 ## 既知の−1.2 cm offsetの解釈
@@ -51,6 +51,16 @@ M12-01（Outcome C）で外れた寸法の原因に対処し、L1（主要寸法
 - Aのscale_okの失敗は0.026（基準0.02）、E02の不合格は0.1 mm超過で、いずれも境界に近い。
 - Capture Cによる独立な再現は行っていない。Capture A/Bは同じ再構成の出力である。
 - L2（部品寸法 ±1 mm台）は、空間分解能より細かく、本実験では評価できない。
+
+## 再現手順
+```
+H=$(sha256sum configs/m12-02-dimensional-validation-v2.json | cut -d' ' -f1)
+python scripts/m12_02_evaluate.py --extraction-a docs/m12-02-results/extraction-A.json \
+  --extraction-b docs/m12-02-results/extraction-B.json --raw-truth docs/m12-02-results/raw-truth-for-evaluator.json \
+  --m12-01-truth docs/m12-01-results/truth-for-evaluator.json --sealed docs/m12-02-results/sealed-extraction.json \
+  --protocol-sha256 $H --out /tmp/evaluation.json
+```
+protocol SHA-256 は `ddd2a23e…`（`sealed-extraction.json` の `protocol_sha256`）。出力は `evaluation.json` とbyte一致する。
 
 ## 次の手順（1つだけ）
 M13（用途レベルの決定、#154）に進み、Roadmap Directorが「L1をどのcaptureの結果で主張するか」「Capture Cなど追加の独立な再現が必要か」を決める。
