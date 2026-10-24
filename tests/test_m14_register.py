@@ -140,8 +140,18 @@ def test_classify_precedence():
             "inlier_rate_gate_free": 0.8,
         },
         "fused_validation": good_fused,
+        "alternatives": {k: {"inlier_rate_gate_free": 0.3} for k in m14.FLIPS},
     }
     assert m14.classify(base, CFG) == "A"
+    assert (
+        m14.classify({k: v for k, v in base.items() if k != "alternatives"}, CFG) == "B"
+    )  # fail closed
+    assert (
+        m14.classify(
+            {**base, "alternatives": {"flip_x": {"inlier_rate_gate_free": 0.3}}}, CFG
+        )
+        == "B"
+    )
     assert m14.classify({**base, "registration": {"error": "x"}}, CFG) == "D"
     assert (
         m14.classify({**base, "fused_validation": {**good_fused, "n_valid": 3}}, CFG)

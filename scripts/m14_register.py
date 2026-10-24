@@ -23,7 +23,7 @@ from scripts import m12_dimensions as base
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m14-01-registration-v1.json"
-PROTOCOL_SHA256 = "1d8f0c19d82274f36dd1cded95768eef3d9e0a14b9b1373ae616308c4e5a0c2f"
+PROTOCOL_SHA256 = "b6e2a0534ce047a2962e27b28ff4184b1fcabd035012c9896ef3480244023d4c"
 Unavailable = base.Unavailable
 
 
@@ -210,10 +210,15 @@ def classify(result: dict, cfg: dict) -> str:
         return "D"
     ov = result["overlap"]
     alternatives = result.get("alternatives", {})
-    discriminates = "inlier_rate_gate_free" in ov and all(
-        ov["inlier_rate_gate_free"]
-        >= alt.get("inlier_rate_gate_free", 0.0) + t["discrimination_inlier_margin"]
-        for alt in alternatives.values()
+    discriminates = (
+        "inlier_rate_gate_free" in ov
+        and set(alternatives) == set(FLIPS)
+        and all(
+            "inlier_rate_gate_free" in alt
+            and ov["inlier_rate_gate_free"]
+            >= alt["inlier_rate_gate_free"] + t["discrimination_inlier_margin"]
+            for alt in alternatives.values()
+        )
     )
     reg_ok = (
         discriminates
@@ -286,7 +291,7 @@ def run(config: dict, out_ply: Path | None = None) -> dict:
         result["registration"]["plate_length_ratio_a_over_b_diagnostic"],
     )
     result["registration"]["possibly_scale_induced"] = any(
-        abs(r - 1.0) > 0.02 for r in ratios
+        abs(r - 1.0) > config["thresholds"]["scale_note_ratio"] for r in ratios
     )
     fp, fc = fuse(data["B"][0], data["B"][1], a_in_b, data["A"][1], reg)
     result["fused_points"] = len(fp)

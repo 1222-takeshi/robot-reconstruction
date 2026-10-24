@@ -2,7 +2,7 @@
  "alternative_registrations": "the three other proper 180-degree frame flips of Capture A (about x, y, z); the adopted registration's gate-free inlier rate (fraction of A voxels with nearest B <= inlier_radius_m) must exceed every alternative's by discrimination_inlier_margin (a requirement for Outcome A). The gated overlap median is not used for discrimination because symmetric tires and hubs make it insensitive.",
  "artifact_policy": "The fused cloud, registered clouds and colours stay out of Git (results/m14/); tracked: protocol, code, tests, compact metrics, hashes, docs.",
  "comparison_note": "M12-02 per-capture results (A: 4/5, E02 -3.5%; B: 5/5, E02 -1.0%) are the descriptive baseline; no claim that fusion is better is made without the measured fused numbers.",
- "development_disclosure": "The M12 primitives (axle, plate plane, ends) were designed and their values viewed during M12. The registration thresholds were fixed before any M14 overlap or registration metric was computed. The truth used for validation is not blind. Before freezing, only whether the two frames could be derived was checked (no lambda, offset, overlap or registration value was printed or used). The least-squares plate refinement was added after a synthetic-robot test (not real data) showed 2-degree frame jitter; thresholds (2 deg / 5 mm) are unchanged and were checked only on synthetic data.",
+ "development_disclosure": "The M12 primitives (axle, plate plane, ends) were designed and their values viewed during M12. The registration thresholds were fixed before any M14 overlap or registration metric was computed. The truth used for validation is not blind. Before freezing, only whether the two frames could be derived was checked (no lambda, offset, overlap or registration value was printed or used). The least-squares plate refinement was added after a synthetic-robot test (not real data) showed 2-degree frame jitter; thresholds (2 deg / 5 mm) are unchanged and were checked only on synthetic data. overlap_fraction_min is low (0.05) and the gate-free inlier margin is absolute, so a small overlap fails closed to B.",
  "frame_definition": "origin = midpoint of the two fitted tire centres; z = from the plate plane toward the axle (sign from the plane offset); x = plate long axis toward the longer plate end; y = z cross x (must agree with the fitted axle within max_axis_misalignment_deg); the grid-searched plate plane is refined by a least-squares plane fit to its inliers (normal kept perpendicular to the axle) before the frame is built, because the 1-degree grid quantisation otherwise jitters the frame by ~2 degrees on a synthetic robot",
  "frozen_before_running": true,
  "frozen_hashes": {
@@ -60,7 +60,8 @@
   "overlap_fraction_min": 0.05,
   "pass_fraction_a": 0.75,
   "pass_fraction_c": 0.5,
-  "rotation_deg_max": 2.0
+  "rotation_deg_max": 2.0,
+  "scale_note_ratio": 0.02
  },
  "transform": "p_B = R p_A + t with R = F_B F_A^T, t = O_B - R O_A; scale fixed (metric); tire-radius ratio is a diagnostic only",
  "truth_files": {
