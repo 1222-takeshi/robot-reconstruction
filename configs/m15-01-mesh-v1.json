@@ -1,0 +1,81 @@
+{
+ "artifact_policy": "Meshes and input clouds stay out of Git (results/m15/); tracked: protocol, code, tests, compact metrics, hashes, docs.",
+ "development_disclosure": "Only a 3000-point synthetic sphere was meshed (trim 0/5/10, depth 6) to learn the PLY layout and the trim behaviour; no real-data mesh was made before freezing. Settings are principled choices, not tuned.",
+ "dimension_check": "the M12-02 v2 extractor is applied to the mesh samples (same height crop as the cloud extraction); each outcome dimension must be available in the mesh wherever it was in the cloud and differ from the cloud value by <= dim_preserved_m",
+ "fidelity": {
+  "downsample_m": 0.003,
+  "note": "cloud and mesh samples (vertices plus face centroids) are voxel-downsampled to 3 mm; nearest-neighbour distances in both directions"
+ },
+ "frozen_before_running": true,
+ "frozen_hashes": {
+  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+  "docs/m12-02-results/extraction-A.json": "47d496b058c94975490f0e32d3df3d0c313b1fc66b9edbe669a36bb6bb870217",
+  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436",
+  "scripts/m14_register.py": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43"
+ },
+ "inputs": {
+  "cloud_extraction": "docs/m12-02-results/extraction-A.json",
+  "points": "M11-01 metricized dense.ply of Capture A (xyz) with the M10-07 normals and colours of the same vertices, restricted to the frozen robot band (above the support exclusion, ROI cylinder)"
+ },
+ "issue": 168,
+ "known_limits": "Capture A has no underside, so the mesh is open there (boundary edges expected). The mesh is not claimed to meet L1; the cloud's M12-02 errors (e.g. plate length -3.5%) are inherited.",
+ "milestone": "M15-01",
+ "outcome_dimension_ids": [
+  "E02",
+  "E03",
+  "E04",
+  "E05",
+  "E08"
+ ],
+ "outcomes": {
+  "A": "not D; cloud-to-mesh median <= c2m_median_m, cloud-to-mesh p90 <= c2m_p90_m, mesh-to-cloud p90 <= m2c_p90_m, largest-component area fraction >= largest_component_min, at least 4 outcome dimensions preserved within dim_preserved_m, and every outcome dimension available in the cloud also available in the mesh",
+  "B": "residual",
+  "C": "not D, not A, and (cloud-to-mesh median > c2m_median_c_m or largest-component area fraction < largest_component_c)",
+  "D": "the mesher fails, or the primary mesh has fewer than min_faces faces",
+  "meaning": {
+   "A": "mesh preserves the cloud at its spatial resolution (open underneath: Capture A only)",
+   "B": "usable with stated caveats",
+   "C": "mesh not faithful",
+   "D": "meshing impossible with the frozen settings"
+  },
+  "no_rescue": "No parameter change after the run; the sensitivity settings cannot replace the primary result. A different mesher or settings go to a new Issue.",
+  "precedence": "D, A, C, B"
+ },
+ "poisson": {
+  "depth": 9,
+  "note": "depth 9 (cell ~0.7 mm on a ~0.4 m extent, finer than the 3.5 mm resolution so the mesh does not smooth below the data), trim 7 (COLMAP's documented value for dropping low-density, hallucinated surface); single-threaded for determinism",
+  "trim": 7
+ },
+ "purpose": "Mesh Capture A (metricized COLMAP cloud) with COLMAP Poisson meshing and check that meshing preserves the cloud's surface and measured dimensions. This is a preservation test; L1 is not claimed (the M12-02 Capture A cloud had a main-dimension error of -3.5%).",
+ "sensitivity": [
+  {
+   "depth": 8,
+   "trim": 7
+  },
+  {
+   "depth": 9,
+   "trim": 10
+  }
+ ],
+ "sensitivity_note": "recorded, not decisive and not selectable: the Outcome comes from the primary setting only (no best-of-N)",
+ "threshold_source": "3.5 mm = M11 held-out residual (u_res); 7 mm = 2x; 0.9 / 0.5 largest-component area fractions are structural sanity bounds",
+ "thresholds": {
+  "c2m_median_c_m": 0.007,
+  "c2m_median_m": 0.0035,
+  "c2m_p90_m": 0.007,
+  "dim_preserved_m": 0.0035,
+  "largest_component_c": 0.5,
+  "largest_component_min": 0.9,
+  "m2c_p90_m": 0.007,
+  "min_faces": 1000
+ },
+ "tool": {
+  "colmap": "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+  "colmap_sha256": "28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd",
+  "num_threads": 1
+ },
+ "truth_validation": "not part of the Outcome (the cloud already carries the M12-02 errors); mesh-vs-cloud differences are the preservation evidence"
+}
