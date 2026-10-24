@@ -42,7 +42,7 @@ def test_frame_is_orientation_independent_and_recovers_motion():
     fa = m14.robot_frame(p, c, EXT, REG)
     fb = m14.robot_frame(q, c, EXT, REG)
     rot, t = m14.register(fa, fb)
-    assert m14.rotation_angle_deg(rot, rot_true) < 1.5
+    assert m14.rotation_angle_deg(rot, rot_true) < 0.5
     probe = p[::997]
     assert np.abs(probe @ rot.T + t - (probe @ rot_true.T + t_true)).max() < 0.006
 
@@ -56,19 +56,42 @@ def test_frames_are_right_handed_and_orthonormal():
 
 def test_symmetric_plate_is_unavailable():
     p, c = syn.synthetic(seed=2)
-    mid = 0.5 * (syn.PLATE[1] + syn.PLATE[2])
-    far = (p[:, 2] + 0.4 > syn.PLATE[2] - 0.001) & np.all(c == [190, 150, 110], axis=1)
-    keep = ~(
-        far
-        | (p[:, 2] + 0.4 < syn.PLATE[1] + 0.001) & np.all(c == [190, 150, 110], axis=1)
-    )
-    # remove the plate points beyond the symmetric extent about the axle
     plate = np.all(c == [190, 150, 110], axis=1)
     lam = p[:, 2] + 0.4
-    keep = ~plate | (np.abs(lam) <= 0.083)
-    assert mid > 0
+    keep = ~plate | (np.abs(lam) <= 0.083)  # symmetric about the axle
     with pytest.raises(m14.Unavailable):
         m14.robot_frame(p[keep], c[keep], EXT, REG)
+
+
+def test_other_unavailable_paths():
+    p, c = syn.synthetic(seed=3)
+    with pytest.raises(m14.Unavailable):
+        m14.robot_frame(p, c, EXT, {**REG, "min_plate_axle_offset_m": 1.0})
+
+
+def test_frame_repeatability_runs():
+    p, c = syn.synthetic(seed=4)
+    ref = m14.robot_frame(p, c, EXT, REG)
+    out = m14.frame_repeatability(p, c, EXT, {**REG, "resamples": 3}, ref)
+    assert out["resamples_available"] == 3 and out["rotation_deg_max"] < 1.0
+
+
+def test_alternative_flips_are_worse_than_the_adopted_registration():
+    p, c = syn.synthetic(seed=0)
+    q = second_capture(p, rot_y(20.0) @ rot_z(180.0), np.array([0.2, 0.1, -0.3]))
+    fa = m14.robot_frame(p, c, EXT, REG)
+    fb = m14.robot_frame(q, c, EXT, REG)
+    rot, t = m14.register(fa, fb)
+    adopted = m14.overlap_stats(p @ rot.T + t, q, REG)
+    alts = m14.alternative_overlaps(p, fa, fb, q, REG)
+    assert set(alts) == {"flip_x", "flip_y", "flip_z"}
+    for alt in alts.values():
+        assert (
+            alt["inlier_rate_gate_free"]
+            + CFG["thresholds"]["discrimination_inlier_margin"]
+            <= adopted["inlier_rate_gate_free"]
+        )
+    assert adopted["inlier_rate_gate_free"] > 0.5
 
 
 def test_overlap_stats_and_fuse():
@@ -110,7 +133,12 @@ def test_classify_precedence():
     base = {
         "registration": {"ok": 1},
         "frame_repeatability": {"A": rep, "B": rep},
-        "overlap": {"median_m": 0.002, "p90_m": 0.005, "overlap_fraction": 0.2},
+        "overlap": {
+            "median_m": 0.002,
+            "p90_m": 0.005,
+            "overlap_fraction": 0.2,
+            "inlier_rate_gate_free": 0.8,
+        },
         "fused_validation": good_fused,
     }
     assert m14.classify(base, CFG) == "A"
@@ -149,3 +177,52 @@ def test_protocol_pinned(tmp_path, capsys):
         == 1
     )
     assert not (tmp_path / "x.json").exists()
+
+
+def test_run_integration_with_synthetic_captures(tmp_path, monkeypatch):
+    p, c = syn.synthetic(seed=0)
+    q = second_capture(p, rot_y(20.0) @ rot_z(180.0), np.array([0.2, 0.1, -0.3]))
+    clouds = {"A": (p, c), "B": (q, c)}
+    monkeypatch.setattr(
+        m14.base,
+        "load_geometry",
+        lambda label, cfg: (*clouds[label], {"support_y_m": -9.0}),
+    )
+    monkeypatch.setattr(
+        m14.base.common,
+        "roi_masks",
+        lambda pts, roi: (np.ones(len(pts), bool), np.ones(len(pts), bool)),
+    )
+    out = tmp_path / "o.json"
+    ply = tmp_path / "f.ply"
+    assert (
+        m14.main(
+            [
+                "--protocol-sha256",
+                m14.PROTOCOL_SHA256,
+                "--out",
+                str(out),
+                "--fused-ply",
+                str(ply),
+            ]
+        )
+        == 0
+    )
+    result = json.loads(out.read_text())
+    assert result["outcome"] in set("ABCD")
+    assert result["provenance"]["fused_ply_sha256"] == m14.common.sha256_file(ply)
+    assert set(result["alternatives"]) == {"flip_x", "flip_y", "flip_z"}
+    assert 0.0 <= result["a_contribution_fraction"] <= 1.0
+    assert (
+        m14.main(
+            [
+                "--protocol-sha256",
+                m14.PROTOCOL_SHA256,
+                "--out",
+                str(tmp_path / "o2.json"),
+                "--fused-ply",
+                str(ply),
+            ]
+        )
+        == 1
+    )

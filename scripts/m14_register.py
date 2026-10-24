@@ -23,7 +23,7 @@ from scripts import m12_dimensions as base
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m14-01-registration-v1.json"
-PROTOCOL_SHA256 = "66ed03c85422ad30652180614752e757641dd3490eb950aad9efec78bce20dc2"
+PROTOCOL_SHA256 = "1d8f0c19d82274f36dd1cded95768eef3d9e0a14b9b1373ae616308c4e5a0c2f"
 Unavailable = base.Unavailable
 
 
@@ -40,11 +40,45 @@ def protocol_config(expected_sha256: str | None = None) -> dict:
     return config
 
 
+def refine_plate(
+    points: np.ndarray, tan: np.ndarray, fr: dict, plate: dict, ext: dict
+) -> dict:
+    """Least-squares refinement of the grid-searched plate plane (removes the 1-degree quantisation)."""
+    pe = ext["plate"]
+    axis, origin = fr["axis"], fr["origin"]
+    q = points - origin
+    near = tan & (np.linalg.norm(q, axis=1) <= pe["roi_radius_m"])
+    inlier = near & (np.abs(q @ plate["normal"] - plate["offset_m"]) <= pe["inlier_m"])
+    pts = q[inlier]
+    mean = pts.mean(axis=0)
+    cov = np.cov((pts - mean).T)
+    normal = np.linalg.eigh(cov)[1][:, 0]
+    normal = (
+        normal - (normal @ axis) * axis
+    )  # keep the plate normal perpendicular to the axle
+    normal /= np.linalg.norm(normal)
+    if normal @ plate["normal"] < 0:
+        normal = -normal
+    offset = float(np.median(pts @ normal))
+    long_axis = np.cross(normal, axis)
+    long_axis /= np.linalg.norm(long_axis)
+    if long_axis @ plate["long_axis"] < 0:
+        long_axis = -long_axis
+    lo, hi = base.trimmed_range(pts @ long_axis, pe["extent_percentile"])
+    return {
+        "normal": normal,
+        "offset_m": offset,
+        "long_axis": long_axis,
+        "lambda_range_m": (lo, hi),
+    }
+
+
 def robot_frame(points: np.ndarray, colors: np.ndarray, ext: dict, reg: dict) -> dict:
     """Right-handed robot frame: z from the plate toward the axle, x toward the longer plate end."""
     masks = base.colour_masks(colors, ext)
     fr = base.tires(points, masks, ext)
     plate = base.plate_plane(points, masks["tan"], fr, ext)
+    plate = {**plate, **refine_plate(points, masks["tan"], fr, plate, ext)}
     normal, offset = plate["normal"], plate["offset_m"]
     if abs(offset) < reg["min_plate_axle_offset_m"]:
         raise Unavailable(
@@ -65,6 +99,7 @@ def robot_frame(points: np.ndarray, colors: np.ndarray, ext: dict, reg: dict) ->
     ):
         raise Unavailable("the derived y axis disagrees with the fitted axle")
     return {
+        "plate_length_m": float(hi - lo),
         "origin": fr["origin"],
         "R": np.c_[x, y, z],
         "tire_radius_m": float(np.mean([f["radius_m"] for f in fr["fits"]])),
@@ -111,10 +146,30 @@ def overlap_stats(a_in_b: np.ndarray, b: np.ndarray, reg: dict) -> dict:
         "points_a": len(sa),
         "points_b": len(sb),
         "overlap_fraction": float(near.mean()),
+        "inlier_rate_gate_free": float((d <= reg["inlier_radius_m"]).mean()),
     }
     if near.sum() >= reg["min_overlap_points"]:
         out["median_m"] = float(np.median(d[near]))
         out["p90_m"] = float(np.percentile(d[near], 90))
+    return out
+
+
+FLIPS = {
+    "flip_x": np.diag([1.0, -1.0, -1.0]),
+    "flip_y": np.diag([-1.0, 1.0, -1.0]),
+    "flip_z": np.diag([-1.0, -1.0, 1.0]),
+}
+
+
+def alternative_overlaps(
+    points_a: np.ndarray, frame_a: dict, frame_b: dict, points_b: np.ndarray, reg: dict
+) -> dict:
+    """Overlap statistics for the three other proper 180-degree frame flips of Capture A."""
+    out = {}
+    for name, flip in FLIPS.items():
+        alt = {**frame_a, "R": frame_a["R"] @ flip}
+        rot, trans = register(alt, frame_b)
+        out[name] = overlap_stats(points_a @ rot.T + trans, points_b, reg)
     return out
 
 
@@ -154,8 +209,15 @@ def classify(result: dict, cfg: dict) -> str:
     if "error" in reg or fused is None or fused.get("n_valid", 0) < 4:
         return "D"
     ov = result["overlap"]
+    alternatives = result.get("alternatives", {})
+    discriminates = "inlier_rate_gate_free" in ov and all(
+        ov["inlier_rate_gate_free"]
+        >= alt.get("inlier_rate_gate_free", 0.0) + t["discrimination_inlier_margin"]
+        for alt in alternatives.values()
+    )
     reg_ok = (
-        all(
+        discriminates
+        and all(
             r["resamples_available"] >= t["min_resamples"]
             for r in result["frame_repeatability"].values()
         )
@@ -213,8 +275,22 @@ def run(config: dict, out_ply: Path | None = None) -> dict:
     }
     a_in_b = data["A"][0] @ rot.T + trans
     result["overlap"] = overlap_stats(a_in_b, data["B"][0], reg)
+    result["alternatives"] = alternative_overlaps(
+        data["A"][0], frames["A"], frames["B"], data["B"][0], reg
+    )
+    result["registration"]["plate_length_ratio_a_over_b_diagnostic"] = (
+        frames["A"]["plate_length_m"] / frames["B"]["plate_length_m"]
+    )
+    ratios = (
+        result["registration"]["tire_radius_ratio_a_over_b_diagnostic"],
+        result["registration"]["plate_length_ratio_a_over_b_diagnostic"],
+    )
+    result["registration"]["possibly_scale_induced"] = any(
+        abs(r - 1.0) > 0.02 for r in ratios
+    )
     fp, fc = fuse(data["B"][0], data["B"][1], a_in_b, data["A"][1], reg)
     result["fused_points"] = len(fp)
+    result["a_contribution_fraction"] = (len(fp) - len(data["B"][0])) / len(fp)
     if out_ply is not None:
         write_ply(out_ply, fp, fc)
     truth = ev2.build_truth(
@@ -236,6 +312,12 @@ def run(config: dict, out_ply: Path | None = None) -> dict:
         extraction, truth, cfg2, cfg2["confirm_dimension_ids"]
     )["dims"]
     result["fused_validation"] = validation
+    b_only = v2.extract(data["B"][0], data["B"][1], cfg2)["dimensions"]
+    result["fused_minus_b_only_mm"] = {
+        k: (ex[k]["value_m"] - b_only[k]["value_m"]) * 1000.0
+        for k in ex
+        if ex[k]["available"] and b_only[k]["available"]
+    }
     result["outcome"] = classify(result, config)
     return result
 
@@ -255,9 +337,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = protocol_config(args.protocol_sha256)
-        if args.out.exists():
+        if args.out.exists() or (args.fused_ply and args.fused_ply.exists()):
             raise ValueError("output exists")
         result = run(config, args.fused_ply)
+        result["provenance"] = {
+            "protocol_sha256": common.sha256_file(PROTOCOL),
+            "m14_register_sha256": common.sha256_file(Path(__file__).resolve()),
+            "fused_ply_sha256": common.sha256_file(args.fused_ply)
+            if args.fused_ply
+            else None,
+        }
         args.out.write_text(common.dump_json(result), encoding="utf-8")
         print(result["outcome"])
         return 0
