@@ -1,0 +1,77 @@
+{
+ "artifact_policy": "The STL stays out of Git (results/m16/); tracked: protocol, code, tests, compact metrics, hashes, docs.",
+ "decimation": {
+  "method": "vertex clustering on a regular grid (mean vertex per cell), collapsed and duplicate faces dropped, unreferenced vertices removed; small disconnected fragments are NOT removed (preservation first)",
+  "voxel_m": 0.0015,
+  "voxel_note": "area 0.176 m2 / (1.5 mm)^2 gives roughly 80k vertices, i.e. about 150k faces; chosen from the face budget, not tuned"
+ },
+ "development_disclosure": "No decimation or export was run on real data before freezing. The M15 and M14 results were seen.",
+ "export": {
+  "format": "binary STL, millimetres, triangles with computed normals",
+  "scale_to_mm": 1000.0,
+  "stl_name": "capture-a-robot-frame-mm.stl"
+ },
+ "fidelity": {
+  "downsample_m": 0.003
+ },
+ "frame": {
+  "definition": "the M14-01 robot frame of Capture A (origin = midpoint of the tire centres, x = plate long axis toward the longer end, y = axle, z = plate-to-axle), rotated 180 degrees about x if needed so that +z has a positive component along the world up direction",
+  "max_axis_misalignment_deg": 10.0,
+  "max_tilt_deg": 15.0,
+  "min_end_asymmetry_m": 0.01,
+  "min_plate_axle_offset_m": 0.003,
+  "world_up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "world_up_note": "ARKit-aligned worlds are y-up; the frozen ROI support_y_m is a y coordinate"
+ },
+ "frozen_before_running": true,
+ "frozen_hashes": {
+  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+  "configs/m14-01-registration-v1.json": "b6e2a0534ce047a2962e27b28ff4184b1fcabd035012c9896ef3480244023d4c",
+  "configs/m15-01-mesh-v1.json": "32d38cf1e4cf6dc62468f50dc8244ead2e0fd207cdfbb6ad1b749a684c3e179d",
+  "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436",
+  "scripts/m14_register.py": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43",
+  "scripts/m15_mesh.py": "e4a4f5cf5b475f6c6b8e07730dbaae264f5fd2ed803ff69d406eeea3d5019b93"
+ },
+ "human_check": "After the Outcome the user imports the STL into Fusion 360 (units mm) and measures caliper-measurable dimensions on the model; those numbers are compared descriptively with the physical readings. The comparison does not change the Outcome and is not claimed as L1.",
+ "inputs": {
+  "mesh": "results/m15/mesh-d9-t7.ply",
+  "mesh_sha256": "79e0986651dea243e11279a9a1fc004ce88c8cb79394294f5fd4d736401fd965",
+  "note": "M15-01 primary mesh (depth 9, trim 7), kept outside Git; hash recorded in docs/m15-01-results/result.json"
+ },
+ "issue": 171,
+ "known_limits": "The mesh is open underneath (Capture A has no underside) and carries the M12-02 Capture A errors (plate length -3.5%). Colours are not exported (STL).",
+ "milestone": "M16-01",
+ "outcomes": {
+  "A": "not D; face count within [faces_min, faces_max]; no degenerate triangles; STL bounding-box diagonal within the unit sanity range; decimated-to-mesh median <= dev_median_m and p99 <= dev_p99_m; mesh-to-decimated p99 <= dev_p99_m; cloud-to-decimated median <= c2m_median_m and p90 <= c2m_p90_m; and the +z axis within max_tilt_deg of the world up",
+  "B": "residual",
+  "C": "not D, not A, and (cloud-to-decimated median > c2m_median_c_m or mesh-to-decimated p99 > dev_p99_c_m)",
+  "D": "the frame cannot be derived, the STL is unreadable or has a mismatching triangle count, or contains non-finite coordinates",
+  "no_rescue": "No parameter change after the run; a different decimation goes to a new Issue.",
+  "precedence": "D, A, C, B"
+ },
+ "purpose": "Export the M15-01 primary Capture A mesh as a decimated binary STL in the robot frame (mm, Z up) for Fusion 360 and check that decimation and the frame change do not alter the shape; physical values are not used.",
+ "stl": {
+  "degenerate_area_mm2": 0.0
+ },
+ "threshold_source": "vertex clustering moves a vertex by up to ~(sqrt(3)/2)*1.5 mm = 1.3 mm, so the decimated-vs-mesh p99 bound is 2 mm and the median bound 1 mm; 3.5 / 7 mm = M11 held-out residual and 2x as in M15-01; faces 50k-250k is Fusion 360's comfortable range; the diagonal range 100-600 mm is a unit sanity check for a ~0.2-0.3 m robot",
+ "thresholds": {
+  "c2m_median_c_m": 0.007,
+  "c2m_median_m": 0.0035,
+  "c2m_p90_m": 0.007,
+  "dev_median_m": 0.001,
+  "dev_p99_c_m": 0.005,
+  "dev_p99_m": 0.002,
+  "diagonal_mm_max": 600.0,
+  "diagonal_mm_min": 100.0,
+  "faces_max": 250000,
+  "faces_min": 50000
+ }
+}
