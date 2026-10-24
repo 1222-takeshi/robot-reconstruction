@@ -1,0 +1,87 @@
+{
+ "availability": {
+  "A": {
+   "E01": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E02": {
+    "available": true,
+    "repeat_resamples": 9
+   },
+   "E03": {
+    "available": true,
+    "repeat_resamples": 9
+   },
+   "E04": {
+    "available": true,
+    "repeat_resamples": 9
+   },
+   "E05": {
+    "available": true,
+    "repeat_resamples": 9
+   },
+   "E06": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E07": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E08": {
+    "available": true,
+    "repeat_resamples": 9
+   }
+  },
+  "B": {
+   "E01": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E02": {
+    "available": true,
+    "repeat_resamples": 7
+   },
+   "E03": {
+    "available": true,
+    "repeat_resamples": 7
+   },
+   "E04": {
+    "available": true,
+    "repeat_resamples": 7
+   },
+   "E05": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E06": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E07": {
+    "available": true,
+    "repeat_resamples": 10
+   },
+   "E08": {
+    "available": true,
+    "repeat_resamples": 10
+   }
+  }
+ },
+ "code_commit": "8aae6f9836876d081ae55714d12276adbb517c20",
+ "code_sha256": {
+  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436"
+ },
+ "extraction_sha256": {
+  "A": "47d496b058c94975490f0e32d3df3d0c313b1fc66b9edbe669a36bb6bb870217",
+  "B": "5fa3a22f31bd9dba347f807c4cfb9ce8f7b7b7ae21768e1feeb469a5440b30fa"
+ },
+ "note": "hash-only: extracted values stay outside Git until the physical readings are received",
+ "numpy": "2.5.3",
+ "protocol_sha256": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+ "python": "3.12.3"
+}

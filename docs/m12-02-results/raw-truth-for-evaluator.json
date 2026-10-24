@@ -1,0 +1,47 @@
+{
+ "E02": {
+  "readings_mm": [
+   206,
+   207,
+   206
+  ],
+  "resolution_mm": 1.0,
+  "tool": "steel ruler"
+ },
+ "E03": {
+  "readings_mm": [
+   43,
+   45,
+   45
+  ],
+  "resolution_mm": 1.0,
+  "tool": "steel ruler"
+ },
+ "E04": {
+  "readings_mm": [
+   96,
+   93,
+   94
+  ],
+  "resolution_mm": 1.0,
+  "tool": "steel ruler"
+ },
+ "E05": {
+  "readings_mm": [
+   52,
+   52,
+   52
+  ],
+  "resolution_mm": 1.0,
+  "tool": "steel ruler"
+ },
+ "E08": {
+  "readings_mm": [
+   151,
+   151,
+   151
+  ],
+  "resolution_mm": 1.0,
+  "tool": "steel ruler"
+ }
+}

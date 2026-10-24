@@ -1,0 +1,80 @@
+{
+ "raw_readings_mm": {
+  "E02": [
+   206,
+   207,
+   206
+  ],
+  "E03": [
+   43,
+   45,
+   45
+  ],
+  "E04": [
+   96,
+   93,
+   94
+  ],
+  "E05": [
+   52,
+   52,
+   52
+  ],
+  "E08": [
+   151,
+   151,
+   151
+  ]
+ },
+ "raw_truth_for_evaluator": {
+  "E02": {
+   "readings_mm": [
+    206,
+    207,
+    206
+   ],
+   "resolution_mm": 1.0,
+   "tool": "steel ruler"
+  },
+  "E03": {
+   "readings_mm": [
+    43,
+    45,
+    45
+   ],
+   "resolution_mm": 1.0,
+   "tool": "steel ruler"
+  },
+  "E04": {
+   "readings_mm": [
+    96,
+    93,
+    94
+   ],
+   "resolution_mm": 1.0,
+   "tool": "steel ruler"
+  },
+  "E05": {
+   "readings_mm": [
+    52,
+    52,
+    52
+   ],
+   "resolution_mm": 1.0,
+   "tool": "steel ruler"
+  },
+  "E08": {
+   "readings_mm": [
+    151,
+    151,
+    151
+   ],
+   "resolution_mm": 1.0,
+   "tool": "steel ruler"
+  }
+ },
+ "resolution_note": "the measurer reported values to 0.1 cm; no nominal resolution was stated, so resolution_mm = 1.0 (reading granularity) is recorded here and applied; E05 was reported once per trial (left/right not distinguished)",
+ "source": "human, received 2026-10-24, steel ruler, 3 independent readings per dimension (reading 1 given first, readings 2-3 afterwards)",
+ "tool": "steel ruler 300 mm",
+ "unit": "mm"
+}

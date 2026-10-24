@@ -1,0 +1,96 @@
+{
+  "dimensions_mm": {
+    "E01": {
+      "available": true,
+      "value_m": 0.019000000000000017,
+      "value_mm": 19.000000000000018
+    },
+    "E02": {
+      "available": true,
+      "value_m": 0.19914936838906583,
+      "value_mm": 199.14936838906584
+    },
+    "E03": {
+      "available": true,
+      "value_m": 0.04146214597046999,
+      "value_mm": 41.46214597046999
+    },
+    "E04": {
+      "available": true,
+      "value_m": 0.09530782597782717,
+      "value_mm": 95.30782597782716
+    },
+    "E05": {
+      "available": true,
+      "value_m": 0.053387721594618576,
+      "value_mm": 53.387721594618576
+    },
+    "E06": {
+      "available": true,
+      "value_m": 0.062379396440768675,
+      "value_mm": 62.37939644076867
+    },
+    "E07": {
+      "available": true,
+      "value_m": 0.1491214054355482,
+      "value_mm": 149.12140543554818
+    },
+    "E08": {
+      "available": true,
+      "value_m": 0.1469191131666956,
+      "value_mm": 146.91911316669558
+    }
+  },
+  "label": "A",
+  "repeatability": {
+    "E01": {
+      "base_available": true,
+      "range_m": 0.032000000000000015,
+      "resamples_available": 10,
+      "sd_m": 0.00864677203739446
+    },
+    "E02": {
+      "base_available": true,
+      "range_m": 0.0010053439281103027,
+      "resamples_available": 9,
+      "sd_m": 0.0003921751939849238
+    },
+    "E03": {
+      "base_available": true,
+      "range_m": 0.0012944329577967983,
+      "resamples_available": 9,
+      "sd_m": 0.00047284571941126277
+    },
+    "E04": {
+      "base_available": true,
+      "range_m": 0.00030917159905428926,
+      "resamples_available": 9,
+      "sd_m": 0.00010927618651530249
+    },
+    "E05": {
+      "base_available": true,
+      "range_m": 0.0012151339438784547,
+      "resamples_available": 9,
+      "sd_m": 0.00046490191745703253
+    },
+    "E06": {
+      "base_available": true,
+      "range_m": 0.03516594538675469,
+      "resamples_available": 10,
+      "sd_m": 0.011087158079311245
+    },
+    "E07": {
+      "base_available": true,
+      "range_m": 0.013069464289081595,
+      "resamples_available": 10,
+      "sd_m": 0.004099906546208516
+    },
+    "E08": {
+      "base_available": true,
+      "range_m": 0.0011152940474146722,
+      "resamples_available": 9,
+      "sd_m": 0.0003602068586693902
+    }
+  },
+  "robot_points": 278583
+}
