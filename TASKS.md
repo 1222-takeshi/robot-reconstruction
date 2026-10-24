@@ -37,9 +37,9 @@ for individual item state.
 | M9 | #118 iPhone RGB + LiDAR capture | one continuous ARKit metric capture (RGB, depth, confidence, pose, intrinsics) | Done; capture pipeline GO for per-capture reconstruction (#125) |
 | M10 | #126 Reconstruction Strategy Bake-off | compare reconstruction strategies on frozen Captures A/B, each capture independently | Done; #127 contract frozen; #129 ARKit LiDAR/TSDF metric baseline (Outcome A; B reference carries a blind gate-4 FAIL) |
 | M11 | #146 Metric-anchored classical reconstruction | metricize済みCOLMAP、LiDAR融合は却下 | Done |
-| M12 | #151 Physical dimensional validation | 物理寸法検証 | In Progress; M12-01 Outcome C, M12-02 #158 Ready |
-| M13 | #154 | 用途レベルの決定 | Backlog |
-| M14 | #155 | A/Bの位置合わせと融合 | Backlog |
+| M12 | #151 Physical dimensional validation | 物理寸法検証 | Done; M12-01 Outcome C, M12-02 #158 Outcome B |
+| M13 | #154 | 用途レベルの決定 | Done（板の上のマウント設計用参照。L1のまま進める） |
+| M14 | #155 | A/Bの位置合わせと融合 | In Progress |
 | M15 | #156 | メッシュ化（Gate5） | Backlog |
 | M16 | #157 | Fusion 360出力と最終検証 | Backlog |
 
