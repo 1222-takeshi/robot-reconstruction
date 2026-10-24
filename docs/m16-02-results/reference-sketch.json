@@ -1,0 +1,37 @@
+{
+ "consistency": [
+  {
+   "a_mm": 127.20000000000002,
+   "b_mm": 128.73333333333332,
+   "diff_mm": -1.533333333333303,
+   "name": "tire centre spacing: overall width - tire width vs direct reading"
+  },
+  {
+   "a_mm": 205.85000000000002,
+   "b_mm": 206.33333333333334,
+   "diff_mm": -0.48333333333332007,
+   "name": "plate length: from the tire-tangent distances vs direct reading"
+  },
+  {
+   "a_mm": 151.0,
+   "b_mm": 151.76666666666668,
+   "diff_mm": -0.7666666666666799,
+   "name": "hub face spacing vs overall width over tires"
+  }
+ ],
+ "parameters_mm": {
+  "hub_diameter_mm": 52.0,
+  "hub_face_spacing_mm": 151.0,
+  "overall_width_mm": 151.76666666666668,
+  "plate_front_x_mm": 127.925,
+  "plate_length_from_ends_mm": 205.85000000000002,
+  "plate_length_measured_mm": 206.33333333333334,
+  "plate_rear_x_mm": -77.92500000000001,
+  "plate_top_above_axle_mm": 10.5,
+  "plate_width_mm": 99.30000000000001,
+  "tire_centre_spacing_direct_mm": 128.73333333333332,
+  "tire_centre_spacing_mm": 127.20000000000002,
+  "tire_diameter_mm": 67.18333333333334,
+  "tire_width_mm": 24.566666666666666
+ }
+}
