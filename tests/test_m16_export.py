@@ -197,3 +197,11 @@ def test_a_mirrored_export_fails_the_roundtrip_check(tmp_path):
         ok = float(np.abs(back - v[f]).max()) * 1000.0 <= CFG["stl"]["roundtrip_tol_mm"]
         assert ok is expect_ok
         assert bool(abs(np.linalg.det(rot) - 1.0) < 1e-9) is expect_ok
+
+
+def test_frame_and_stl_check_values_are_json_serializable():
+    info = m16.export_frame({"R": np.eye(3)}, np.array([0.0, 0.0, 1.0]), 15.0)[1]
+    json.dumps(info)
+    v, f = grid_mesh(6)
+    chk = m16.stl_checks(v[f] * 1000, len(f), CFG["stl"])
+    json.dumps(chk)

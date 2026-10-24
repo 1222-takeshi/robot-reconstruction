@@ -78,7 +78,7 @@ def export_frame(
     info = {
         "z_dot_up": cos_up,
         "tilt_deg": float(np.degrees(np.arccos(np.clip(cos_up, -1, 1)))),
-        "tilt_ok": cos_up >= np.cos(np.deg2rad(max_tilt_deg)),
+        "tilt_ok": bool(cos_up >= np.cos(np.deg2rad(max_tilt_deg))),
     }
     return rot, info
 

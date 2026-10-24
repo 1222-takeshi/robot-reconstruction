@@ -1,0 +1,85 @@
+{
+  "area_ratio_decimated_over_mesh_descriptive": 0.9454500277752236,
+  "deviation": {
+    "cloud_to_decimated_median_m": 0.0006299648680965029,
+    "cloud_to_decimated_p90_m": 0.001990065840233519,
+    "cloud_to_decimated_p99_m": 0.006166484285161367,
+    "decimated_to_mesh_median_m": 0.00023711293074488027,
+    "decimated_to_mesh_p99_m": 0.0008278242613355991,
+    "mesh_to_decimated_median_m": 0.00024006335660407255,
+    "mesh_to_decimated_p99_m": 0.0014410499237496972
+  },
+  "faces": 184209,
+  "frame": {
+    "axes_world": [
+      [
+        -0.26746117420813537,
+        0.11940831204199603,
+        0.9561412946351009
+      ],
+      [
+        0.9619518450009217,
+        -0.024370023012179005,
+        0.2721300238446846
+      ],
+      [
+        0.055795772156393954,
+        0.9925460981705924,
+        -0.10834701110692717
+      ]
+    ],
+    "origin_world_m": [
+      -0.0046153109998261915,
+      -0.32356482964211986,
+      -0.394570559248257
+    ],
+    "rot_det_ok": true,
+    "rot_orthonormal": true,
+    "tilt_deg": 7.000025138739394,
+    "tilt_ok": true,
+    "z_dot_up": 0.9925460981705924
+  },
+  "input_faces": 930019,
+  "input_vertices": 471244,
+  "mesh_stats_decimated": {
+    "area_m2": 0.1661599203995936,
+    "boundary_edges": 6950,
+    "components": 140,
+    "faces": 184209,
+    "largest_component_area_fraction": 0.9488558831252267,
+    "non_manifold_edges": 3333,
+    "vertices": 93487
+  },
+  "outcome": "A",
+  "provenance": {
+    "m16_export_sha256": "89cb8240d00b003d5d8a5221a5135570f544876fbe64c21247130b0bcabaf4a8",
+    "protocol_sha256": "f2b7e7e1cc769414e9298e59c807fede5501da638f297f96b2c9cc534bf95d67"
+  },
+  "stl": {
+    "bbox_max_mm": [
+      133.2283172607422,
+      112.31532287597656,
+      51.825077056884766
+    ],
+    "bbox_min_mm": [
+      -154.02857971191406,
+      -164.54840087890625,
+      -94.22483825683594
+    ],
+    "degenerate_triangles": 0,
+    "diagonal_mm": 424.8536502760972,
+    "extent_mm": [
+      287.25689697265625,
+      276.8637237548828,
+      146.0499153137207
+    ],
+    "finite": true,
+    "matches_faces": true,
+    "roundtrip_max_error_mm": 8.156001207737518e-06,
+    "roundtrip_ok": true,
+    "triangles": 184209
+  },
+  "stl_bytes": 9210534,
+  "stl_sha256": "74b211c84ada5f8478f8ff8c4d64748ffa01b4d11db06a2a0924e96021746d58",
+  "vertices": 93487
+}
