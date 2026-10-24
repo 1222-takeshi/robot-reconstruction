@@ -61,7 +61,8 @@ def test_dxf_is_wellformed_in_mm_with_expected_entities(tmp_path):
     d, j = tmp_path / "s.dxf", tmp_path / "s.json"
     assert sk.main(["--out-dxf", str(d), "--out-json", str(j)]) == 0
     text = d.read_text()
-    assert "$INSUNITS" in text and text.rstrip().endswith("EOF")
+    assert "$INSUNITS" in text and "$ACADVER" in text and text.rstrip().endswith("EOF")
+    assert text.count("LTYPE") >= 2 and "CONTINUOUS" in text
     ents = parse_dxf(text)
     kinds = [e["type"] for e in ents]
     assert kinds.count("CIRCLE") == 2 and kinds.count("TEXT") == 2

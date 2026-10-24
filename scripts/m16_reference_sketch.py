@@ -112,11 +112,8 @@ class Dxf:
             self.line(layer, a, b)
 
     def dumps(self) -> str:
-        out = [
-            "0",
-            "SECTION",
-            "2",
-            "HEADER",
+        out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009"]
+        out += [
             "9",
             "$INSUNITS",
             "70",
@@ -128,18 +125,26 @@ class Dxf:
             "0",
             "ENDSEC",
         ]
+        out += ["0", "SECTION", "2", "TABLES"]
+        out += ["0", "TABLE", "2", "LTYPE", "70", "1"]
         out += [
             "0",
-            "SECTION",
+            "LTYPE",
             "2",
-            "TABLES",
-            "0",
-            "TABLE",
-            "2",
-            "LAYER",
+            "CONTINUOUS",
             "70",
-            str(len(self.layers)),
+            "0",
+            "3",
+            "Solid line",
+            "72",
+            "65",
+            "73",
+            "0",
+            "40",
+            "0.0",
         ]
+        out += ["0", "ENDTAB"]
+        out += ["0", "TABLE", "2", "LAYER", "70", str(len(self.layers))]
         for name, color in self.layers.items():
             out += [
                 "0",
