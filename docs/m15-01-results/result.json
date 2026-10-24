@@ -1,0 +1,120 @@
+{
+  "capture": "A",
+  "cloud_dims_mm": {
+    "E01": 24.0,
+    "E02": 198.3892262098193,
+    "E03": 39.32368705691472,
+    "E04": 94.57325213513211,
+    "E05": 50.19101980006776,
+    "E06": 64.49228701777245,
+    "E07": 149.0939456442517,
+    "E08": 145.13703630626236
+  },
+  "input_points": 628367,
+  "outcome": "B",
+  "primary": {
+    "cloud_dims_available": [
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E08"
+    ],
+    "depth": 9,
+    "fidelity": {
+      "cloud_points": 18476,
+      "cloud_to_mesh_median_m": 0.0005928691185624048,
+      "cloud_to_mesh_p90_m": 0.0019175458623015564,
+      "cloud_to_mesh_p99_m": 0.006061552307883387,
+      "mesh_points": 24678,
+      "mesh_to_cloud_median_m": 0.0009240378261597757,
+      "mesh_to_cloud_p90_m": 0.003640024758159679,
+      "mesh_to_cloud_p99_m": 0.005298697312375928
+    },
+    "mesh_dims_mm": {
+      "E01": 52.00000000000002,
+      "E02": "tire inner faces are not ordered",
+      "E03": "tire inner faces are not ordered",
+      "E04": "tire inner faces are not ordered",
+      "E05": "hub face has too few points",
+      "E06": 105.78221623876432,
+      "E07": 136.59354560904433,
+      "E08": "hub face has too few points"
+    },
+    "mesh_minus_cloud_mm": {},
+    "mesh_sha256": "79e0986651dea243e11279a9a1fc004ce88c8cb79394294f5fd4d736401fd965",
+    "mesh_stats": {
+      "area_m2": 0.17574690942745136,
+      "boundary_edges": 11903,
+      "components": 358,
+      "faces": 930019,
+      "largest_component_area_fraction": 0.9383280315744361,
+      "non_manifold_edges": 0,
+      "vertices": 471244
+    },
+    "outcome": "B",
+    "trim": 7
+  },
+  "provenance": {
+    "m15_mesh_sha256": "e4a4f5cf5b475f6c6b8e07730dbaae264f5fd2ed803ff69d406eeea3d5019b93",
+    "protocol_sha256": "32d38cf1e4cf6dc62468f50dc8244ead2e0fd207cdfbb6ad1b749a684c3e179d"
+  },
+  "sensitivity_not_decisive": [
+    {
+      "cloud_dims_available": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E08"
+      ],
+      "depth": 8,
+      "fidelity": {
+        "cloud_points": 18476,
+        "cloud_to_mesh_median_m": 0.0008722274379052473,
+        "cloud_to_mesh_p90_m": 0.0025924199972645642,
+        "cloud_to_mesh_p99_m": 0.006058603230303824,
+        "mesh_points": 26518,
+        "mesh_to_cloud_median_m": 0.0014995331808221588,
+        "mesh_to_cloud_p90_m": 0.006058205344091755,
+        "mesh_to_cloud_p99_m": 0.009768016325759762
+      },
+      "mesh_dims_mm": {
+        "E01": 24.00000000000002,
+        "E02": "the near plate end does not extend beyond the tire tangent",
+        "E03": "the near plate end does not extend beyond the tire tangent",
+        "E04": "the near plate end does not extend beyond the tire tangent",
+        "E05": 48.742530927878754,
+        "E06": 67.53738442132314,
+        "E07": 151.66250179276258,
+        "E08": 145.0945498246436
+      },
+      "mesh_minus_cloud_mm": {
+        "E05": -1.448488872189003,
+        "E08": -0.04248648161876645
+      },
+      "mesh_sha256": "5ccd2e27a0bbb0c03ba8ae792775b3c8af29b953c42b85e9261eabfb1f16a9c3",
+      "mesh_stats": {
+        "area_m2": 0.18716239804266,
+        "boundary_edges": 3778,
+        "components": 69,
+        "faces": 247366,
+        "largest_component_area_fraction": 0.9730838692831763,
+        "non_manifold_edges": 0,
+        "vertices": 125595
+      },
+      "outcome": "B",
+      "trim": 7
+    },
+    {
+      "depth": 9,
+      "mesh_sha256": "096aeb4c891327b886e5165f54bb2a736fc82eaad04988452d2600809c3302d4",
+      "mesh_stats": {
+        "faces": 0,
+        "vertices": 0
+      },
+      "outcome": "D",
+      "trim": 10
+    }
+  ]
+}
