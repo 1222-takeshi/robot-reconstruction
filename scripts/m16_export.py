@@ -23,7 +23,7 @@ from scripts import m15_mesh as m15
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m16-01-export-v1.json"
-PROTOCOL_SHA256 = "a92d963950a94597e2da3484aa0861364cad943542f66370311cd6047a4e4bfa"
+PROTOCOL_SHA256 = "f2b7e7e1cc769414e9298e59c807fede5501da638f297f96b2c9cc534bf95d67"
 Unavailable = base.Unavailable
 
 
@@ -142,10 +142,16 @@ def stl_checks(tri: np.ndarray, n_faces: int, cfg: dict) -> dict:
 
 def classify(result: dict, cfg: dict) -> str:
     t = cfg["thresholds"]
-    if "error" in result or "stl" not in result or "deviation" not in result:
+    if any(k not in result for k in ("stl", "deviation", "frame")) or "error" in result:
         return "D"
     stl, dev, frame = result["stl"], result["deviation"], result["frame"]
     if not (stl["finite"] and stl["matches_faces"]):
+        return "D"
+    if not (
+        frame.get("rot_orthonormal")
+        and frame.get("rot_det_ok")
+        and stl.get("roundtrip_ok")
+    ):
         return "D"
     ok = (
         t["faces_min"] <= result["faces"] <= t["faces_max"]
@@ -195,9 +201,20 @@ def run(config: dict, out_dir: Path) -> dict:
         "axes_world": rot.T.tolist(),
     }
     ex = to_export(dv, frame["origin"], rot, config["export"]["scale_to_mm"])
-    stl_path = out_dir / "capture-a-robot-frame-mm.stl"
+    stl_path = out_dir / config["export"]["stl_name"]
     write_stl(stl_path, ex, df)
-    result["stl"] = stl_checks(read_stl(stl_path), len(df), config["stl"])
+    tri = read_stl(stl_path)
+    result["stl"] = stl_checks(tri, len(df), config["stl"])
+    back = (tri / config["export"]["scale_to_mm"]) @ rot.T + frame["origin"]
+    err = float(np.abs(back - dv[df]).max())
+    result["stl"]["roundtrip_max_error_mm"] = err * config["export"]["scale_to_mm"]
+    result["stl"]["roundtrip_ok"] = (
+        err * config["export"]["scale_to_mm"] <= config["stl"]["roundtrip_tol_mm"]
+    )
+    result["frame"]["rot_orthonormal"] = bool(
+        np.allclose(rot.T @ rot, np.eye(3), atol=1e-9)
+    )
+    result["frame"]["rot_det_ok"] = bool(abs(np.linalg.det(rot) - 1.0) < 1e-9)
     result["stl_sha256"] = common.sha256_file(stl_path)
     result["stl_bytes"] = stl_path.stat().st_size
     orig_s, _ = m15.surface_samples(verts, vcols, faces)
@@ -217,6 +234,9 @@ def run(config: dict, out_dir: Path) -> dict:
         "cloud_to_decimated_median_m": cf["cloud_to_mesh_median_m"], "cloud_to_decimated_p90_m": cf["cloud_to_mesh_p90_m"], "cloud_to_decimated_p99_m": cf["cloud_to_mesh_p99_m"],
     }  # fmt: skip
     result["mesh_stats_decimated"] = m15.mesh_stats(dv, df)
+    result["area_ratio_decimated_over_mesh_descriptive"] = result[
+        "mesh_stats_decimated"
+    ]["area_m2"] / float(m15.face_areas(verts, faces).sum())
     result["outcome"] = classify(result, config)
     return result
 
@@ -229,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         config = protocol_config(args.protocol_sha256)
-        stl_path = args.out_dir / "capture-a-robot-frame-mm.stl"
+        stl_path = args.out_dir / config["export"]["stl_name"]
         if args.out.exists() or stl_path.exists():
             raise ValueError("output exists")
         args.out_dir.mkdir(parents=True, exist_ok=True)

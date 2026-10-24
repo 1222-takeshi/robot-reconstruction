@@ -87,10 +87,10 @@ def test_to_export_units_and_origin():
 def base_result(**over):
     r = {
         "faces": 150000,
-        "stl": {"finite": True, "matches_faces": True, "degenerate_triangles": 0, "diagonal_mm": 350.0},
+        "stl": {"finite": True, "matches_faces": True, "degenerate_triangles": 0, "diagonal_mm": 350.0, "roundtrip_ok": True},
         "deviation": {"decimated_to_mesh_median_m": 0.0005, "decimated_to_mesh_p99_m": 0.0015, "mesh_to_decimated_p99_m": 0.0015,
                       "cloud_to_decimated_median_m": 0.001, "cloud_to_decimated_p90_m": 0.003},
-        "frame": {"tilt_ok": True},
+        "frame": {"tilt_ok": True, "rot_orthonormal": True, "rot_det_ok": True},
     }  # fmt: skip
     r.update(over)
     return r
@@ -110,7 +110,34 @@ def test_classify_precedence():
         == "D"
     )
     assert m16.classify(base_result(faces=10), CFG) == "B"
-    assert m16.classify(base_result(frame={"tilt_ok": False}), CFG) == "B"
+    assert (
+        m16.classify(
+            base_result(
+                frame={"tilt_ok": False, "rot_orthonormal": True, "rot_det_ok": True}
+            ),
+            CFG,
+        )
+        == "B"
+    )
+    assert (
+        m16.classify({k: v for k, v in base_result().items() if k != "frame"}, CFG)
+        == "D"
+    )
+    assert (
+        m16.classify(
+            base_result(
+                frame={"tilt_ok": True, "rot_orthonormal": True, "rot_det_ok": False}
+            ),
+            CFG,
+        )
+        == "D"
+    )  # mirrored
+    assert (
+        m16.classify(
+            base_result(stl={**base_result()["stl"], "roundtrip_ok": False}), CFG
+        )
+        == "D"
+    )
     assert (
         m16.classify(base_result(stl={**base_result()["stl"], "diagonal_mm": 3.0}), CFG)
         == "B"
@@ -153,3 +180,20 @@ def test_cli_pin_and_no_overwrite(tmp_path):
         == 1
     )
     assert out.read_text() == "{}"
+
+
+def test_a_mirrored_export_fails_the_roundtrip_check(tmp_path):
+    v, f = grid_mesh(12)
+    origin = np.array([0.01, 0.02, 0.03])
+    good = np.diag([1.0, -1.0, -1.0])
+    mirrored = np.diag([-1.0, 1.0, 1.0])
+    for rot, expect_ok in ((good, True), (mirrored, False)):
+        ex = m16.to_export(v, origin, rot, 1000.0)
+        m16.write_stl(tmp_path / "t.stl", ex, f)
+        tri = m16.read_stl(tmp_path / "t.stl")
+        back = (
+            tri / 1000.0
+        ) @ good.T + origin  # the pipeline always inverts with the proper rotation
+        ok = float(np.abs(back - v[f]).max()) * 1000.0 <= CFG["stl"]["roundtrip_tol_mm"]
+        assert ok is expect_ok
+        assert bool(abs(np.linalg.det(rot) - 1.0) < 1e-9) is expect_ok
