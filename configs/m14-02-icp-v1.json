@@ -1,0 +1,107 @@
+{
+ "alternatives": "the three proper 180-degree frame flips of A are initialised, ICP-refined on the fit blocks, and evaluated on the held-out blocks; the adopted held-out gate-free inlier rate must exceed each by discrimination_inlier_margin",
+ "artifact_policy": "Registered and fused clouds stay out of Git (results/m14/); tracked: protocol, code, tests, compact metrics, hashes, docs.",
+ "comparison_note": "M14-01 (primitive-only) result is the descriptive baseline: median 3.51 mm, p90 14.3 mm, fused validation unavailable.",
+ "development_disclosure": "The M14-01 result (primitive registration residuals and the fused extraction failure) was seen before this design; ICP parameters (gate schedule, 12 mm blocks, perturbations, thresholds) were fixed before any ICP was run on real data and were checked only on synthetic data. Review round 1 (before any real run) added the converged requirement, init-to-final and fused-vs-B bounds, centroid-centred rotation perturbation and provenance.",
+ "frozen_before_running": true,
+ "frozen_hashes": {
+  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+  "configs/m14-01-registration-v1.json": "b6e2a0534ce047a2962e27b28ff4184b1fcabd035012c9896ef3480244023d4c",
+  "docs/m12-01-results/truth-for-evaluator.json": "7e1fcd400f7d81df6fe87a2168451f17ed77ff671c8600a7ea28887751a53df4",
+  "docs/m12-02-results/raw-truth-for-evaluator.json": "a21103dd493f1ffdcdd5f2ca5fafe6f11d29fb958f9363f18f2fd2855059ab88",
+  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436",
+  "scripts/m14_register.py": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43"
+ },
+ "fusion": "same as M14-01: B primary, A points farther than fuse_exclusion_m from B added, no averaging; the A points are the full robot-band points transformed by the all-voxel ICP",
+ "fusion_caveat": "Fusion is B-primary, so passing fused dimensions mainly confirms that B is not degraded (already validated in M12-02); the evidence for registration correctness is the held-out overlap, the alternative-flip discrimination, the stability/perturbation checks and the init-to-final bound. Held-out blocks are adjacent to fit blocks and are close to in-sample for a 6-DOF rigid fit.",
+ "hold_out": "A voxels (3 mm) are split by a deterministic 12 mm spatial-block hash parity; ICP for the held-out evaluation uses only the fit blocks; the held-out blocks are evaluated against all of B. The transform used for fusion is the ICP on all A voxels (fit_vs_all displacement is a stability check).",
+ "icp": {
+  "converged_step_m": 1e-05,
+  "gate_schedule_m": [
+   0.02,
+   0.01,
+   0.007
+  ],
+  "holdout_block_m": 0.012,
+  "max_iterations": 45,
+  "min_correspondences": 200,
+  "note": "point-to-point, trimmed by the distance gate; the gate steps through the schedule in equal iteration thirds and the run may stop on convergence (step < converged_step_m) only once the final gate is reached; 'converged' is recorded and required for Outcome A"
+ },
+ "issue": 164,
+ "milestone": "M14-02",
+ "outcomes": {
+  "A": "not D; ICP converged (fit and all-voxel runs); held-out overlap median <= nn_median_m, p90 <= nn_p90_m, overlap fraction >= overlap_fraction_min; inlier-rate discrimination vs all three alternatives (an alternative without enough correspondences counts as inlier rate 0); perturbation stability, fit-vs-all displacement and init-to-final displacement (<= init_to_final_max_m, guards against sliding along cylinders/planes) within thresholds; fused dimensions within fused_vs_b_max_m of the B-only values (the fusion must not degrade B); AND fused pass_fraction >= pass_fraction_a, scale_ok, post_fit_ok, l1_main_ok",
+  "B": "residual",
+  "C": "not D, not A, and (held-out median undefined or > nn_median_c_m, or fused pass_fraction < pass_fraction_c)",
+  "D": "a frame is unavailable (initialisation impossible), ICP lacks correspondences, or the fused validation has fewer than 4 valid dimensions",
+  "meaning": {
+   "A": "fused model usable as the mount-design reference at the validated L1 level",
+   "B": "usable with stated caveats",
+   "C": "not defensible",
+   "D": "refinement/validation impossible"
+  },
+  "no_rescue": "No parameter changes, no scale estimation and no re-run after seeing the result. Further refinement goes to a new Issue.",
+  "precedence": "D, A, C, B"
+ },
+ "purpose": "Refine the M14-01 primitive A->B registration with constrained rigid ICP (scale fixed), judge on held-out A points, and validate the fused cloud against the M12-02 references.",
+ "registration": {
+  "downsample_m": 0.003,
+  "fraction": 0.5,
+  "fuse_exclusion_m": 0.005,
+  "fuse_voxel_m": 0.003,
+  "inlier_radius_m": 0.007,
+  "max_axis_misalignment_deg": 10.0,
+  "min_end_asymmetry_m": 0.01,
+  "min_overlap_points": 200,
+  "min_plate_axle_offset_m": 0.003,
+  "overlap_radius_m": 0.02,
+  "resamples": 10,
+  "seed": 20261024
+ },
+ "scale_interpretation": "Scale is fixed. The tire-radius and plate-length A/B ratios are recorded as diagnostics; a ratio beyond 2% only annotates a B or C result as possibly scale-induced.",
+ "stability": {
+  "note": "perturbations: translations in Capture B's world axes; the 2-degree z rotation is applied about the centroid of B's downsampled points",
+  "perturb_rotations_z_deg": [
+   2.0
+  ],
+  "perturb_translations_m": [
+   [
+    0.005,
+    0,
+    0
+   ],
+   [
+    0,
+    -0.005,
+    0
+   ],
+   [
+    0,
+    0,
+    0.005
+   ]
+  ]
+ },
+ "threshold_source": "3.5 mm = M11 held-out residual (u_res), 7 mm = 2x; 1.5 mm stability is about 40% of u_res; pass fractions as in M12-02 and M14-01",
+ "thresholds": {
+  "discrimination_inlier_margin": 0.05,
+  "fit_vs_all_mean_displacement_m": 0.0015,
+  "fused_vs_b_max_m": 0.0035,
+  "init_to_final_max_m": 0.015,
+  "nn_median_c_m": 0.007,
+  "nn_median_m": 0.0035,
+  "nn_p90_m": 0.007,
+  "overlap_fraction_min": 0.05,
+  "pass_fraction_a": 0.75,
+  "pass_fraction_c": 0.5,
+  "stability_mean_displacement_m": 0.0015
+ },
+ "truth_files": {
+  "m12_01_truth": "docs/m12-01-results/truth-for-evaluator.json",
+  "raw_truth": "docs/m12-02-results/raw-truth-for-evaluator.json"
+ },
+ "validation": "M12-02 v2 extractor/evaluator applied to the fused cloud on E02,E03,E04,E05,E08 (confirm dims reported, not scored); truth readings are the known, non-blind M12-02/M12-01 readings; never used for registration or fusion"
+}

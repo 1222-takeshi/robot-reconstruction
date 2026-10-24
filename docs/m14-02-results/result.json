@@ -1,0 +1,137 @@
+{
+  "a_contribution_fraction": 0.3483200874647828,
+  "alternatives": {
+    "flip_x": {
+      "inlier_rate_gate_free": 0.5428870292887029,
+      "median_m": 0.005186221283539011,
+      "overlap_fraction": 0.8982740585774058,
+      "p90_m": 0.01497926396984053,
+      "points_a": 3824,
+      "points_b": 9786
+    },
+    "flip_y": {
+      "inlier_rate_gate_free": 0.5494186046511628,
+      "median_m": 0.0054523989572475414,
+      "overlap_fraction": 0.8908562367864693,
+      "p90_m": 0.013129523985884874,
+      "points_a": 3784,
+      "points_b": 9786
+    },
+    "flip_z": {
+      "inlier_rate_gate_free": 0.45625,
+      "median_m": 0.0051601464172776005,
+      "overlap_fraction": 0.7604166666666666,
+      "p90_m": 0.015635475060157014,
+      "points_a": 3840,
+      "points_b": 9786
+    }
+  },
+  "b_only_unavailable_reasons": {},
+  "capture_points": {
+    "A": 278583,
+    "B": 232464
+  },
+  "fit_vs_all_mean_displacement_m": 0.0004512720518346937,
+  "fused_minus_b_only_mm": {
+    "E01": 27.000000000000025,
+    "E06": 40.36625357835144,
+    "E07": 1.6004010413280811
+  },
+  "fused_points": 356715,
+  "fused_validation": {
+    "confirmatory_not_scored": {
+      "E01": {
+        "e": 16.43333333333337,
+        "g": 41.000000000000036,
+        "p": 24.566666666666666,
+        "pass": true,
+        "rel": 0.6689280868385361,
+        "tol": 29.30597265632613
+      },
+      "E06": {
+        "e": 34.04695628974518,
+        "g": 101.23028962307852,
+        "p": 67.18333333333334,
+        "pass": false,
+        "rel": 0.506776823960484,
+        "tol": 33.21364796633991
+      },
+      "E07": {
+        "e": -2.2336517316139464,
+        "g": 149.53301493505273,
+        "p": 151.76666666666668,
+        "pass": true,
+        "rel": -0.0147176700962922,
+        "tol": 27.285148354754718
+      }
+    },
+    "dims": {},
+    "l1_main_ok": false,
+    "n_valid": 0,
+    "unavailable_reasons": {
+      "E02": "the near plate end does not extend beyond the tire tangent",
+      "E03": "the near plate end does not extend beyond the tire tangent",
+      "E04": "the near plate end does not extend beyond the tire tangent",
+      "E05": "hub disc is not fully visible",
+      "E08": "hub disc is not fully visible"
+    }
+  },
+  "held_out": {
+    "inlier_rate_gate_free": 0.6147242455775234,
+    "median_m": 0.0029920698571117435,
+    "overlap_fraction": 0.8740894901144641,
+    "p90_m": 0.01434619397831853,
+    "points_a": 3844,
+    "points_b": 9786
+  },
+  "icp": {
+    "all": {
+      "converged": true,
+      "correspondences": 6102,
+      "iterations": 45,
+      "last_step_m": 9.443599120324226e-06
+    },
+    "fit": {
+      "converged": false,
+      "correspondences": 3014,
+      "iterations": 45,
+      "last_step_m": 1.2704616544740992e-05
+    }
+  },
+  "init_to_final_mean_displacement_m": 0.002415075443264842,
+  "input_capture_hashes": {
+    "A": {
+      "m10_07_fused": "41fc0ad20313b88a760b83bd9591f4c442ab3f3babcad191901d2089dd68891f",
+      "m11_candidate_json": "91b6bd859215570e3ee8fa3f89d44f61d1946a4394f7d93d2865e5fabfbfd922",
+      "metricized_dense": "71e3caadf9c126e39b296d4794172ecb0a250ebd0c417c8b6719e984a7b8d7f1"
+    },
+    "B": {
+      "m10_07_fused": "7c063ad51f66edffe014b395a3a5023c16e8b9d4bc4f0292a50e6f1afa3c13a8",
+      "m11_candidate_json": "daf17154d68e7b44f32afbd1b45573ca4cc5bad6636b23e4b757f50c0148725e",
+      "metricized_dense": "0ad92bc22c8995e2030ca5f8c40b45d3f427cc56d34707ec5439d79a0077205b"
+    }
+  },
+  "outcome": "D",
+  "provenance": {
+    "fused_ply_sha256": "22f9743db59bd74e79c7451a3b35e1d02797b3ef2cc0bff0e20bbd7ab0deee69",
+    "m14_icp_sha256": "2f5ee5c654e280d7dce71e76bb68d6b9546941dd808ef417bd1583057e4ba042",
+    "protocol_sha256": "3f3ec964fbdf580470b9849050daf6125da551dbd36d98ace2a17515fddad832"
+  },
+  "scale_diagnostic": {
+    "plate_length_ratio_a_over_b": 0.9787743120854958,
+    "tire_radius_ratio_a_over_b": 1.0248974681029699
+  },
+  "split_points": {
+    "fit": 4995,
+    "held_out": 5015
+  },
+  "stability": {
+    "max_mean_displacement_m": 0.0001089054709645014,
+    "mean_displacements_m": [
+      1.1521031867015796e-05,
+      0.0001089054709645014,
+      6.619142293416745e-05,
+      1.4228210072842673e-05
+    ]
+  }
+}
