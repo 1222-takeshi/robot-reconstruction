@@ -49,6 +49,15 @@ def test_icp_recovers_from_a_perturbed_start():
     )
 
 
+def test_icp_converges_only_at_the_final_gate():
+    p, _ = t14.syn.synthetic(seed=0)
+    a = reg1.voxel_downsample(p, 0.003)
+    out = icp_mod.icp(a, a, (np.eye(3), np.zeros(3)), IC)
+    assert out["converged"] and out["iterations"] >= IC["max_iterations"] * (
+        len(IC["gate_schedule_m"]) - 1
+    ) // len(IC["gate_schedule_m"])
+
+
 def test_icp_requires_correspondences():
     a = np.zeros((300, 3))
     b = np.ones((300, 3))
@@ -68,7 +77,7 @@ def test_block_split_is_deterministic_and_blocky():
 
 
 def test_perturbations_are_defined():
-    perts = icp_mod.perturbations(CFG["stability"])
+    perts = icp_mod.perturbations(CFG["stability"], np.array([0.0, 0.0, 1.0]))
     assert len(perts) == 4 and all(r.shape == (3, 3) for r, _ in perts)
 
 
@@ -83,6 +92,9 @@ def good_result():
         "held_out": held,
         "alternatives": {k: {"inlier_rate_gate_free": 0.3} for k in reg1.FLIPS},
         "stability": {"max_mean_displacement_m": 0.0005},
+        "icp": {"fit": {"converged": True}, "all": {"converged": True}},
+        "init_to_final_mean_displacement_m": 0.006,
+        "fused_minus_b_only_mm": {k: 0.5 for k in ("E02", "E03", "E04", "E05", "E08")},
         "fit_vs_all_mean_displacement_m": 0.0003,
         "fused_validation": {
             "n_valid": 5,

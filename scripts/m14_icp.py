@@ -24,7 +24,7 @@ from scripts import m14_register as reg1
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m14-02-icp-v1.json"
-PROTOCOL_SHA256 = "d85a588d847cb5aa56b69ad7f2a3072905798ce3280902c71a41041655f4c5d6"
+PROTOCOL_SHA256 = "3f3ec964fbdf580470b9849050daf6125da551dbd36d98ace2a17515fddad832"
 Unavailable = base.Unavailable
 
 
@@ -85,8 +85,10 @@ def icp(
             "iterations": it + 1,
             "correspondences": int(keep.sum()),
             "last_step_m": step,
+            "converged": False,
         }
-        if step < icp_cfg["converged_step_m"] and it >= len(gates):
+        if gate == gates[-1] and step < icp_cfg["converged_step_m"]:
+            last["converged"] = True
             break
     return {"R": rot, "t": trans, **last}
 
@@ -104,20 +106,17 @@ def block_split(points: np.ndarray, block_m: float) -> np.ndarray:
     return (h % 2) == 0
 
 
-def perturbations(cfg: dict) -> list[tuple[np.ndarray, np.ndarray]]:
+def perturbations(cfg: dict, centre: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(rotation, translation) perturbations; rotations act about `centre`."""
     out = []
     for d in cfg["perturb_translations_m"]:
         out.append((np.eye(3), np.array(d, dtype=float)))
     for deg in cfg["perturb_rotations_z_deg"]:
         a = np.deg2rad(deg)
-        out.append(
-            (
-                np.array(
-                    [[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]
-                ),
-                np.zeros(3),
-            )
+        rot = np.array(
+            [[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]
         )
+        out.append((rot, centre - rot @ centre))
     return out
 
 
@@ -138,8 +137,19 @@ def classify(result: dict, cfg: dict) -> str:
             for alt in alternatives.values()
         )
     )
+    icp_info = result.get("icp", {})
+    converged = bool(icp_info.get("fit", {}).get("converged")) and bool(
+        icp_info.get("all", {}).get("converged")
+    )
+    diffs = result.get("fused_minus_b_only_mm", {})
+    fused_vs_b_ok = set(fused.get("dims", {})) <= set(diffs) and all(
+        abs(diffs[k]) / 1000.0 <= t["fused_vs_b_max_m"] for k in fused.get("dims", {})
+    )
     reg_ok = (
         discriminates
+        and converged
+        and result.get("init_to_final_mean_displacement_m", float("inf"))
+        <= t["init_to_final_max_m"]
         and held.get("median_m") is not None
         and held["median_m"] <= t["nn_median_m"]
         and held["p90_m"] <= t["nn_p90_m"]
@@ -150,7 +160,8 @@ def classify(result: dict, cfg: dict) -> str:
         <= t["fit_vs_all_mean_displacement_m"]
     )
     fused_ok = (
-        fused["pass_fraction"] >= t["pass_fraction_a"]
+        fused_vs_b_ok
+        and fused["pass_fraction"] >= t["pass_fraction_a"]
         and fused.get("scale_ok") is True
         and fused.get("post_fit_ok") is True
         and fused["l1_main_ok"]
@@ -220,7 +231,7 @@ def run(config: dict, out_ply: Path | None = None) -> dict:
         except Unavailable:
             result["alternatives"][name] = {"inlier_rate_gate_free": 0.0}
     disp = []
-    for d_rot, d_t in perturbations(config["stability"]):
+    for d_rot, d_t in perturbations(config["stability"], b_ds.mean(axis=0)):
         start = (d_rot @ init[0], d_rot @ init[1] + d_t)
         try:
             pert = icp(a_ds, b_ds, start, ic)
@@ -266,7 +277,11 @@ def run(config: dict, out_ply: Path | None = None) -> dict:
         k: v.get("reason") for k, v in ex.items() if not v["available"]
     }
     result["fused_validation"] = validation
+    result["input_capture_hashes"] = cfg2["inputs"]["captures"]
     b_only = v2.extract(data["B"][0], data["B"][1], cfg2)["dimensions"]
+    result["b_only_unavailable_reasons"] = {
+        k: v.get("reason") for k, v in b_only.items() if not v["available"]
+    }
     result["fused_minus_b_only_mm"] = {
         k: (ex[k]["value_m"] - b_only[k]["value_m"]) * 1000.0
         for k in ex
