@@ -1,0 +1,72 @@
+{
+ "alternative_registrations": "the three other proper 180-degree frame flips of Capture A (about x, y, z); the adopted registration's gate-free inlier rate (fraction of A voxels with nearest B <= inlier_radius_m) must exceed every alternative's by discrimination_inlier_margin (a requirement for Outcome A). The gated overlap median is not used for discrimination because symmetric tires and hubs make it insensitive.",
+ "artifact_policy": "The fused cloud, registered clouds and colours stay out of Git (results/m14/); tracked: protocol, code, tests, compact metrics, hashes, docs.",
+ "comparison_note": "M12-02 per-capture results (A: 4/5, E02 -3.5%; B: 5/5, E02 -1.0%) are the descriptive baseline; no claim that fusion is better is made without the measured fused numbers.",
+ "development_disclosure": "The M12 primitives (axle, plate plane, ends) were designed and their values viewed during M12. The registration thresholds were fixed before any M14 overlap or registration metric was computed. The truth used for validation is not blind. Before freezing, only whether the two frames could be derived was checked (no lambda, offset, overlap or registration value was printed or used). The least-squares plate refinement was added after a synthetic-robot test (not real data) showed 2-degree frame jitter; thresholds (2 deg / 5 mm) are unchanged and were checked only on synthetic data. overlap_fraction_min is low (0.05) and the gate-free inlier margin is absolute, so a small overlap fails closed to B.",
+ "frame_definition": "origin = midpoint of the two fitted tire centres; z = from the plate plane toward the axle (sign from the plane offset); x = plate long axis toward the longer plate end; y = z cross x (must agree with the fitted axle within max_axis_misalignment_deg); the grid-searched plate plane is refined by a least-squares plane fit to its inliers (normal kept perpendicular to the axle) before the frame is built, because the 1-degree grid quantisation otherwise jitters the frame by ~2 degrees on a synthetic robot",
+ "frozen_before_running": true,
+ "frozen_hashes": {
+  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+  "docs/m12-01-results/truth-for-evaluator.json": "7e1fcd400f7d81df6fe87a2168451f17ed77ff671c8600a7ea28887751a53df4",
+  "docs/m12-02-results/raw-truth-for-evaluator.json": "a21103dd493f1ffdcdd5f2ca5fafe6f11d29fb958f9363f18f2fd2855059ab88",
+  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
+  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436"
+ },
+ "fusion": "fused = B (primary) plus the A points farther than fuse_exclusion_m from B (voxel-downsampled); no averaging, no smoothing",
+ "fusion_caveat": "With B primary, a good registration yields a fused cloud close to B, so passing fused dimensions is necessary but not evidence of a correct registration; the registration evidence is the overlap metrics and the alternative-flip discrimination.",
+ "issue": 162,
+ "milestone": "M14-01",
+ "outcomes": {
+  "A": "not D; every half-sample frame repeatability within bounds (>= min_resamples available), overlap median <= nn_median_m, p90 <= nn_p90_m, overlap fraction >= overlap_fraction_min, the adopted gate-free inlier rate beats every alternative by discrimination_inlier_margin, AND fused pass_fraction >= pass_fraction_a, scale_ok, post_fit_ok, l1_main_ok",
+  "B": "residual (registration produced a usable fused cloud but not every A condition holds)",
+  "C": "not D, not A, and (overlap median undefined or > nn_median_c_m, or fused pass_fraction < pass_fraction_c)",
+  "D": "a frame is unavailable in either capture, or the fused validation has fewer than 4 valid dimensions",
+  "meaning": {
+   "A": "fused model usable as the mount-design reference at the validated L1 level",
+   "B": "usable with stated caveats",
+   "C": "registration or fused dimensions not defensible",
+   "D": "registration impossible with the frozen primitives"
+  },
+  "no_rescue": "No ICP, no parameter changes and no re-registration after seeing the result. Any refinement (e.g. point-to-plane) goes to a new Issue.",
+  "precedence": "D, A, C, B"
+ },
+ "purpose": "Register Captures A and B with M12 primitives (rigid, scale fixed, no ICP), fuse, and validate the fused cloud against the M12-02 physical references.",
+ "recorded_diagnostics": "gate-free inlier rate (fraction of A voxels with nearest B <= inlier_radius_m) for the adopted and alternative registrations; fraction of the fused cloud contributed by A; fused-vs-B-only dimension differences; tire-radius ratio and plate-length ratio A/B",
+ "registration": {
+  "downsample_m": 0.003,
+  "fraction": 0.5,
+  "fuse_exclusion_m": 0.005,
+  "fuse_voxel_m": 0.003,
+  "inlier_radius_m": 0.007,
+  "max_axis_misalignment_deg": 10.0,
+  "min_end_asymmetry_m": 0.01,
+  "min_overlap_points": 200,
+  "min_plate_axle_offset_m": 0.003,
+  "overlap_radius_m": 0.02,
+  "resamples": 10,
+  "seed": 20261024
+ },
+ "scale_interpretation": "Registration is rigid with fixed scale. If |tire-radius ratio - 1| or |plate-length ratio - 1| exceeds 0.02, a B or C Outcome is annotated 'possibly scale-induced' (A's M12-02 s_diag-1 was +0.026); the Outcome is never changed and no rescaling is applied.",
+ "threshold_source": "u_res = 3.5 mm (M11 held-out residual) for the median, 2x for p90 and for the Outcome C bound; 2 deg / 5 mm bound the half-sample frame repeatability (roughly the blind-dimension tolerance divided by the robot half-length); pass fractions as in M12-02",
+ "thresholds": {
+  "discrimination_inlier_margin": 0.05,
+  "min_resamples": 7,
+  "nn_median_c_m": 0.007,
+  "nn_median_m": 0.0035,
+  "nn_p90_m": 0.007,
+  "origin_m_max": 0.005,
+  "overlap_fraction_min": 0.05,
+  "pass_fraction_a": 0.75,
+  "pass_fraction_c": 0.5,
+  "rotation_deg_max": 2.0,
+  "scale_note_ratio": 0.02
+ },
+ "transform": "p_B = R p_A + t with R = F_B F_A^T, t = O_B - R O_A; scale fixed (metric); tire-radius ratio is a diagnostic only",
+ "truth_files": {
+  "m12_01_truth": "docs/m12-01-results/truth-for-evaluator.json",
+  "raw_truth": "docs/m12-02-results/raw-truth-for-evaluator.json"
+ },
+ "validation": "the M12-02 v2 extractor and evaluator (per_capture on the blind dimensions E02,E03,E04,E05,E08; confirm dimensions reported, not scored) are applied to the fused cloud; the truth values are the already-known M12-02/M12-01 readings (not blind, no new measurement). Physical values are never used to build the registration or the fusion."
+}

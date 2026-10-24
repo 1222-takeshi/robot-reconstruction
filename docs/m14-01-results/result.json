@@ -1,0 +1,107 @@
+{
+  "a_contribution_fraction": 0.3532660254894378,
+  "alternatives": {
+    "flip_x": {
+      "inlier_rate_gate_free": 0.4568991171510763,
+      "median_m": 0.0054139510134060395,
+      "overlap_fraction": 0.8067652018648943,
+      "p90_m": 0.016913306792767476,
+      "points_a": 10081,
+      "points_b": 9786
+    },
+    "flip_y": {
+      "inlier_rate_gate_free": 0.3843402225755167,
+      "median_m": 0.005762905392779846,
+      "overlap_fraction": 0.7039944356120826,
+      "p90_m": 0.017081552314503482,
+      "points_a": 10064,
+      "points_b": 9786
+    },
+    "flip_z": {
+      "inlier_rate_gate_free": 0.4537384099427895,
+      "median_m": 0.005129402067186529,
+      "overlap_fraction": 0.7644505819688301,
+      "p90_m": 0.015442459678969487,
+      "points_a": 10138,
+      "points_b": 9786
+    }
+  },
+  "capture_points": {
+    "A": 278583,
+    "B": 232464
+  },
+  "frame_repeatability": {
+    "A": {
+      "origin_m_max": 0.0009018007368529185,
+      "resamples_available": 10,
+      "rotation_deg_max": 0.2091260792241277
+    },
+    "B": {
+      "origin_m_max": 0.00904273617716319,
+      "resamples_available": 10,
+      "rotation_deg_max": 1.7308426202751233
+    }
+  },
+  "fused_minus_b_only_mm": {
+    "E01": 31.00000000000003,
+    "E06": 34.78601614402298,
+    "E07": -2.282573167356361
+  },
+  "fused_points": 359443,
+  "fused_validation": {
+    "confirmatory_not_scored": {
+      "E01": {
+        "e": 20.433333333333376,
+        "g": 45.00000000000004,
+        "p": 24.566666666666666,
+        "pass": false,
+        "rel": 0.8317503392130275,
+        "tol": 19.901871212973376
+      },
+      "E06": {
+        "e": 28.466718855416715,
+        "g": 95.65005218875005,
+        "p": 67.18333333333334,
+        "pass": false,
+        "rel": 0.42371697626519544,
+        "tol": 22.3486250156463
+      },
+      "E07": {
+        "e": -6.116625940298405,
+        "g": 145.65004072636827,
+        "p": 151.76666666666668,
+        "pass": true,
+        "rel": -0.040302828510641805,
+        "tol": 38.510574855501126
+      }
+    },
+    "dims": {},
+    "l1_main_ok": false,
+    "n_valid": 0
+  },
+  "outcome": "D",
+  "overlap": {
+    "inlier_rate_gate_free": 0.6077633277077336,
+    "median_m": 0.003508308427225058,
+    "overlap_fraction": 0.8732254541844535,
+    "p90_m": 0.01429900880441514,
+    "points_a": 10073,
+    "points_b": 9786
+  },
+  "provenance": {
+    "fused_ply_sha256": "7e266962987d56956c9dde2293ba7bd0e85d32bb6edb1ab8a8400e834fec1cfe",
+    "m14_register_sha256": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43",
+    "protocol_sha256": "b6e2a0534ce047a2962e27b28ff4184b1fcabd035012c9896ef3480244023d4c"
+  },
+  "registration": {
+    "plate_length_ratio_a_over_b_diagnostic": 0.9787743120854958,
+    "possibly_scale_induced": true,
+    "rotation_deg_between_world_frames": 171.60376183642438,
+    "tire_radius_m": {
+      "A": 0.031189698220384338,
+      "B": 0.03043201802236354
+    },
+    "tire_radius_ratio_a_over_b_diagnostic": 1.0248974681029699,
+    "translation_m": 0.626961822247994
+  }
+}
