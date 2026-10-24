@@ -1,7 +1,11 @@
 {
  "artifact_policy": "Meshes and input clouds stay out of Git (results/m15/); tracked: protocol, code, tests, compact metrics, hashes, docs.",
- "development_disclosure": "Only a 3000-point synthetic sphere was meshed (trim 0/5/10, depth 6) to learn the PLY layout and the trim behaviour; no real-data mesh was made before freezing. Settings are principled choices, not tuned.",
- "dimension_check": "the M12-02 v2 extractor is applied to the mesh samples (same height crop as the cloud extraction); each outcome dimension must be available in the mesh wherever it was in the cloud and differ from the cloud value by <= dim_preserved_m",
+ "development_disclosure": "Only a 3000-point synthetic sphere was meshed (trim 0/5/10, depth 6) to learn the PLY layout and the trim behaviour; no real-data mesh was made before freezing. Settings are principled choices, not tuned. Review round 1 (before any real mesh) aligned the crop with the cloud extraction and added the common voxel rule for the extractor input.",
+ "dimension_check": "the M12-02 v2 extractor is applied to the cloud and to the mesh samples under extraction_rule; each outcome dimension must be available in the mesh wherever it was in the cloud and differ by <= dim_preserved_m",
+ "extraction_rule": {
+  "note": "both the cloud and the mesh samples are cropped to the frozen ROI robot band and >= 3 cm above the support, then voxel-averaged (1 mm, mean position and colour) before the M12-02 v2 extractor, so sampling density is common; the cloud baseline dimensions are recomputed in-run under this rule (not taken from the M12-02 sealed extraction)",
+  "voxel_m": 0.001
+ },
  "fidelity": {
   "downsample_m": 0.003,
   "note": "cloud and mesh samples (vertices plus face centroids) are voxel-downsampled to 3 mm; nearest-neighbour distances in both directions"
@@ -9,7 +13,8 @@
  "frozen_before_running": true,
  "frozen_hashes": {
   "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
-  "docs/m12-02-results/extraction-A.json": "47d496b058c94975490f0e32d3df3d0c313b1fc66b9edbe669a36bb6bb870217",
+  "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
+  "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
   "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
   "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
   "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
@@ -17,11 +22,10 @@
   "scripts/m14_register.py": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43"
  },
  "inputs": {
-  "cloud_extraction": "docs/m12-02-results/extraction-A.json",
   "points": "M11-01 metricized dense.ply of Capture A (xyz) with the M10-07 normals and colours of the same vertices, restricted to the frozen robot band (above the support exclusion, ROI cylinder)"
  },
  "issue": 168,
- "known_limits": "Capture A has no underside, so the mesh is open there (boundary edges expected). The mesh is not claimed to meet L1; the cloud's M12-02 errors (e.g. plate length -3.5%) are inherited.",
+ "known_limits": "Capture A has no underside, so the mesh is open there (boundary edges expected). The mesh is not claimed to meet L1; the cloud's M12-02 errors (e.g. plate length -3.5%) are inherited. The p99 distances are recorded and discussed: mesh-to-cloud p90 allows up to 10% of the mesh to be a hallucinated surface (e.g. a cap over the open underside), visible only in p99. Poisson vertex colours interpolate and may thin the yellow hub or tan plate masks at their borders (a caveat for E05/E08 if the Outcome is B). Non-finite fidelity values are classified D.",
  "milestone": "M15-01",
  "outcome_dimension_ids": [
   "E02",
@@ -46,7 +50,7 @@
  },
  "poisson": {
   "depth": 9,
-  "note": "depth 9 (cell ~0.7 mm on a ~0.4 m extent, finer than the 3.5 mm resolution so the mesh does not smooth below the data), trim 7 (COLMAP's documented value for dropping low-density, hallucinated surface); single-threaded for determinism",
+  "note": "depth 9 (cell ~0.7 mm on a ~0.4 m extent, finer than the 3.5 mm resolution so the mesh does not smooth below the data); trim 7 (a value from the PoissonRecon SurfaceTrimmer examples; COLMAP 4.0.1's own defaults are depth 13 and trim 10), chosen to drop low-density hallucinated surface, not tuned; single-threaded for determinism",
   "trim": 7
  },
  "purpose": "Mesh Capture A (metricized COLMAP cloud) with COLMAP Poisson meshing and check that meshing preserves the cloud's surface and measured dimensions. This is a preservation test; L1 is not claimed (the M12-02 Capture A cloud had a main-dimension error of -3.5%).",

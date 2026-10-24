@@ -25,7 +25,7 @@ from scripts import m14_register as reg1
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m15-01-mesh-v1.json"
-PROTOCOL_SHA256 = "2650e45c7740d85d079f01a8516512457d17267f909d4a9caa20e6e83d07fa1a"
+PROTOCOL_SHA256 = "32d38cf1e4cf6dc62468f50dc8244ead2e0fd207cdfbb6ad1b749a684c3e179d"
 Unavailable = base.Unavailable
 
 
@@ -50,7 +50,7 @@ def read_ply_rows(path: Path) -> tuple[list[str], int, bytes]:
 
 def load_cloud_with_normals(
     label: str, cfg2: dict
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     """Metricized xyz + M10-07 normals/colours of the frozen robot band (above the support exclusion)."""
     xyz, _, roi = base.load_geometry(label, cfg2)  # also verifies the input hash pins
     header, end, data = read_ply_rows(
@@ -68,7 +68,7 @@ def load_cloud_with_normals(
         xyz[robot].astype(np.float64),
         rows["n"][robot].astype(np.float64),
         rows["c"][robot],
-        float(roi["support_y_m"]),
+        roi,
     )
 
 
@@ -187,6 +187,33 @@ def surface_samples(
     return np.vstack([verts, cen]), np.vstack([colors, cc])
 
 
+def voxel_downsample_colors(
+    points: np.ndarray, colors: np.ndarray, voxel: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Voxel centroids with the rounded mean colour (deterministic)."""
+    keys, inverse = np.unique(
+        np.floor(points / voxel).astype(np.int64), axis=0, return_inverse=True
+    )
+    inverse = inverse.reshape(-1)
+    n = np.bincount(inverse)[:, None]
+    pos = np.zeros((len(keys), 3))
+    col = np.zeros((len(keys), 3))
+    np.add.at(pos, inverse, points)
+    np.add.at(col, inverse, colors.astype(float))
+    return pos / n, np.round(col / n).astype(np.uint8)
+
+
+def extraction_cloud(
+    points: np.ndarray, colors: np.ndarray, roi: dict, cfg2: dict, rule: dict
+) -> tuple[np.ndarray, np.ndarray]:
+    """The frozen band + height crop, then the common voxel rule (same for cloud and mesh samples)."""
+    _, robot = common.roi_masks(points, roi)
+    keep = robot & (
+        points[:, 1] - roi["support_y_m"] >= cfg2["v1"]["robot"]["min_height_m"]
+    )
+    return voxel_downsample_colors(points[keep], colors[keep], rule["voxel_m"])
+
+
 def fidelity(cloud: np.ndarray, samples: np.ndarray, fcfg: dict) -> dict:
     a = reg1.voxel_downsample(cloud, fcfg["downsample_m"])
     b = reg1.voxel_downsample(samples, fcfg["downsample_m"])
@@ -242,7 +269,7 @@ def run_one(
     cloud,
     normals,
     colors,
-    support_y: float,
+    roi: dict,
     cfg2: dict,
     cloud_dims: dict,
 ) -> dict:
@@ -252,7 +279,7 @@ def run_one(
     try:
         run_mesher(config["tool"]["colmap"], src, dst, depth, trim)
         verts, vcols, faces = read_mesh(dst)
-    except (subprocess.CalledProcessError, ValueError, OSError) as error:
+    except (subprocess.CalledProcessError, ValueError, KeyError, OSError) as error:
         out["error"] = str(error)
         out["outcome"] = "D"
         return out
@@ -264,10 +291,12 @@ def run_one(
     out["mesh_stats"] = mesh_stats(verts, faces)
     samples, scol = surface_samples(verts, vcols, faces)
     out["fidelity"] = fidelity(cloud, samples, config["fidelity"])
-    keep = (
-        samples[:, 1] - support_y >= cfg2["v1"]["robot"]["min_height_m"]
-    )  # same crop as the M12-02 cloud extraction
-    ex = v2.extract(samples[keep], scol[keep], cfg2)["dimensions"]
+    if not all(np.isfinite(v) for v in out["fidelity"].values()):
+        out["error"] = "non-finite fidelity"
+        out["outcome"] = "D"
+        return out
+    ep, ec = extraction_cloud(samples, scol, roi, cfg2, config["extraction_rule"])
+    ex = v2.extract(ep, ec, cfg2)["dimensions"]
     out["mesh_dims_mm"] = {
         k: (v["value_m"] * 1000.0 if v["available"] else v.get("reason"))
         for k, v in ex.items()
@@ -291,10 +320,13 @@ def run(config: dict, work: Path) -> dict:
         != config["tool"]["colmap_sha256"]
     ):
         raise ValueError("COLMAP binary differs from the pin")
-    cloud, normals, colors, support_y = load_cloud_with_normals("A", cfg2)
-    cloud_dims = common.load_json(ROOT / config["inputs"]["cloud_extraction"])[
-        "dimensions_mm"
-    ]
+    cloud, normals, colors, roi = load_cloud_with_normals("A", cfg2)
+    cp, cc = extraction_cloud(cloud, colors, roi, cfg2, config["extraction_rule"])
+    cloud_ex = v2.extract(cp, cc, cfg2)["dimensions"]
+    cloud_dims = {
+        k: ({**v, "value_mm": v["value_m"] * 1000.0} if v["available"] else v)
+        for k, v in cloud_ex.items()
+    }
     primary = run_one(
         config,
         config["poisson"]["depth"],
@@ -303,13 +335,17 @@ def run(config: dict, work: Path) -> dict:
         cloud,
         normals,
         colors,
-        support_y,
+        roi,
         cfg2,
         cloud_dims,
     )
     result = {
         "capture": "A",
         "input_points": len(cloud),
+        "cloud_dims_mm": {
+            k: (v["value_mm"] if v["available"] else v.get("reason"))
+            for k, v in cloud_dims.items()
+        },
         "primary": primary,
         "outcome": primary["outcome"],
     }
@@ -322,7 +358,7 @@ def run(config: dict, work: Path) -> dict:
             cloud,
             normals,
             colors,
-            support_y,
+            roi,
             cfg2,
             cloud_dims,
         )

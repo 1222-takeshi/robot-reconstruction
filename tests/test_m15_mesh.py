@@ -184,7 +184,14 @@ def test_run_with_fake_mesher(tmp_path, monkeypatch):
     normals = np.zeros_like(p)
     normals[:, 1] = 1.0
     monkeypatch.setattr(
-        m15, "load_cloud_with_normals", lambda label, cfg2: (p, normals, c, -9.0)
+        m15,
+        "load_cloud_with_normals",
+        lambda label, cfg2: (p, normals, c, {"support_y_m": -9.0}),
+    )
+    monkeypatch.setattr(
+        m15.common,
+        "roi_masks",
+        lambda pts, roi: (np.ones(len(pts), bool), np.ones(len(pts), bool)),
     )
     monkeypatch.setattr(
         m15.common,
@@ -205,3 +212,35 @@ def test_run_with_fake_mesher(tmp_path, monkeypatch):
     out = m15.run(CFG | {"sensitivity": CFG["sensitivity"][:1]}, tmp_path)
     assert out["outcome"] in set("ABCD") and out["primary"]["mesh_stats"]["faces"] > 0
     assert len(out["sensitivity_not_decisive"]) == 1
+
+
+def test_voxel_downsample_colors_rule():
+    pts = np.array([[0.0, 0, 0], [0.0004, 0, 0], [0.01, 0, 0]])
+    cols = np.array([[10, 10, 10], [30, 30, 30], [200, 0, 0]], np.uint8)
+    p, c = m15.voxel_downsample_colors(pts, cols, 0.001)
+    assert len(p) == 2 and (c[0] == 20).all() and (c[1] == [200, 0, 0]).all()
+
+
+def test_non_finite_fidelity_is_D(tmp_path, monkeypatch):
+    verts = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], float) * 0.1
+    faces = np.array([[0, 1, 2]] * 1200)
+
+    def fake(colmap, src, dst, depth, trim):
+        m15.write_mesh(dst, verts, np.zeros((3, 3), np.uint8), faces)
+
+    monkeypatch.setattr(m15, "run_mesher", fake)
+    monkeypatch.setattr(m15, "write_input_ply", lambda *a, **k: None)
+    monkeypatch.setattr(m15, "fidelity", lambda *a, **k: {"x": float("nan")})
+    out = m15.run_one(
+        CFG,
+        9,
+        7,
+        tmp_path,
+        verts,
+        verts,
+        np.zeros((3, 3), np.uint8),
+        {"support_y_m": 0.0},
+        {},
+        {},
+    )
+    assert out["outcome"] == "D" and out["error"] == "non-finite fidelity"
