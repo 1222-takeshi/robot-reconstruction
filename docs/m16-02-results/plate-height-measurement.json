@@ -1,0 +1,5 @@
+{
+ "source": "user, 2026-10-25, measured with a caliper/ruler from the plate top (flat, no component) down to the table, robot resting on its tires",
+ "floor_to_plate_top_readings_mm": [46.9, 46.6, 47.0],
+ "note": "plate top above the axle centre line = mean(readings) - tire_diameter/2 (tire diameter 67.18 mm from M12-01 D01); tire deflection under load (~0.5 mm) is an uncertainty"
+}
