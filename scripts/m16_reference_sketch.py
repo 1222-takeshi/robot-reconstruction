@@ -2,7 +2,7 @@
 """M16-02: measurement-based parametric reference sketch (DXF, mm) for the plate-top mount.
 
 Dimensions come from the caliper / ruler readings recorded in M12-01 and M12-02 (means of the raw
-readings); the only scan-derived value is the plate-top height above the axle, flagged as an estimate.
+readings); the plate-top height above the axle comes from the floor-to-plate-top readings minus the tire radius.
 Frame: origin at the axle midpoint, +X toward the longer plate end, Y along the axle, Z up.
 """
 
@@ -18,9 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 GT1 = ROOT / "docs" / "m12-01-results" / "ground-truth.json"
 GT2 = ROOT / "docs" / "m12-02-results" / "ground-truth.json"
-# Scan estimate of the plate-top height above the axle centre line (exploratory histogram peak of
-# plate-coloured Capture A points in the robot frame); not validated, measure it with a caliper.
-PLATE_TOP_ABOVE_AXLE_MM = 10.5
+HEIGHT = ROOT / "docs" / "m16-02-results" / "plate-height-measurement.json"
 SIDE_VIEW_OFFSET_Y_MM = -250.0  # the side view is drawn below the top view
 
 
@@ -29,7 +27,7 @@ def mean_readings(raw: dict, *keys: str) -> float:
     return float(np.mean(vals))
 
 
-def parameters(gt1: dict, gt2: dict) -> dict:
+def parameters(gt1: dict, gt2: dict, height: dict) -> dict:
     r1, r2 = gt1["raw_readings_mm"], gt2["raw_readings_mm"]
     tire_d = mean_readings(r1, "D01_left", "D01_right")
     tire_w = mean_readings(r1, "D02_left", "D02_right")
@@ -50,7 +48,7 @@ def parameters(gt1: dict, gt2: dict) -> dict:
         "hub_diameter_mm": hub_d, "hub_face_spacing_mm": hub_faces,
         "plate_length_measured_mm": plate_len, "plate_width_mm": plate_w,
         "plate_rear_x_mm": rear, "plate_front_x_mm": front, "plate_length_from_ends_mm": front - rear,
-        "plate_top_above_axle_mm": PLATE_TOP_ABOVE_AXLE_MM,
+        "plate_top_above_axle_mm": float(np.mean(height["floor_to_plate_top_readings_mm"])) - radius,
     }  # fmt: skip
 
 
@@ -170,7 +168,7 @@ class Dxf:
 
 
 def build(p: dict) -> Dxf:
-    d = Dxf({"PLATE": 5, "TIRES": 3, "HUBS": 2, "AXLE": 1, "TEXT": 7, "ESTIMATE": 6})
+    d = Dxf({"PLATE": 5, "TIRES": 3, "HUBS": 2, "AXLE": 1, "TEXT": 7, "PLATE_TOP": 6})
     r, w, half = (
         p["tire_diameter_mm"] / 2.0,
         p["tire_width_mm"],
@@ -197,20 +195,20 @@ def build(p: dict) -> Dxf:
         "TEXT",
         (p["plate_rear_x_mm"], p["overall_width_mm"] / 2 + 30),
         5.0,
-        "TOP VIEW (mm): +X long plate end, Y axle. Plate corner radii and holes are NOT modelled.",
+        "TOP VIEW (mm): +X long plate end, Y axle. Plate corner radii, holes and the wider front/rear parts of the plate are NOT modelled (99.3 mm is the narrow part at the wheels).",
     )
     # side view (X long, Z up) drawn below
     oy = SIDE_VIEW_OFFSET_Y_MM
     d.circle("TIRES", (0.0, oy), r)
     d.circle("HUBS", (0.0, oy), p["hub_diameter_mm"] / 2.0)
     z = p["plate_top_above_axle_mm"]
-    d.line("ESTIMATE", (p["plate_rear_x_mm"], oy + z), (p["plate_front_x_mm"], oy + z))
+    d.line("PLATE_TOP", (p["plate_rear_x_mm"], oy + z), (p["plate_front_x_mm"], oy + z))
     d.line("AXLE", (p["plate_rear_x_mm"] - 20, oy), (p["plate_front_x_mm"] + 20, oy))
     d.text(
         "TEXT",
         (p["plate_rear_x_mm"], oy - r - 15),
         5.0,
-        f"SIDE VIEW (mm): plate top {z:.1f} mm above the axle is a SCAN ESTIMATE (+-3 mm, unverified); measure it.",
+        f"SIDE VIEW (mm): plate top {z:.1f} mm above the axle (measured: floor to plate top minus tire radius, +-1 mm).",
     )
     return d
 
@@ -223,7 +221,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.out_dxf.exists() or args.out_json.exists():
             raise ValueError("output exists")
-        p = parameters(json.loads(GT1.read_text()), json.loads(GT2.read_text()))
+        p = parameters(
+            json.loads(GT1.read_text()),
+            json.loads(GT2.read_text()),
+            json.loads(HEIGHT.read_text()),
+        )
         args.out_dxf.write_text(build(p).dumps(), encoding="ascii")
         args.out_json.write_text(
             json.dumps(

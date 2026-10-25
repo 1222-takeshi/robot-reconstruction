@@ -9,7 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def params():
-    return sk.parameters(json.loads(sk.GT1.read_text()), json.loads(sk.GT2.read_text()))
+    return sk.parameters(
+        json.loads(sk.GT1.read_text()),
+        json.loads(sk.GT2.read_text()),
+        json.loads(sk.HEIGHT.read_text()),
+    )
 
 
 def parse_dxf(text: str) -> list[dict]:
@@ -78,7 +82,7 @@ def test_dxf_is_wellformed_in_mm_with_expected_entities(tmp_path):
     ]
     assert min(xs) < p["plate_rear_x_mm"] and max(xs) > p["plate_front_x_mm"]
     layers = {e[8] for e in ents}
-    assert {"PLATE", "TIRES", "HUBS", "AXLE", "TEXT", "ESTIMATE"} == layers
+    assert {"PLATE", "TIRES", "HUBS", "AXLE", "TEXT", "PLATE_TOP"} == layers
     data = json.loads(j.read_text())
     assert "consistency" in data and "parameters_mm" in data
 
@@ -93,4 +97,15 @@ def test_no_overwrite_and_hole_notice(tmp_path):
     assert not j.exists()
     d.unlink()
     assert sk.main(["--out-dxf", str(d), "--out-json", str(j)]) == 0
-    assert "NOT modelled" in d.read_text() and "SCAN ESTIMATE" in d.read_text()
+    assert (
+        "NOT modelled" in d.read_text()
+        and "measured: floor to plate top" in d.read_text()
+    )
+
+
+def test_plate_top_height_from_the_floor_readings():
+    p = params()
+    assert p["plate_top_above_axle_mm"] == pytest.approx(
+        46.833 - p["tire_diameter_mm"] / 2, abs=0.01
+    )
+    assert 12.5 < p["plate_top_above_axle_mm"] < 14.0

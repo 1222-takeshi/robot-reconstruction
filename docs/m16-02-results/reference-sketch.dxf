@@ -101,7 +101,7 @@ CONTINUOUS
 0
 LAYER
 2
-ESTIMATE
+PLATE_TOP
 70
 0
 62
@@ -353,7 +353,7 @@ TEXT
 40
 5.0000
 1
-TOP VIEW (mm): +X long plate end, Y axle. Plate corner radii and holes are NOT modelled.
+TOP VIEW (mm): +X long plate end, Y axle. Plate corner radii, holes and the wider front/rear parts of the plate are NOT modelled (99.3 mm is the narrow part at the wheels).
 0
 CIRCLE
 8
@@ -381,17 +381,17 @@ HUBS
 0
 LINE
 8
-ESTIMATE
+PLATE_TOP
 10
 -77.9250
 20
--239.5000
+-236.7583
 30
 0.0000
 11
 127.9250
 21
--239.5000
+-236.7583
 31
 0.0000
 0
@@ -423,7 +423,7 @@ TEXT
 40
 5.0000
 1
-SIDE VIEW (mm): plate top 10.5 mm above the axle is a SCAN ESTIMATE (+-3 mm, unverified); measure it.
+SIDE VIEW (mm): plate top 13.2 mm above the axle (measured: floor to plate top minus tire radius, +-1 mm).
 0
 ENDSEC
 0
