@@ -114,7 +114,6 @@ def temporal_continuity(database: Path, selection: Path) -> dict[str, object]:
                 "verified_inliers": rows if rows > 0 else None,
                 "geometric_configuration": config if rows > 0 else None,
             })
-        verified = [record["verified_inliers"] for record in records if record["verified_inliers"] is not None]
         records_by_offset[str(offset)] = records
     summaries = {}
     for offset, records in records_by_offset.items():
@@ -183,7 +182,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
     preserve_roots = [source.parent, args.global_result_dir.resolve()]
     if result.exists():
         raise ValueError(f"result directory already exists: {result}")
-    manifest = validate(session, selection)
+    validate(session, selection)
     started = time.perf_counter()
     source_hashes = {str(root): _tree_hashes(root) for root in preserve_roots}
     result.mkdir(parents=True)
