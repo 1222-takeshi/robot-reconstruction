@@ -41,7 +41,7 @@ for individual item state.
 | M13 | #154 | 用途レベルの決定 | Done（板の上のマウント設計用参照。L1のまま進める） |
 | M14 | #155 | A/Bの位置合わせと融合 | Done（M14-01/02 Outcome D。融合は用途上不要と判断して閉じた） |
 | M15 | #156 | メッシュ化（Gate5） | Done（M15-01 Outcome B。Capture A単独、下側は開いた形） |
-| M16 | #157 | Fusion 360出力と最終検証 | Backlog |
+| M16 | #157 | Fusion 360出力と最終検証 | In Progress（M16-01 間引きSTL Outcome A、M16-02 実測スケッチ完了。板の上マウント設計のBOM・配線案v0も準備済み。最終盲検の実測は人間の作業待ち） |
 
 Roadmap detail: [docs/roadmap.md](docs/roadmap.md).
 
