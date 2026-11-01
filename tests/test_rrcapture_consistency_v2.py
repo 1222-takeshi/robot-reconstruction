@@ -14,6 +14,7 @@ import random
 import subprocess
 import sys
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 import test_rrcapture_consistency as v1_tests
@@ -264,8 +265,8 @@ def test_classification_boundaries() -> None:
         width = height = 4
         fx = fy = 2.0
         cx = cy = 2.0
-        rotation = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
-        translation = [0.0, 0.0, 0.0]
+        rotation: ClassVar[list[list[float]]] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        translation: ClassVar[list[float]] = [0.0, 0.0, 0.0]
 
         def __init__(self, depth: float, confidence: int = 2) -> None:
             self.depth = [depth] * 16
