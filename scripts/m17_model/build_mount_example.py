@@ -291,9 +291,14 @@ def main():
     # area — vertex clusters alone could fake a patch from two
     # diagonally opposite corners touching the plane.
     bm.faces.ensure_lookup_table()
+    # A candidate face counts only if EVERY vertex lies in the
+    # seating plane: a centre+normal test would pass a tilted pad
+    # whose centre happens to sit at the plane height.
     bottom_faces = [f for f in bm.faces
                     if abs(f.calc_center_median().z / B["MM"]
-                           - PLATE_TOP_MM) < 1e-3 and f.normal.z < -0.99]
+                           - PLATE_TOP_MM) < 1e-3 and f.normal.z < -0.99
+                    and all(abs(v.co.z / B["MM"] - PLATE_TOP_MM) < 1e-3
+                            for v in f.verts)]
     bottom_set = set(bottom_faces)
     patches, patch_areas = [], []
     seen_faces = set()

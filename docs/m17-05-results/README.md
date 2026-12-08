@@ -152,8 +152,8 @@ section — consistent with the M16-02 photo notes.
 | mount/mount.stl | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
 | mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
 | mount/mount.mtl | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
-| mount/view_iso.png | 206,213 | `e88b41cdb20217528a0be65a8a33ef9ae5b2e3e3063147de6d7218b4d73bd80e` |
-| mount/view_top.png | 190,944 | `91964695d9daebf6838d70198e8997bbad5489c663d24ef03b69cbb862a6bdd9` |
+| mount/view_iso.png | 206,213 | `fc01cc5b67255c2e8e399aeadb03303f58be89ef01e860c1120214f0baef316a` |
+| mount/view_top.png | 190,944 | `fd2c48ad9fe532641f06c7bb4daa921e105bbc00a49bd7519fc9adb3265fa0d2` |
 
 (Geometry exports are byte-identical across regenerations; PNG
 renders are not byte-stable between runs, so the PNG sizes and
