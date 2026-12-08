@@ -110,6 +110,8 @@ BATTERY_BOX_Y_MM = 92.0        # [estimated] strapped across the axle line
 BATTERY_BOX_H_MM = 26.0        # [estimated] height above the plate top
 BATTERY_STRAP_X_MM = 10.0      # [estimated] tape strap band across the box
 STRAP_PROUD_MM = 0.5           # [estimated] strap shell stands proud of the box
+STRAP_EMBED_MM = 1.0           # [estimated] strap shell embeds into the box
+BOARD_COMPONENT_EMBED_MM = 0.5  # [estimated] component block embeds into the slab
 BOARD_X_MM = 21.0              # [estimated] Pico-class board, long axis along Y
 BOARD_Y_MM = 51.0              # [estimated]
 BOARD_THICKNESS_MM = 1.6       # [estimated] board slab
@@ -168,22 +170,39 @@ def finish(ob, provenance_note):
     return ob
 
 
+def reassign_material(ob, mat_index, predicate):
+    """Set material_index on polygons whose centre (mm) matches predicate."""
+    for f in ob.data.polygons:
+        c = f.center / B["MM"]
+        if predicate(c.x, c.y, c.z):
+            f.material_index = mat_index
+
+
 def build_battery_box():
     mat_body = B["material"]("Battery_Black", (0.02, 0.02, 0.02))
     mat_strap = B["material"]("Strap_Dark", (0.05, 0.05, 0.06))
     hx, hy = BATTERY_BOX_X_MM / 2, BATTERY_BOX_Y_MM / 2
     top = PLATE_TOP_MM + BATTERY_BOX_H_MM
     body = box_object("BatteryBox", -hx, hx, -hy, hy, PLATE_TOP_MM, top, mat_body)
-    s, p = BATTERY_STRAP_X_MM / 2, STRAP_PROUD_MM
-    # strap as an exposed shell (side + top panels), unioned with the body
-    for i, (x0, x1, y0, y1, z0, z1) in enumerate((
-            (-s, s, -hy - p, -hy + 1.0, PLATE_TOP_MM, top + p),
-            (-s, s, hy - 1.0, hy + p, PLATE_TOP_MM, top + p),
-            (-s, s, -hy - p, hy + p, top - 1.0, top + p))):
-        panel = box_object(f"_strap{i}", x0, x1, y0, y1, z0, z1, mat_strap)
-        union_into(body, panel)
+    body.data.materials.append(mat_strap)
+    s, p, e = BATTERY_STRAP_X_MM / 2, STRAP_PROUD_MM, STRAP_EMBED_MM
+    # The strap is a single channel-profile prism (an inverted U in the
+    # Y-Z plane) extruded along X and unioned with the body: one piece,
+    # no panel junctions, no sliver edges. Its walls embed STRAP_EMBED_MM
+    # into the body and stand STRAP_PROUD_MM proud of it.
+    yo, yi = hy + p, hy - e
+    zo, zi = top + p, top - e
+    profile = [(-yo, PLATE_TOP_MM), (-yo, zo), (yo, zo), (yo, PLATE_TOP_MM),
+               (yi, PLATE_TOP_MM), (yi, zi), (-yi, zi), (-yi, PLATE_TOP_MM)]
+    bm = bmesh.new()
+    B["add_prism"](bm, profile, -s, s, lambda y, z, x: (x, y, z))
+    strap = B["make_object"]("_strap", bm, [mat_strap])
+    union_into(body, strap)
+    reassign_material(body, 1, lambda x, y, z: abs(x) <= s + 0.01 and
+                      (abs(y) >= yi - 0.01 or z >= zi - 0.01))
     return finish(body, "box + tape strap across the axle line "
-                        "(M16-02 photo note); strap unioned as exposed shell")
+                        "(M16-02 photo note); strap unioned as one "
+                        "channel-profile shell")
 
 
 def build_control_board():
@@ -194,11 +213,16 @@ def build_control_board():
     board = box_object("ControlBoard", cx - BOARD_X_MM / 2, cx + BOARD_X_MM / 2,
                        cy - BOARD_Y_MM / 2, cy + BOARD_Y_MM / 2,
                        PLATE_TOP_MM, slab_top, mat_board)
-    comp = box_object("_comp", cx - BOARD_COMPONENT_X_MM / 2,
-                      cx + BOARD_COMPONENT_X_MM / 2,
-                      cy + BOARD_COMPONENT_Y0_MM, cy + BOARD_COMPONENT_Y1_MM,
-                      slab_top - 0.5, slab_top + BOARD_COMPONENT_H_MM, mat_comp)
+    board.data.materials.append(mat_comp)
+    x0, x1 = cx - BOARD_COMPONENT_X_MM / 2, cx + BOARD_COMPONENT_X_MM / 2
+    y0, y1 = cy + BOARD_COMPONENT_Y0_MM, cy + BOARD_COMPONENT_Y1_MM
+    comp = box_object("_comp", x0, x1, y0, y1,
+                      slab_top - BOARD_COMPONENT_EMBED_MM,
+                      slab_top + BOARD_COMPONENT_H_MM, mat_comp)
     union_into(board, comp)
+    reassign_material(board, 1, lambda x, y, z: z >= slab_top - 0.01 and
+                      x0 - 0.01 <= x <= x1 + 0.01 and
+                      y0 - 0.01 <= y <= y1 + 0.01)
     return finish(board, "Pico-class board on the plate top "
                          "(M16-02 photo note); components unioned with the slab")
 
@@ -286,7 +310,10 @@ def rect_inside_polygon(rect, poly):
     inside the simple polygon: all corners inside, no polygon vertex
     strictly inside the rectangle, and no boundary crossings. (Corner
     tests alone are not sufficient on this plate: a rectangle can
-    straddle the tire cutout step with all four corners inside.)"""
+    straddle the tire cutout step with all four corners inside.)
+    The test is strict: boundary contact — a corner or edge lying on
+    the polygon boundary, including tangency — counts as outside.
+    That conservatism is intended for seating patches."""
     x0, x1, y0, y1 = rect
     corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     if not all(point_in_polygon(x, y, poly) for x, y in corners):

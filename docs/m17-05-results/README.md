@@ -27,12 +27,16 @@ end.
 
 ## Equipment modelled (all [estimated])
 
-Positions are anchored to measured references only: the plate
-outline, the plate top plane (+13.2 mm above the axle centre,
-[measured]) and the axle line. Sizes and positions are estimated
-from the frozen photographs (IMG_2382 / IMG_2384, M16-02 record:
-Pico board, orange connector, battery box strapped across the axle
-line). Bounds below are measured back from the built geometry (mm).
+Positions are anchored to the plate top plane (+13.2 mm above the
+axle centre, [measured]), the axle line, and the plate outline —
+whose own provenance is mixed (measured length and narrow width;
+[estimated] end sections and corner geometry, as tagged in the
+base model); the under-plate items additionally use the
+[provisional] plate bottom plane and the [derived] floor plane,
+flagged below. Sizes and positions are estimated from the frozen
+photographs (IMG_2382 / IMG_2384, M16-02 record: Pico board,
+orange connector, battery box strapped across the axle line).
+Bounds below are measured back from the built geometry (mm).
 
 | Object | Bounds X | Bounds Y | Bounds Z | Basis |
 | --- | --- | --- | --- | --- |
@@ -98,7 +102,7 @@ including its strap):
 | Check | Result |
 | --- | --- |
 | Feet bottom on the plate top plane | 13.2 mm (pass, within 1e-6 mm tolerance) |
-| Foot footprint inside the plate outline | pass (full containment test, as for the equipment) |
+| Seating patches extracted from the finished mesh | 2 patches, bounds matching the design footprints, each inside the plate outline (full containment test, as for the equipment); the unioned solid is a single connected component |
 | Feet max \|y\| | 38.0 mm — inside even the measured narrow plate width (±49.65 mm), so the footprint does not depend on the [estimated] wider front section |
 | Frame max \|y\| | 45.0 mm (airborne overhang, no plate interface) |
 | Clearance to BatteryBox [estimated] | 18.0 mm (frame rear edge; the feet themselves are 28.0 mm ahead of the box in X) |
@@ -139,20 +143,21 @@ section — consistent with the M16-02 photo notes.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| full/model_top.stl | 309,784 | `209e6e7813af702c10855e831434b972f73907811c5db38c498d4e82a2e26ad4` |
-| full/model_top.obj | 241,214 | `b600c846d62685798eba775b78dc51a571487a87fbbfb3aeba890cf6e54a548a` |
-| full/model_top.mtl | 1,716 | `50e39d5403116f439ec36c974867564d81138c9980df4b57707b3e248ee5cc6e` |
-| full/view_iso.png | 216,698 | `3ccb6f8e4eaf4069aa6abdd692e8ae0c31ee86779e67640dffe2aeb6a6e8cf80` |
-| full/view_top.png | 219,335 | `c8a4668118eb7b047f19e4594ecf70c7447044d860f71e8658882dedeea1b2f1` |
-| full/view_side.png | 176,047 | `1561784c46428d6265c4d1f419474a99706e80de677c867fbb24bf5fd211c989` |
+| full/model_top.stl | 307,784 | `c9b9ba709f4375a3c8a99393a25380ea63346240ccd69bf1996cc2238e0431f0` |
+| full/model_top.obj | 239,948 | `c371428f4f8c5e1f1e02e9663e4ca0f062cc52cf01ddc530006a384afd7858dd` |
+| full/model_top.mtl | 2,089 | `b6e86c988b7fdee382e2c02b7b8130ee5025a94414a0b1c1dc75bfbd15dfdf46` |
+| full/view_iso.png | 217,196 | `334742fb7cdd4e72f4acf07f09824fdaafb92f9c71c929c6ba82aa422c65dc9a` |
+| full/view_top.png | 220,794 | `ac8dd3c31bad0fbf899163789094258ef7762b45be949c5409c9da84446dc289` |
+| full/view_side.png | 176,149 | `62e745b688213135a9a65a664d08fdfa82c280d7013f91256b1b2d962f0d4250` |
 | mount/mount.stl | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
 | mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
 | mount/mount.mtl | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
-| mount/view_iso.png | 206,213 | `d6c9d5a78572063ec19f7ad84cad555e92b0ff57222773a918a7bb44d2aaf1ff` |
-| mount/view_top.png | 190,944 | `7eb8e045ac5d7e4234acb369aa555539ba767a9999721bcde0162e429f37d1de` |
+| mount/view_iso.png | 206,213 | `de2023e219e288a7ffeb245cab0b02d8dec451596a870b398403d16148a269a8` |
+| mount/view_top.png | 190,944 | `4b0c67d7fe1016cb2474716e365428ec0a11dd61c4c557d6706fb612952d9789` |
 
-(PNG renders are not byte-stable between runs; geometry exports
-are. The mount PNG sizes are therefore not recorded.)
+(Geometry exports are byte-identical across regenerations; PNG
+renders are not byte-stable between runs, so the PNG sizes and
+hashes above are those of this generation.)
 
 ## Verify before printing — [estimated] interface dimensions
 

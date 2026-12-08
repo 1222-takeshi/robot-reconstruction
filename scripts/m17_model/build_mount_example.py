@@ -203,7 +203,10 @@ def rect_inside_polygon(rect, poly):
     inside the simple polygon: all corners inside, no polygon vertex
     strictly inside the rectangle, and no boundary crossings. (Corner
     tests alone are not sufficient on this plate: a rectangle can
-    straddle the tire cutout step with all four corners inside.)"""
+    straddle the tire cutout step with all four corners inside.)
+    The test is strict: boundary contact — a corner or edge lying on
+    the polygon boundary, including tangency — counts as outside.
+    That conservatism is intended for seating patches."""
     x0, x1, y0, y1 = rect
     corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     if not all(point_in_polygon(x, y, poly) for x, y in corners):
@@ -260,12 +263,40 @@ def main():
     mount = build_mount()
     bpy.context.view_layer.update()
 
-    # watertightness of the unioned solid (printable-shell requirement)
+    # watertightness and connectivity of the unioned solid
+    # (printable-shell requirement), and the seating patches extracted
+    # from the finished mesh — not from the design parameters — so a
+    # missing or raised foot cannot pass silently.
     bm = bmesh.new()
     bm.from_mesh(mount.data)
     nonmanifold = sum(1 for e in bm.edges if len(e.link_faces) != 2)
     volume_mm3 = bm.calc_volume() / (B["MM"] ** 3)
+    bm.verts.ensure_lookup_table()
+    seen, components = set(), 0
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        components += 1
+        stack = [v]
+        seen.add(v.index)
+        while stack:
+            cur = stack.pop()
+            for e in cur.link_edges:
+                o = e.other_vert(cur)
+                if o.index not in seen:
+                    seen.add(o.index)
+                    stack.append(o)
+    bottom_pts = [(v.co.x / B["MM"], v.co.y / B["MM"]) for v in bm.verts
+                  if abs(v.co.z / B["MM"] - PLATE_TOP_MM) < 1e-3]
     bm.free()
+    patches = []
+    for cluster in ([p for p in bottom_pts if p[1] > 0],
+                    [p for p in bottom_pts if p[1] < 0]):
+        if cluster:
+            patches.append((min(p[0] for p in cluster),
+                            max(p[0] for p in cluster),
+                            min(p[1] for p in cluster),
+                            max(p[1] for p in cluster)))
 
     outline = B["plate_outline"](B["PLATE_LENGTH_MM"], B["TIRE_DIAMETER_MM"])
     pts = B["world_verts"](mount)
@@ -283,8 +314,17 @@ def main():
         "feet_on_plate_top_plane": abs(lo[2] - PLATE_TOP_MM) < 1e-6,
         "bottom_face_points_inside_plate":
             all(point_in_polygon(x, y, outline) for x, y in bottom),
-        "footprint_inside_plate":
+        "design_footprint_inside_plate":
             all(rect_inside_polygon(r, outline) for r in feet_rects),
+        "seating_patches_from_mesh": [
+            {"bounds_mm": [round(v, 3) for v in r],
+             "inside_plate": rect_inside_polygon(r, outline)}
+            for r in patches],
+        "both_feet_seated_from_mesh":
+            len(patches) == 2 and
+            all(rect_inside_polygon(r, outline) for r in patches) and
+            all(any(all(abs(r[k] - d[k]) < 0.05 for k in range(4))
+                    for d in feet_rects) for r in patches),
         "feet_max_abs_y_mm":
             round(max(abs(y) for _, y in bottom), 3) if bottom else None,
         "frame_underside_mm":
@@ -304,8 +344,11 @@ def main():
                       "max": [round(v, 3) for v in hi]},
         "volume_mm3": round(volume_mm3, 1),
         "nonmanifold_edges": nonmanifold,
+        "connected_components": components,
     }}
     assert nonmanifold == 0, nonmanifold
+    assert components == 1, components
+    assert fit["both_feet_seated_from_mesh"], fit["seating_patches_from_mesh"]
 
     obj_path = os.path.join(out, "mount.obj")
     bpy.ops.wm.obj_export(filepath=obj_path, forward_axis="Y", up_axis="Z",
