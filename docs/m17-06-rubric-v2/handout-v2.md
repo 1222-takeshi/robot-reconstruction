@@ -140,5 +140,12 @@ side section (X-Z plane), not to scale
   - OBJ must contain a separate `o` record per part, named
     `BasePlate`, `Tire_Left`, `Tire_Right`, `Axle`. A single merged
     mesh, or group-only (`g`) records, fail the part-completeness gate.
+  - **Blender export warning:** `bpy.ops.wm.obj_export` defaults
+    (forward −Z, up Y) rotate the frame on export, writing the axle
+    along −Z instead of Y. Export with `forward_axis='Y'` and
+    `up_axis='Z'` so the OBJ keeps the pack frame, and verify before
+    finishing: the vertex span along OBJ Y must be the overall width
+    (about 151.8 mm after the metre conversion), and the tire centres
+    must differ only along Y.
   - STL and the standard renders are produced alongside the OBJ, as in
     round 1.

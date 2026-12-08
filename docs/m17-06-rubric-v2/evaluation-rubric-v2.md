@@ -22,7 +22,7 @@ handout tables.
 | F3 | Hub diameter definition pinned in handout v2; hub becomes an input dimension in round 2 | All 9 runs modelled the centre boss (10.0–18.5 mm) against the measured 52.0 mm, because the v1 handout never said which feature "hub diameter" denotes. The M12-02 record defines it as the outer diameter of the yellow hub disc (see handout v2 for the record, its limits, and the v2 identification convention) |
 | P1 | Plate-top relation given explicitly in handout v2; plate anchored by its top face | 8 of 9 runs missed `plate_top_above_axle` (analysis below) |
 | E1 | OBJ export requirements are explicit gate items (new gate 6) | Round 1: three runs exported the OBJ at millimetre scale while the checker assumed metres; one run (L2) had no `o` records, collapsing part completeness and making coaxiality unevaluable from its OBJ |
-| B1 | Round 2 has **no blind dimensions**; the round-1 blind set becomes consistency checks | All three round-1 blind values are now public (below) |
+| B1 | Round 2 has **no blind dimensions**; two round-1 blind values become input dimensions and the third becomes a consistency check | All three round-1 blind values are now public (below) |
 
 ## Deterministic gate v2 (per run, evaluated before weighted scoring)
 
@@ -62,12 +62,18 @@ Sub-checks 1, 3 (input set), 4 and 5a/5b are as in v1 unless stated.
    programmatically from the produced model in the pack's coordinate
    frame and units (mm), lies within the composite band
    max(±0.5 mm, ±2%) of its reference value. A missing or
-   unextractable dimension is a miss. The three consistency checks
-   (section B1) are reported alongside but are not separate gate
-   dimensions beyond what the input table already implies.
-4. **Valid geometry.** *(Unchanged.)* Watertight/manifold solids,
-   positive volume, no self-intersections, no degenerate faces for
-   every part.
+   unextractable dimension is a miss. The one consistency check
+   (tire centre spacing, section B1) is extracted and reported
+   alongside, but it is **not** a gate dimension: it is implied by the
+   overall-width and tire-width inputs, and gating on it separately
+   could fail a model whose gated dimensions all pass, because its
+   band is narrower than the combination of theirs. The same applies
+   inside gate 2, where its shifts are reported but not gated.
+4. **Valid geometry.** Watertight/manifold solids, positive volume
+   and no degenerate faces for every part. (The v1 text also listed
+   "no self-intersections", but the tooling has never checked
+   self-intersection — in v1 or here; v2 states what is actually
+   checked rather than inheriting the claim.)
 5. **Part completeness and assembly.** *(5a/5b unchanged; 5c fixed.)*
    - 5a: the three named parts are present as separate objects
      (plate x1, tire x2, axle x1) — see also gate 6.
@@ -179,7 +185,7 @@ consistency checks; there is no blind set to report.
 ## Appendix A. Re-analysis of round 1 under the corrected scorer (not a re-score)
 
 The round-1 run artefacts on DGX (`~/m17poc/arm{C,G,L}/run{1,2,3}`)
-were re-scored with the corrected v2 scorer
+were re-analysed with the corrected v2 scorer
 (`scripts/m17_scorer/`, same run scripts, same reference values) on
 2026-12-08. This is a re-analysis only: the recorded round-1 gate
 results and the no-adoption decision are unchanged.
