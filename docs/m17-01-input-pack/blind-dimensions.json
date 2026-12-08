@@ -1,6 +1,7 @@
 {
   "purpose": "Scorer-only blind dimensions for the M17 PoC (Issue #184). Do not provide this file, or its values, to a modelling arm. Reveal to scorers only after all PoC runs finish.",
   "source": "docs/m16-02-results/reference-sketch.json (parameters_mm) and docs/m16-02-results/README.md",
+  "input_table_provenance": "Every value in the modelling-input dimension table of README.md comes from the same source: tire diameter/width, overall width and plate width from M12-01 (D01/D02/D03/D05); plate length and plate end-to-tire from M12-02 (E02/E03/E04); hub face spacing from M12-02 E08.",
   "unit": "mm",
   "dimensions": [
     {
@@ -19,7 +20,7 @@
       "name": "tire_centre_spacing_mm",
       "value_mm": 127.2,
       "provenance": "measured",
-      "source_ref": "M12-01 D03 - D02 (overall width minus tire width), the value used as tire_centre_spacing_mm in reference-sketch.json; direct reading D08 was 128.7, a -1.5 mm consistency difference within the 1 mm ruler granularity"
+      "source_ref": "M12-01 D03 - D02 (overall width minus tire width), the value used as tire_centre_spacing_mm in reference-sketch.json; direct reading D08 was 128.7, a -1.5 mm consistency difference that M16-02 describes as comparable to the measurement uncertainty (the ruler granularity is 1 mm). Because this value is derivable from two modelling inputs, it is scored as a consistency check, not as an independent blind dimension"
     }
   ]
 }

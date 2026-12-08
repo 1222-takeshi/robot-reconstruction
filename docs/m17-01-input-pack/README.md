@@ -39,10 +39,10 @@ and unrecompressed.
 
 ## Dimension table (modelling input)
 
-All values in mm. Source: `docs/m16-02-results/reference-sketch.json`
-and `docs/m16-02-results/README.md` (measurements from M12-01 / M12-02
-and the 2026-10-25 plate-height measurement). Provenance tags:
-`measured` / `spec` / `image-estimated` / `unknown`.
+All values in mm. Provenance tags: `measured` / `spec` /
+`image-estimated` / `unknown`. The full source reference for every
+value is recorded in the scorer-only file (`blind-dimensions.json`)
+and is deliberately not cited in this modelling-facing document.
 
 | Dimension | Value (mm) | Provenance |
 | --- | ---: | --- |
@@ -64,6 +64,17 @@ directory, which is a scorer-only file: it must not be given to a
 modelling arm, and its values must not be quoted in modelling inputs,
 prompts, or run logs. No new physical measurement is taken for this pack.
 
+Operational rule: a modelling arm receives only the tables in this
+README, as a standalone handout with the withheld values redacted.
+The repository itself — including the M16-02 source files and
+`blind-dimensions.json` — is not part of the arm's workspace.
+
+Note on independence: tire centre spacing is arithmetically derivable
+from overall width and tire width, both of which are modelling inputs.
+It is therefore scored as a consistency check on the assembled
+geometry, not as a fully independent blind dimension. Hub diameter
+and plate-top height are the independent blind dimensions.
+
 ## Unknown and image-estimated items
 
 | Item | Provenance | Rule |
@@ -72,6 +83,11 @@ prompts, or run logs. No new physical measurement is taken for this pack.
 | Plate corner radius; wider front/rear plate sections (about 110 mm wide in photos) | image-estimated | Visual cue only, never a dimensional constraint |
 | Front 2x2 screw-head pitch (about 28 x 20 mm in photos) | image-estimated | Mating dimensions are fixed only from measured values (project rule since M13) |
 | Motor, gearbox and caster geometry | unknown | Out of PoC scope except as spatial context |
+
+The image-estimated approximations above are recorded observations
+from the M16-02 photo review. They are not part of the dimension
+table, must not be used as constraints, and are excluded from the
+scoring targets in the rubric.
 
 ## Coordinates and units
 

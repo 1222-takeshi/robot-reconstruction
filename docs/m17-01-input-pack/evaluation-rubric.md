@@ -15,9 +15,12 @@ apply to them as to the input table.
 - An arm is one model or pipeline. Each arm runs the full flow
   (part understanding, script generation, execution, render review,
   repair) independently, **3 runs** per arm.
-- A failed run counts as a failure with weighted score 0. No silent
-  re-runs: a replacement run is a new, additional run and both are
-  reported. Repairs inside a run are logged and counted.
+- A failed run counts as a failure with weighted score 0 and occupies
+  one of the arm's 3 run slots; failed runs are never replaced. The
+  only attempts that do not consume a slot are those aborted by a
+  verified environment fault (tool crash, outage), which are logged,
+  excluded from scoring and from all cost figures, and re-scheduled.
+  Repairs inside a run are logged and counted.
 - Human intervention during a run is logged and counted. A run in which
   a human edited the script or the model is recorded as an *assisted*
   pass/fail, separately from autonomous results, and does not count as
@@ -34,10 +37,14 @@ apply to them as to the input table.
 A run passes the gate only if **all** of the following hold:
 
 1. The generation script reruns cleanly from scratch (no manual steps).
-2. Regeneration under perturbation: with the two pre-registered
-   parameter changes (plate length +10 mm; tire diameter +4 mm), the
-   script rebuilds cleanly and the programmatically extracted geometry
-   shifts by the expected delta within the composite band below.
+2. Regeneration under perturbation: the two pre-registered parameter
+   changes (plate length +10 mm; tire diameter +4 mm) are applied one
+   at a time, each starting from the base parameter table. For each
+   perturbation the script must rebuild cleanly; the extracted value
+   of the perturbed dimension must shift by the expected delta within
+   max(±0.5 mm, ±2% of the delta); every other extracted dimension
+   must stay within the composite band of its base reference; and
+   gate checks 4 and 5 must still pass on the perturbed model.
 3. Critical dimensions: every dimension in the input table and the
    blind set, extracted programmatically from the produced model in
    the pack's coordinate frame and units (mm), lies within the
@@ -70,14 +77,17 @@ score over all 3 runs (failures as 0).
 1. An arm is *acceptable* only if it passes the deterministic gate in
    at least **2 of 3** runs (autonomous passes only).
 2. Among acceptable arms, a quality floor applies first: median
-   weighted score of gate-passing runs must be at least 60.
+   weighted score of gate-passing runs must be at least 60. The floor
+   applies to hybrid pipelines as well.
 3. Among acceptable arms above the floor, adopt the one with the
    lowest **cost per accepted model**, defined as the total cost of
-   all 3 runs (including failed runs) divided by the number of
-   gate-passing models.
+   the 3 scored runs (including failed runs; environment-fault
+   attempts excluded) divided by the number of gate-passing models.
 4. A hybrid pipeline is adopted instead if it is itself acceptable
-   under rule 1, and its median weighted score exceeds every single
-   arm's by at least 5 points, with no regression against the best
-   single arm on dimensional accuracy or editability.
-5. If no arm is acceptable, that outcome is recorded as the PoC result;
-   the rubric is not loosened retroactively.
+   under rule 1 and above the floor under rule 2, and its median
+   weighted score exceeds every single arm's by at least 5 points,
+   with no regression against the best single arm on dimensional
+   accuracy or editability.
+5. If no arm is acceptable, or no acceptable arm reaches the floor,
+   the outcome is recorded as "no adoption" and is itself the PoC
+   result; the rubric is not loosened retroactively.
