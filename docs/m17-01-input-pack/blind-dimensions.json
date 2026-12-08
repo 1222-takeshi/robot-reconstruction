@@ -1,0 +1,25 @@
+{
+  "purpose": "Scorer-only blind dimensions for the M17 PoC (Issue #184). Do not provide this file, or its values, to a modelling arm. Reveal to scorers only after all PoC runs finish.",
+  "source": "docs/m16-02-results/reference-sketch.json (parameters_mm) and docs/m16-02-results/README.md",
+  "unit": "mm",
+  "dimensions": [
+    {
+      "name": "hub_diameter_mm",
+      "value_mm": 52.0,
+      "provenance": "measured",
+      "source_ref": "M12-02 E05"
+    },
+    {
+      "name": "plate_top_above_axle_mm",
+      "value_mm": 13.2,
+      "provenance": "measured",
+      "source_ref": "2026-10-25 plate-height measurement (docs/m16-02-results/plate-height-measurement.json); floor-to-plate-top 46.8 minus tire radius 33.6; stated uncertainty about +/-1 mm including tire deflection"
+    },
+    {
+      "name": "tire_centre_spacing_mm",
+      "value_mm": 127.2,
+      "provenance": "measured",
+      "source_ref": "M12-01 D03 - D02 (overall width minus tire width), the value used as tire_centre_spacing_mm in reference-sketch.json; direct reading D08 was 128.7, a -1.5 mm consistency difference within the 1 mm ruler granularity"
+    }
+  ]
+}
