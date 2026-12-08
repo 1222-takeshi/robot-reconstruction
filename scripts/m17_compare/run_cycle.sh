@@ -12,10 +12,11 @@ set -euo pipefail
 PKG=$(readlink -f "$1")
 REPO=$(readlink -f "$2")
 OUT=${3:-$HOME/m17compare/cycle}
+mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 PY=${M17COMPARE_PY:-$HOME/m17compare/venv/bin/python}
 BLENDER=${M17COMPARE_BLENDER:-$HOME/rr185-run/run-blender.sh}
 CMP="$REPO/scripts/m17_compare"
-mkdir -p "$OUT"
 cd "$REPO"
 
 "$PY" "$CMP/list_frames.py" --package "$PKG" --repo-root "$REPO" \
@@ -25,7 +26,8 @@ cd "$REPO"
     --selection "$OUT/selection.json" \
     --base-script "$REPO/scripts/m17_model/build_robot_base.py" \
     --out-dir "$OUT"
-for idx in $("$PY" -c "import json; print(' '.join(str(v['frame_index']) for v in json.load(open('$OUT/selection.json'))['selected']))"); do
+for idx in $("$PY" -c 'import json, sys
+print(" ".join(str(v["frame_index"]) for v in json.load(open(sys.argv[1]))["selected"]))' "$OUT/selection.json"); do
     "$PY" "$CMP/photo_mask.py" --package "$PKG" --frame "$idx" \
         --alignment "$REPO/docs/m16-01-results/result.json" \
         --bbox "$OUT/bbox.json" --out-dir "$OUT"

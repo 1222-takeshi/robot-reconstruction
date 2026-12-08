@@ -29,7 +29,6 @@ CANDIDATE_RULES = {
     "distance_m": [0.20, 0.70],
     "elevation_deg": [5.0, 70.0],
     "look_angle_deg_max": 25.0,
-    "min_pairwise_azimuth_sep_deg": 60.0,
 }
 
 
@@ -100,6 +99,8 @@ def main():
         result.update({
             "candidate_rules": CANDIDATE_RULES,
             "candidates": len(cands),
+            "achieved_min_azimuth_sep_deg": round(
+                cl.min_azimuth_separation(chosen), 2),
             "selected": chosen,
         })
         print(f"{len(described)} frames, {len(cands)} candidates, "

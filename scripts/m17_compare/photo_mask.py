@@ -68,8 +68,8 @@ def build_mask(package, rec, align, bbox, margin_mm):
         p_robot = al.world_to_robot(p_world, align)
         if all(lo[i] <= p_robot[i] <= hi[i] for i in range(3)):
             mask[v, u] = True
-    return mask, {"valid_depth_px": int(valid.sum()),
-                  "robot_px": int(mask.sum())}
+    return mask, valid, {"valid_depth_px": int(valid.sum()),
+                         "robot_px": int(mask.sum())}
 
 
 def main():
@@ -86,10 +86,12 @@ def main():
     with open(args.bbox) as f:
         bbox = json.load(f)
     rec = frame_record(args.package, args.frame)
-    mask, stats = build_mask(args.package, rec, align, bbox, args.margin_mm)
+    mask, valid, stats = build_mask(args.package, rec, align, bbox,
+                                    args.margin_mm)
     os.makedirs(args.out_dir, exist_ok=True)
     stem = f"frame_{args.frame:06d}"
     np.save(os.path.join(args.out_dir, f"{stem}_photo_mask.npy"), mask)
+    np.save(os.path.join(args.out_dir, f"{stem}_valid_mask.npy"), valid)
     Image.fromarray((mask * 255).astype(np.uint8)).save(
         os.path.join(args.out_dir, f"{stem}_photo_mask.png"))
     photo = Image.open(os.path.join(args.package, rec["rgb"]["path"]))

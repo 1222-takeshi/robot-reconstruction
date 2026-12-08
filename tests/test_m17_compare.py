@@ -31,16 +31,42 @@ class AlignmentTests(unittest.TestCase):
         align = load_alignment()
         self.assertGreater(align["axes_world"][2][1], 0.99)
 
-    def test_camera_pose_uses_translation_column(self):
+    def test_camera_pose_rotation_transpose_sensitive(self):
+        # A frame whose world rotation is the transpose of the
+        # alignment axes must come out as the identity rotation in
+        # the robot frame (A @ A^T = I); a transposed implementation
+        # fails this.
         align = load_alignment()
+        axes = align["axes_world"]
+        rot_world = [[axes[j][i] for j in range(3)] for i in range(3)]
+        origin = al.robot_to_world((0.1, 0.2, 0.3), align)
         frame = {"camera_transform": [
-            [1, 0, 0, origin] if False else [1, 0, 0, align["origin_world_m"][0]],
-            [0, 1, 0, align["origin_world_m"][1]],
-            [0, 0, 1, align["origin_world_m"][2]],
+            rot_world[0] + [origin[0]],
+            rot_world[1] + [origin[1]],
+            rot_world[2] + [origin[2]],
             [0, 0, 0, 1]]}
-        pos, _ = al.camera_pose_robot(frame, align)
-        for v in pos:
-            self.assertAlmostEqual(v, 0.0, places=9)
+        pos, rot = al.camera_pose_robot(frame, align)
+        for got, want in zip(pos, (0.1, 0.2, 0.3)):
+            self.assertAlmostEqual(got, want, places=9)
+        for i in range(3):
+            for j in range(3):
+                self.assertAlmostEqual(rot[i][j], 1.0 if i == j else 0.0,
+                                       places=9)
+    def test_alignment_rejects_reflection(self):
+        import json as _json
+        import os
+        import tempfile
+        bad = {"frame": {"origin_world_m": [0, 0, 0],
+                         "axes_world": [[1, 0, 0], [0, 1, 0], [0, 0, -1]]}}
+        with tempfile.NamedTemporaryFile("w", suffix=".json",
+                                         delete=False) as f:
+            _json.dump(bad, f)
+            path = f.name
+        try:
+            with self.assertRaises(ValueError):
+                al.load_alignment(path)
+        finally:
+            os.unlink(path)
 
     def test_unproject_centre_and_scale(self):
         p = al.unproject_depth_pixel(10, 20, 0.5, 100.0, 100.0, 10.5, 20.5)
@@ -48,6 +74,18 @@ class AlignmentTests(unittest.TestCase):
         (fx, cx), (fy, cy) = al.scale_intrinsics(
             [[100, 0, 50], [0, 100, 40], [0, 0, 1]], (200, 160), (100, 80))
         self.assertEqual((fx, cx, fy, cy), (50.0, 25.0, 50.0, 20.0))
+
+    def test_unproject_offcentre_signs(self):
+        # x = (30.5-10.5)/100*0.5 = +0.1; image y down flips sign:
+        # y_cam = -((10.5-20.5)/200*0.5) = +0.025
+        p = al.unproject_depth_pixel(30, 10, 0.5, 100.0, 200.0, 10.5, 20.5)
+        self.assertAlmostEqual(p[0], 0.1, places=12)
+        self.assertAlmostEqual(p[1], 0.025, places=12)
+        self.assertAlmostEqual(p[2], -0.5, places=12)
+
+    def test_pixel_aspect_ratio(self):
+        self.assertEqual(cl.pixel_aspect_ratio(100.0, 100.0), 1.0)
+        self.assertAlmostEqual(cl.pixel_aspect_ratio(100.0, 80.0), 1.25)
 
 
 class SelectionTests(unittest.TestCase):
@@ -64,6 +102,11 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(cl.sector_label(-90), "right")
         self.assertEqual(cl.sector_label(180), "rear")
         self.assertEqual(cl.sector_label(-60), "front-right")
+
+    def test_min_azimuth_separation(self):
+        views = [{"azimuth_deg": 0.0}, {"azimuth_deg": 100.0},
+                 {"azimuth_deg": -120.0}]
+        self.assertAlmostEqual(cl.min_azimuth_separation(views), 100.0)
 
     def test_select_views_deterministic_and_separated(self):
         a = cl.select_views(self.candidates(), 3)

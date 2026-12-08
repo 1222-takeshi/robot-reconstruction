@@ -33,9 +33,21 @@ def load_alignment(path):
     axes = tuple(tuple(float(v) for v in row) for row in frame["axes_world"])
     if len(origin) != 3 or len(axes) != 3 or any(len(r) != 3 for r in axes):
         raise ValueError("alignment frame must be 3D")
+    flat = list(origin) + [v for row in axes for v in row]
+    if not all(math.isfinite(v) for v in flat):
+        raise ValueError("alignment values must be finite")
     for row in axes:
         if abs(math.sqrt(sum(v * v for v in row)) - 1.0) > 1e-6:
             raise ValueError("alignment axes must be unit vectors")
+    for i in range(3):
+        for j in range(i + 1, 3):
+            if abs(sum(axes[i][k] * axes[j][k] for k in range(3))) > 1e-6:
+                raise ValueError("alignment axes must be orthogonal")
+    det = sum(axes[0][k] * (axes[1][(k + 1) % 3] * axes[2][(k + 2) % 3]
+                            - axes[1][(k + 2) % 3] * axes[2][(k + 1) % 3])
+              for k in range(3))
+    if abs(det - 1.0) > 1e-4:
+        raise ValueError("alignment axes must form a right-handed basis")
     return {"origin_world_m": origin, "axes_world": axes}
 
 

@@ -40,6 +40,8 @@ def select_views(candidates, count):
     farthest (circularly) from every already-chosen azimuth; ties are
     broken by elevation distance from the chosen set.  Deterministic.
     """
+    if count < 1:
+        raise ValueError("view count must be positive")
     if len(candidates) < count:
         raise ValueError("not enough candidate frames")
 
@@ -115,3 +117,23 @@ def mask_stats(mask):
     if n == 0:
         return {"px": 0, "centroid": None, "bbox": None}
     return {"px": n, "centroid": [sx / n, sy / n], "bbox": [x0, y0, x1, y1]}
+
+
+def pixel_aspect_ratio(fx, fy):
+    """Blender pixel_aspect_y / pixel_aspect_x reproducing (fx, fy).
+
+    With a horizontal-fit camera and square pixels the render has an
+    effective fy == fx.  Scaling the vertical pixel aspect by fx/fy
+    makes the effective vertical focal length match the photo's.
+    """
+    return fx / fy
+
+
+def min_azimuth_separation(views):
+    """Smallest pairwise circular azimuth separation (deg) of views."""
+    seps = []
+    for i in range(len(views)):
+        for j in range(i + 1, len(views)):
+            d = abs(views[i]["azimuth_deg"] - views[j]["azimuth_deg"]) % 360.0
+            seps.append(min(d, 360.0 - d))
+    return min(seps) if seps else None

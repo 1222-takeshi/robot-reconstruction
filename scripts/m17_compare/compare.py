@@ -2,18 +2,24 @@
 """Compare rendered silhouettes with the depth-derived photo silhouette.
 
 Per view (all on the 256x192 depth grid):
-- whole-robot silhouette IoU, photo/render pixel counts
-- alignment residual indicators: centroid offset (px) between the two
-  masks and the ratio of their bbox widths/heights
-- per-part indicators: coverage = |photo n render_part| / |render_part|
-  (how much of the rendered part the photo silhouette confirms) and
-  photo-excess px inside the part's dilated render bbox that no
-  rendered part covers
-- defect list: the largest mismatch regions from an 8x6 grid summary
-  (compare_logic.grid_defects), each tagged with the dominant rendered
-  part in the cell and a kind: model_excess (rendered but not in the
-  photo silhouette) or model_missing (in the photo silhouette but not
-  rendered)
+- whole-robot silhouette IoU against the photo mask.  The photo mask
+  is a confidence-filtered, bounding-box-cropped depth mask, so this
+  IoU is an overlap measure against that mask, not against the true
+  robot outline.  Rendered pixels where the photo has no valid depth
+  cannot be judged either way; they are reported separately
+  (render_unknown_depth_px) and excluded in iou_judged, whose
+  denominator only counts judged pixels.
+- centroid offset (px) and bbox size ratio, as image-space
+  diagnostics only (they do not bound registration error).
+- per-part indicators from the visible-part ID pass: coverage =
+  |photo n visible_part| / |visible_part| (silhouette overlap; it
+  does not establish part identity in the photo), and photo-excess px
+  inside the part's dilated visible bbox that no rendered part covers.
+- defect list: the largest mismatch regions from an 8x6 grid summary.
+  A model_excess cell is attributed to the part whose visible ID
+  dominates its render-only pixels; a model_missing cell is left
+  unattributed (the photo silhouette alone cannot say which part is
+  missing there).
 
 Outputs comparison.json and per-view overlay PNGs (photo darkened;
 overlap yellow, photo-only green, render-only red).
@@ -37,18 +43,31 @@ def load_render_mask(path):
     return np.asarray(img) >= 128
 
 
+def decode_id_pass(path):
+    """Visible-part masks from the flat-colour ID render."""
+    rgb = np.asarray(Image.open(path).convert("RGB")).astype(int)
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    return {
+        "BasePlate": (r >= 128) & (g < 128) & (b < 128),
+        "Tire_Left": (g >= 128) & (r < 128) & (b < 128),
+        "Tire_Right": (b >= 128) & (r < 128) & (g < 128),
+        "Axle": (r >= 128) & (g >= 128) & (b < 128),
+    }
+
+
 def to_grid(mask):
     return [[bool(v) for v in row] for row in mask.tolist()]
 
 
-def part_in_cell(part_masks, cell, shape, cols=8, rows=6):
+def dominant_part_in_cell(part_masks, mismatch, cell, shape, cols=8, rows=6):
     h, w = shape
     r, c = cell
     y0, y1 = r * h // rows, (r + 1) * h // rows
     x0, x1 = c * w // cols, (c + 1) * w // cols
+    region = mismatch[y0:y1, x0:x1]
     best, best_n = None, 0
     for name, m in part_masks.items():
-        n = int(m[y0:y1, x0:x1].sum())
+        n = int((m[y0:y1, x0:x1] & region).sum())
         if n > best_n:
             best, best_n = name, n
     return best
@@ -57,13 +76,15 @@ def part_in_cell(part_masks, cell, shape, cols=8, rows=6):
 def compare_view(view_dir, frame_index):
     stem = f"frame_{frame_index:06d}"
     photo = np.load(os.path.join(view_dir, f"{stem}_photo_mask.npy"))
+    valid = np.load(os.path.join(view_dir, f"{stem}_valid_mask.npy"))
     render = load_render_mask(os.path.join(view_dir, f"{stem}_render_all.png"))
-    part_masks = {p: load_render_mask(os.path.join(
-        view_dir, f"{stem}_render_{p}.png")) for p in PARTS}
+    part_masks = decode_id_pass(os.path.join(view_dir, f"{stem}_render_id.png"))
     inter = photo & render
     union = photo | render
     photo_only = photo & ~render
     render_only = render & ~photo
+    unknown = render & ~valid
+    judged_render_only = render_only & valid
     ps, rs = cl.mask_stats(to_grid(photo)), cl.mask_stats(to_grid(render))
     centroid_offset = None
     if ps["centroid"] and rs["centroid"]:
@@ -89,22 +110,33 @@ def compare_view(view_dir, frame_index):
             y1 = min(m.shape[0], ys.max() + pad_y + 1)
             excess = int((photo_only[y0:y1, x0:x1]).sum())
         parts[name] = {
-            "render_px": int(m.sum()),
+            "visible_render_px": int(m.sum()),
             "coverage": round(float((photo & m).sum() / m.sum()), 4) if m.sum() else None,
             "photo_excess_near_part_px": excess,
         }
-    cells = cl.grid_defects(to_grid(photo_only), to_grid(render_only))
+    # Defect ranking uses judged pixels only: render-only pixels with
+    # no valid photo depth are reported per cell, never counted as
+    # model excess.
+    cells = cl.grid_defects(to_grid(photo_only), to_grid(judged_render_only))
     defects = []
     for cell in cells[:5]:
         kind = ("model_excess" if cell["render_only_px"] >= cell["photo_only_px"]
                 else "model_missing")
+        part = (dominant_part_in_cell(part_masks, judged_render_only,
+                                      cell["cell"], photo.shape)
+                if kind == "model_excess" else None)
+        r, c = cell["cell"]
+        hh, ww = photo.shape
+        y0, y1 = r * hh // 6, (r + 1) * hh // 6
+        x0, x1 = c * ww // 8, (c + 1) * ww // 8
         defects.append({
             "location": cell["location"],
             "cell": cell["cell"],
             "kind": kind,
-            "part": part_in_cell(part_masks, cell["cell"], photo.shape),
+            "part": part,
             "photo_only_px": cell["photo_only_px"],
             "render_only_px": cell["render_only_px"],
+            "render_unknown_depth_px": int(unknown[y0:y1, x0:x1].sum()),
             "mismatch_px": cell["mismatch_px"],
         })
     overlay = np.asarray(Image.open(os.path.join(
@@ -113,13 +145,17 @@ def compare_view(view_dir, frame_index):
     overlay[inter] = (200, 180, 0)
     overlay[photo_only] = (0, 200, 0)
     overlay[render_only] = (220, 30, 30)
+    overlay[unknown] = (30, 30, 220)
     Image.fromarray(overlay.astype(np.uint8)).save(
         os.path.join(view_dir, f"{stem}_overlay.png"))
+    denom_judged = int(photo.sum() + judged_render_only.sum())
     return {
         "frame_index": frame_index,
         "iou": round(float(inter.sum() / union.sum()), 4) if union.sum() else None,
+        "iou_judged": round(float(inter.sum() / denom_judged), 4) if denom_judged else None,
         "photo_px": int(photo.sum()),
         "render_px": int(render.sum()),
+        "render_unknown_depth_px": int(unknown.sum()),
         "centroid_offset_px": centroid_offset,
         "bbox_ratio_photo_over_render": bbox_ratio,
         "parts": parts,
@@ -141,7 +177,8 @@ def main():
         json.dump(result, f, indent=1)
     for v in views:
         print(f"COMPARE frame={v['frame_index']} IoU={v['iou']} "
-              f"photo_px={v['photo_px']} render_px={v['render_px']} "
+              f"IoU_judged={v['iou_judged']} photo_px={v['photo_px']} "
+              f"render_px={v['render_px']} unknown_px={v['render_unknown_depth_px']} "
               f"centroid_offset={v['centroid_offset_px']}")
     print("COMPARE_DONE")
 
