@@ -286,17 +286,37 @@ def main():
                 if o.index not in seen:
                     seen.add(o.index)
                     stack.append(o)
-    bottom_pts = [(v.co.x / B["MM"], v.co.y / B["MM"]) for v in bm.verts
-                  if abs(v.co.z / B["MM"] - PLATE_TOP_MM) < 1e-3]
+    # Seating patches from the finished mesh: connected groups of
+    # downward-facing coplanar bottom faces, with their real contact
+    # area — vertex clusters alone could fake a patch from two
+    # diagonally opposite corners touching the plane.
+    bm.faces.ensure_lookup_table()
+    bottom_faces = [f for f in bm.faces
+                    if abs(f.calc_center_median().z / B["MM"]
+                           - PLATE_TOP_MM) < 1e-3 and f.normal.z < -0.99]
+    bottom_set = set(bottom_faces)
+    patches, patch_areas = [], []
+    seen_faces = set()
+    for f0 in bottom_faces:
+        if f0 in seen_faces:
+            continue
+        group, stack = [], [f0]
+        seen_faces.add(f0)
+        while stack:
+            f = stack.pop()
+            group.append(f)
+            for e in f.edges:
+                for nb in e.link_faces:
+                    if nb in bottom_set and nb not in seen_faces:
+                        seen_faces.add(nb)
+                        stack.append(nb)
+        pts = [(v.co.x / B["MM"], v.co.y / B["MM"])
+               for f in group for v in f.verts]
+        patches.append((min(p[0] for p in pts), max(p[0] for p in pts),
+                        min(p[1] for p in pts), max(p[1] for p in pts)))
+        patch_areas.append(sum(f.calc_area() for f in group)
+                           / (B["MM"] ** 2))
     bm.free()
-    patches = []
-    for cluster in ([p for p in bottom_pts if p[1] > 0],
-                    [p for p in bottom_pts if p[1] < 0]):
-        if cluster:
-            patches.append((min(p[0] for p in cluster),
-                            max(p[0] for p in cluster),
-                            min(p[1] for p in cluster),
-                            max(p[1] for p in cluster)))
 
     outline = B["plate_outline"](B["PLATE_LENGTH_MM"], B["TIRE_DIAMETER_MM"])
     pts = B["world_verts"](mount)
@@ -318,13 +338,15 @@ def main():
             all(rect_inside_polygon(r, outline) for r in feet_rects),
         "seating_patches_from_mesh": [
             {"bounds_mm": [round(v, 3) for v in r],
+             "area_mm2": round(a, 1),
              "inside_plate": rect_inside_polygon(r, outline)}
-            for r in patches],
+            for r, a in zip(patches, patch_areas)],
         "both_feet_seated_from_mesh":
             len(patches) == 2 and
             all(rect_inside_polygon(r, outline) for r in patches) and
             all(any(all(abs(r[k] - d[k]) < 0.05 for k in range(4))
-                    for d in feet_rects) for r in patches),
+                    for d in feet_rects) for r in patches) and
+            all(a >= 0.95 * FOOT_X_MM * FOOT_Y_MM for a in patch_areas),
         "feet_max_abs_y_mm":
             round(max(abs(y) for _, y in bottom), 3) if bottom else None,
         "frame_underside_mm":

@@ -220,7 +220,10 @@ def build_control_board():
                       slab_top - BOARD_COMPONENT_EMBED_MM,
                       slab_top + BOARD_COMPONENT_H_MM, mat_comp)
     union_into(board, comp)
-    reassign_material(board, 1, lambda x, y, z: z >= slab_top - 0.01 and
+    # Component faces only: cap and walls sit strictly above the slab
+    # top. (A z >= slab_top test would also catch the exposed slab-top
+    # face, whose centroid falls inside the component footprint.)
+    reassign_material(board, 1, lambda x, y, z: z > slab_top + 0.01 and
                       x0 - 0.01 <= x <= x1 + 0.01 and
                       y0 - 0.01 <= y <= y1 + 0.01)
     return finish(board, "Pico-class board on the plate top "

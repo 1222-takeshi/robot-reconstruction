@@ -102,7 +102,7 @@ including its strap):
 | Check | Result |
 | --- | --- |
 | Feet bottom on the plate top plane | 13.2 mm (pass, within 1e-6 mm tolerance) |
-| Seating patches extracted from the finished mesh | 2 patches, bounds matching the design footprints, each inside the plate outline (full containment test, as for the equipment); the unioned solid is a single connected component |
+| Seating patches extracted from the finished mesh | 2 patches of connected downward bottom faces, bounds matching the design footprints, contact area 320.0 mm² each (the full design footprint), each inside the plate outline (full containment test, as for the equipment); the unioned solid is a single connected component |
 | Feet max \|y\| | 38.0 mm — inside even the measured narrow plate width (±49.65 mm), so the footprint does not depend on the [estimated] wider front section |
 | Frame max \|y\| | 45.0 mm (airborne overhang, no plate interface) |
 | Clearance to BatteryBox [estimated] | 18.0 mm (frame rear edge; the feet themselves are 28.0 mm ahead of the box in X) |
@@ -143,17 +143,17 @@ section — consistent with the M16-02 photo notes.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| full/model_top.stl | 307,784 | `c9b9ba709f4375a3c8a99393a25380ea63346240ccd69bf1996cc2238e0431f0` |
-| full/model_top.obj | 239,948 | `c371428f4f8c5e1f1e02e9663e4ca0f062cc52cf01ddc530006a384afd7858dd` |
+| full/model_top.stl | 307,784 | `45c6fdb33b740e5a041676720f6ad53b5854b53935d178c4724f52bf915d3b5c` |
+| full/model_top.obj | 239,948 | `7578a607f5f09953eb5657e9f99aeda09098a3e80fefacef0876edfb0f988039` |
 | full/model_top.mtl | 2,089 | `b6e86c988b7fdee382e2c02b7b8130ee5025a94414a0b1c1dc75bfbd15dfdf46` |
-| full/view_iso.png | 217,196 | `334742fb7cdd4e72f4acf07f09824fdaafb92f9c71c929c6ba82aa422c65dc9a` |
-| full/view_top.png | 220,794 | `ac8dd3c31bad0fbf899163789094258ef7762b45be949c5409c9da84446dc289` |
-| full/view_side.png | 176,149 | `62e745b688213135a9a65a664d08fdfa82c280d7013f91256b1b2d962f0d4250` |
+| full/view_iso.png | 217,120 | `b011890040025e2a514ab9c6462d88653a29a069cb88957e709eabe2c06e4617` |
+| full/view_top.png | 220,482 | `ab2724523583cee06ae94b80d99a675cf52367a3eca2f2e6136bde7240d40dee` |
+| full/view_side.png | 176,149 | `c5678ec7b25f2d6105427f6b8489511ab53e8029d7911dfaac5dc570de4ce5e5` |
 | mount/mount.stl | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
 | mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
 | mount/mount.mtl | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
-| mount/view_iso.png | 206,213 | `de2023e219e288a7ffeb245cab0b02d8dec451596a870b398403d16148a269a8` |
-| mount/view_top.png | 190,944 | `4b0c67d7fe1016cb2474716e365428ec0a11dd61c4c557d6706fb612952d9789` |
+| mount/view_iso.png | 206,213 | `e88b41cdb20217528a0be65a8a33ef9ae5b2e3e3063147de6d7218b4d73bd80e` |
+| mount/view_top.png | 190,944 | `91964695d9daebf6838d70198e8997bbad5489c663d24ef03b69cbb862a6bdd9` |
 
 (Geometry exports are byte-identical across regenerations; PNG
 renders are not byte-stable between runs, so the PNG sizes and
