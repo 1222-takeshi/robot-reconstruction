@@ -81,16 +81,19 @@ Tire_Left / Tire_Right 51,104 mm³ each, Axle 3,387 mm³.
 ## Model artefacts (DGX, binaries stay out of git)
 
 Generated on DGX in `~/m17model/` by running the final script
-(2026-12-08). SHA-256:
+(2026-12-08). SHA-256 (of the current generation; the geometry
+ exports `model.stl` / `model.obj` / `model.mtl` are byte-identical
+ across regenerations, while the PNG renders are not byte-stable
+ between runs — their sizes are):
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
 | model.stl | 270,084 | `b4ce4a7bf6f09c921e2398f04997122c03ad6587481117f55286e749205e7966` |
 | model.obj | 202,709 | `7bc5b350172f723cf206e92235aa025919a0d1f6ec05c3923314517567b8ac55` |
 | model.mtl | 785 | `e57ec3c300cebab31769c074642d73a3821a5430cdcf6819b0a1a8501c3948d7` |
-| view_iso.png | 210,779 | `1503fccd57d0bc5b2b6268227cbea4fb1f038da51ab1970f045f60060da8c4ce` |
-| view_top.png | 220,548 | `d7e32ce12f657a7dedb5400fc99d74635f52afb77a3e6d61acbe7a5847e5b8e9` |
-| view_side.png | 165,125 | `2bd3d19c48103d879f32b0f5594c58f7dff7c2e7fbfff5421aea08569ee4ec44` |
+| view_iso.png | 210,779 | `343c502f76d83370fbc8cf498525269583a1b9ae43b2bd8964a7a168e7d7ee5b` |
+| view_top.png | 220,548 | `abb5be18bfee4ee5ab34c50310ae847683b0b61d407903c3f40252beddca0f75` |
+| view_side.png | 165,125 | `2b19a194553684e0edabc88ee3befdcb14670cb08d46cd5c920f7a0bdd9f547e` |
 
 ## Render vs photograph (qualitative)
 
