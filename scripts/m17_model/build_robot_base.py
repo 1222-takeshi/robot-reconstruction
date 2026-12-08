@@ -6,7 +6,7 @@ interface below. Derived from the PoC round-2 adopted script
 (scripts/m17_poc/build_model.py, run L1) without geometry changes.
 
 Target: Blender 4.0.2, background mode, e.g.
-  run-blender.sh --background --python-exit-code 1 \
+  ~/rr185-run/run-blender.sh --background --python-exit-code 1 \
       --python scripts/m17_model/build_robot_base.py -- --out-dir out
 Overrides: --plate-length-mm, --tire-diameter-mm, --out-dir.
 
@@ -14,8 +14,8 @@ Frame: origin = midpoint of the axle centre line, +X = front (long plate
 end), +Y = axle direction (robot's left), +Z = up.
 Parameters are in mm; the Blender scene and the exports are in metres.
 
-Outputs in --out-dir: model.stl, model.obj (separate `o` record per part),
-view_iso.png, view_top.png, view_side.png. The script prints
+Outputs in --out-dir: model.stl, model.obj (separate `o` record per part)
+plus its model.mtl sidecar, and view_iso.png, view_top.png, view_side.png. The script prints
 EXTRACTED_JSON with the dimensions measured back from the built geometry.
 
 Dimension provenance
@@ -45,7 +45,7 @@ import bmesh
 import bpy
 from mathutils import Euler, Vector
 
-# ---------------- parameter table (mm) ----------------
+# ---------------- parameter table (mm, except counts) ----------------
 # [measured] M16-02 physical measurements, via handout v2
 TIRE_DIAMETER_MM = 67.2                # [measured] M12-01 D01
 TIRE_WIDTH_MM = 24.6                   # [measured] M12-01 D02
@@ -57,8 +57,9 @@ PLATE_END_TO_TIRE_FRONT_MM = 94.3      # [measured] M12-02 E04
 HUB_FACE_SPACING_MM = 151.0            # [measured] M12-02 E08
 HUB_DIAMETER_MM = 52.0                 # [measured] M12-02 E05; yellow disc outer
                                        # diameter (pinned definition), not the boss
-PLATE_TOP_ABOVE_AXLE_MM = 13.2         # [measured] M16-02 plate-height measurement;
-                                       # the plate is anchored by its top face
+PLATE_TOP_ABOVE_AXLE_MM = 13.2         # [measured] M16-02 plate-height measurement
+                                       # (plate-height-measurement.json: 46.8 floor-to-top
+                                       # minus 33.6 tire radius); plate anchored by top face
 
 # [derived]
 TIRE_CENTRE_SPACING_MM = 127.2         # [derived] overall width - tire width;

@@ -18,7 +18,8 @@ M17 AI CAD Modeling phase.
     (`--plate-length-mm`, `--tire-diameter-mm`, `--out-dir`);
   - the parameter table reorganised by provenance. Every dimension is
     tagged `[measured]` (M16-02 physical measurements, with the M12
-    source item), `[derived]`, `[provisional]` or `[estimated]`
+    or M16-02 source item), `[derived]`, `[provisional]` or
+    `[estimated]`
     (photograph estimates, visual only).
   - The hub diameter is the outer diameter of the yellow hub disc,
     52.0 mm (pinned definition, handout v2), explicitly distinguished
@@ -28,8 +29,9 @@ M17 AI CAD Modeling phase.
     it stays a `[provisional]` placeholder and must be replaced by a
     measurement before any mating part or jig is designed against it.
 - Outputs (in `--out-dir`): `model.stl`, `model.obj` (metres, one `o`
-  record per part: BasePlate, Tire_Left, Tire_Right, Axle) and the
-  three fixed renders `view_iso.png`, `view_top.png`, `view_side.png`.
+  record per part: BasePlate, Tire_Left, Tire_Right, Axle) plus its
+  `model.mtl` sidecar, and the three fixed renders `view_iso.png`,
+  `view_top.png`, `view_side.png`.
   The script prints `EXTRACTED_JSON` measured back from the geometry.
 
 ## Verification — deterministic gate (repo scorer)
@@ -51,9 +53,9 @@ round-2 scorer copy) on DGX with the Blender 4.0.2 wrapper
 | 6 OBJ export conformance (metres, separate `o` records) | pass |
 | **Gate** | **PASS** |
 
-Extracted dimensions vs measured values (mm):
+Extracted dimensions vs reference values (mm):
 
-| Dimension | Measured | Extracted | Error |
+| Dimension | Reference | Extracted | Error |
 | --- | ---: | ---: | ---: |
 | tire_diameter | 67.2 | 67.2 | 0.0 |
 | tire_width | 24.6 | 24.6 | 0.0 |
@@ -65,7 +67,7 @@ Extracted dimensions vs measured values (mm):
 | hub_face_spacing | 151.0 | 151.0 | 0.0 |
 | hub_diameter | 52.0 | 52.0 | 0.0 |
 | plate_top_above_axle | 13.2 | 13.2 | 0.0 |
-| tire_centre_spacing (consistency) | 127.2 | 127.2 | 0.0 |
+| tire_centre_spacing (consistency) | 127.2 ([derived]; direct reading 128.7, M12-01 D08) | 127.2 | 0.0 |
 
 The two +0.25 mm end-gap errors are the known closure split: the
 measured end gaps and tire diameter sum to 205.8 mm against the
@@ -95,8 +97,9 @@ Generated on DGX in `~/m17model/` by running the final script
 The iso render was compared with the frozen Capture A photographs
 used in the PoC reviews. Consistent: the overall layout and
 proportions; the plate spanning both tires with the narrow section at
-the tire cutouts; the yellow hub discs with five spokes and a centre
-boss at the measured 52.0 mm diameter; the tire width and stance.
+the tire cutouts; the yellow hub discs (at the measured 52.0 mm
+outer diameter) with five spokes and a centre boss; the tire width
+and stance.
 
 Known limitations (visual gaps, recorded honestly; none of them is a
 gate dimension):
@@ -124,6 +127,6 @@ mkdir -p /tmp/run187 && cp scripts/m17_model/build_robot_base.py /tmp/run187/bui
 python3 scripts/m17_scorer/score_run.py /tmp/run187 /tmp/run187/gate.json
 
 # artefacts
-run-blender.sh --background --python-exit-code 1 \
+~/rr185-run/run-blender.sh --background --python-exit-code 1 \
     --python scripts/m17_model/build_robot_base.py -- --out-dir ~/m17model
 ```
