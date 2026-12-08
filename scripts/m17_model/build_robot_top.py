@@ -6,10 +6,11 @@ control board, battery box, connector block, motors/gearboxes and caster —
 as separate named objects, plus the base parts unchanged.
 
 The base script is reused as a library: it is loaded with its trailing
-entry-point call removed, so its builders and parameter table are used
-byte-for-byte and the base file itself is not modified (its scorer gate
-is unaffected). This file only adds equipment geometry, fit checks and
-its own exports.
+entry-point call removed (the loader validates that the file really ends
+with that call and refuses anything else), so its builders and parameter
+table are used byte-for-byte and the base file itself is not modified
+(its scorer gate is unaffected). This file only adds equipment geometry,
+fit and interference checks and its own exports.
 
 Target: Blender 4.0.2, background mode, e.g.
   ~/rr185-run/run-blender.sh --background --python-exit-code 1 \
@@ -31,19 +32,32 @@ docs/m16-02-results/README.md: Pico board, orange connector and a battery
 box strapped across the axle line on the plate top; the M12/M16 records
 name motors, gearboxes and a caster without dimensions). No equipment
 dimension is a measured value, and none may be used as a mating or
-critical dimension. Positions are anchored to measured references only:
-the plate outline, the plate top plane (+13.2 mm) and the axle line.
-Two interfaces inherit earlier tags and are flagged where used:
+critical dimension. Positions are anchored to references whose own
+provenance is: the plate top plane (+13.2 mm, [measured]), the axle
+line (frame origin) and the plate outline (measured length / narrow
+width, with [estimated] end sections and corner geometry, as tagged in
+the base model). Two interfaces inherit earlier tags and are flagged
+where used:
   - the plate bottom plane (+10.2 mm) depends on the plate thickness,
     which is [provisional] in the base model (3.0 mm placeholder);
   - the floor plane (-33.6 mm) is [derived] from the measured tire
     diameter (axle centre one tire radius above the floor).
 
+Multi-part equipment items (battery box + strap, board slab +
+components, caster bracket + ball) are boolean-unioned into single
+solids, so the exported meshes carry no internal overlap volumes.
+The motor/gearbox blocks are envelopes: the axle passes through them
+(the shaft enters the gearbox on the real robot), so the axle-motor
+penetration is intentional and is whitelisted, with that reason, in
+the interference check printed by this script.
+
 Outputs in --out-dir: model_top.stl, model_top.obj (separate `o` record
 per part) plus its model_top.mtl sidecar, and view_iso.png /
 view_top.png / view_side.png of the full robot. The script prints
-EQUIPMENT_JSON (per-part bounds and provenance) and FIT_JSON (interface
-checks measured back from the built geometry).
+EQUIPMENT_JSON (per-part bounds and provenance), FIT_JSON (interface
+checks measured back from the built geometry) and INTERFERENCE_JSON
+(pairwise overlap check; only the whitelisted coaxial penetrations
+may appear).
 """
 import argparse
 import json
@@ -56,7 +70,12 @@ from mathutils import Vector
 
 
 def load_base():
-    """Load build_robot_base.py as a library (entry-point call removed)."""
+    """Load build_robot_base.py as a library (entry-point call removed).
+
+    The gated base script ends with a bare top-level ``main()`` call.
+    Refuse to load anything whose last non-empty line is not exactly
+    that call, so a reformatted base can never run silently at import.
+    """
     here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else ""
     candidates = [os.path.join(here, "build_robot_base.py"),
                   os.path.join(os.getcwd(), "scripts/m17_model/build_robot_base.py")]
@@ -64,19 +83,24 @@ def load_base():
     if path is None:
         raise FileNotFoundError("build_robot_base.py not found next to this script")
     lines = open(path).read().splitlines()
-    while lines and lines[-1].strip() in ("", "main()"):
+    while lines and not lines[-1].strip():
         lines.pop()
+    if not lines or lines[-1].strip() != "main()":
+        raise RuntimeError(
+            "build_robot_base.py does not end with the expected main() call; "
+            "refusing to load it as a library")
+    lines.pop()
     ns = {"__name__": "build_robot_base", "__file__": path}
     exec(compile("\n".join(lines), path, "exec"), ns)
     return ns
 
 
 B = load_base()
-MM = B["MM"]
 PLATE_TOP_MM = B["PLATE_TOP_ABOVE_AXLE_MM"]            # [measured] +13.2
 PLATE_BOTTOM_MM = PLATE_TOP_MM - B["PLATE_THICKNESS_MM"]  # [provisional] +10.2
 FLOOR_MM = -B["TIRE_DIAMETER_MM"] / 2                  # [derived] -33.6
-TIRE_INNER_FACE_MM = B["TIRE_CENTRE_SPACING_MM"] / 2 - B["TIRE_WIDTH_MM"] / 2  # 51.3
+TIRE_INNER_FACE_MM = B["TIRE_CENTRE_SPACING_MM"] / 2 - B["TIRE_WIDTH_MM"] / 2
+# [derived] 51.3: inner face of each tire from the measured spacing/width
 
 # ---------------- equipment parameter table (mm) ----------------
 # EVERY value in this table is [estimated] from the frozen photographs.
@@ -85,17 +109,21 @@ BATTERY_BOX_X_MM = 56.0        # [estimated] centred on the axle line (x = 0),
 BATTERY_BOX_Y_MM = 92.0        # [estimated] strapped across the axle line
 BATTERY_BOX_H_MM = 26.0        # [estimated] height above the plate top
 BATTERY_STRAP_X_MM = 10.0      # [estimated] tape strap band across the box
-BOARD_LENGTH_MM = 51.0         # [estimated] Pico-class board, long axis along X
-BOARD_WIDTH_MM = 21.0          # [estimated]
+STRAP_PROUD_MM = 0.5           # [estimated] strap shell stands proud of the box
+BOARD_X_MM = 21.0              # [estimated] Pico-class board, long axis along Y
+BOARD_Y_MM = 51.0              # [estimated]
 BOARD_THICKNESS_MM = 1.6       # [estimated] board slab
 BOARD_COMPONENT_H_MM = 3.5     # [estimated] component block above the slab
-BOARD_CENTRE_X_MM = -45.0      # [estimated] rear section of the plate top
-BOARD_CENTRE_Y_MM = -15.0      # [estimated]
+BOARD_COMPONENT_X_MM = 15.0    # [estimated] component block footprint
+BOARD_COMPONENT_Y0_MM = -20.0  # [estimated] component block, relative to centre
+BOARD_COMPONENT_Y1_MM = 15.0   # [estimated]
+BOARD_CENTRE_X_MM = -48.0      # [estimated] rear section of the plate top,
+BOARD_CENTRE_Y_MM = -8.0       # [estimated] clear of the battery box in X
 CONNECTOR_X_MM = 14.0          # [estimated] orange connector block, by the board
 CONNECTOR_Y_MM = 12.0          # [estimated]
 CONNECTOR_H_MM = 9.0           # [estimated]
-CONNECTOR_CENTRE_X_MM = -45.0  # [estimated]
-CONNECTOR_CENTRE_Y_MM = 8.0    # [estimated]
+CONNECTOR_CENTRE_X_MM = -48.0  # [estimated]
+CONNECTOR_CENTRE_Y_MM = 32.0   # [estimated]
 MOTOR_X_MM = 32.0              # [estimated] gearbox block under the plate,
 MOTOR_Y_MM = 22.0              # [estimated] inboard of each tire, at the axle
 MOTOR_CENTRE_Y_MM = 38.0       # [estimated]
@@ -103,7 +131,8 @@ MOTOR_BOTTOM_MM = -14.0        # [estimated] block bottom (top = plate bottom)
 CASTER_CENTRE_X_MM = 95.0      # [estimated] under the front plate section
 CASTER_BRACKET_X_MM = 16.0     # [estimated]
 CASTER_BRACKET_Y_MM = 16.0     # [estimated]
-CASTER_BRACKET_BOTTOM_MM = -14.0  # [estimated] (top = plate bottom)
+CASTER_BRACKET_BOTTOM_MM = -16.0  # [estimated] (top = plate bottom; the
+                               # bracket embeds into the ball, see below)
 CASTER_BALL_R_MM = 10.0        # [estimated] ball resting on the floor plane
 
 EQUIPMENT_PROVENANCE = "estimated"
@@ -115,83 +144,110 @@ def box(bm, x0, x1, y0, y1, z0, z1, mat=0):
                    lambda x, y, z: (x, y, z), mat)
 
 
-def finish(name, bm, mats, provenance_note):
-    ob = B["make_object"](name, bm, mats)
+def box_object(name, x0, x1, y0, y1, z0, z1, mat):
+    bm = bmesh.new()
+    box(bm, x0, x1, y0, y1, z0, z1)
+    return B["make_object"](name, bm, [mat])
+
+
+def union_into(target, other):
+    """Boolean-union `other` into `target` (exact solver); removes `other`."""
+    bpy.context.view_layer.objects.active = target
+    mod = target.modifiers.new("union", "BOOLEAN")
+    mod.operation = "UNION"
+    mod.solver = "EXACT"
+    mod.object = other
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(other, do_unlink=True)
+    return target
+
+
+def finish(ob, provenance_note):
     ob["provenance"] = EQUIPMENT_PROVENANCE
     ob["provenance_note"] = provenance_note
     return ob
 
 
 def build_battery_box():
-    bm = bmesh.new()
+    mat_body = B["material"]("Battery_Black", (0.02, 0.02, 0.02))
+    mat_strap = B["material"]("Strap_Dark", (0.05, 0.05, 0.06))
     hx, hy = BATTERY_BOX_X_MM / 2, BATTERY_BOX_Y_MM / 2
-    box(bm, -hx, hx, -hy, hy, PLATE_TOP_MM, PLATE_TOP_MM + BATTERY_BOX_H_MM, 0)
-    s = BATTERY_STRAP_X_MM / 2  # strap band, slightly proud of the box
-    box(bm, -s, s, -hy - 0.5, hy + 0.5, PLATE_TOP_MM,
-        PLATE_TOP_MM + BATTERY_BOX_H_MM + 0.5, 1)
-    return finish("BatteryBox", bm,
-                  [B["material"]("Battery_Black", (0.02, 0.02, 0.02)),
-                   B["material"]("Strap_Dark", (0.05, 0.05, 0.06))],
-                  "box + tape strap across the axle line (M16-02 photo note)")
+    top = PLATE_TOP_MM + BATTERY_BOX_H_MM
+    body = box_object("BatteryBox", -hx, hx, -hy, hy, PLATE_TOP_MM, top, mat_body)
+    s, p = BATTERY_STRAP_X_MM / 2, STRAP_PROUD_MM
+    # strap as an exposed shell (side + top panels), unioned with the body
+    for i, (x0, x1, y0, y1, z0, z1) in enumerate((
+            (-s, s, -hy - p, -hy + 1.0, PLATE_TOP_MM, top + p),
+            (-s, s, hy - 1.0, hy + p, PLATE_TOP_MM, top + p),
+            (-s, s, -hy - p, hy + p, top - 1.0, top + p))):
+        panel = box_object(f"_strap{i}", x0, x1, y0, y1, z0, z1, mat_strap)
+        union_into(body, panel)
+    return finish(body, "box + tape strap across the axle line "
+                        "(M16-02 photo note); strap unioned as exposed shell")
 
 
 def build_control_board():
-    bm = bmesh.new()
+    mat_board = B["material"]("Board_Green", (0.0, 0.25, 0.08))
+    mat_comp = B["material"]("Component_Black", (0.03, 0.03, 0.03))
     cx, cy = BOARD_CENTRE_X_MM, BOARD_CENTRE_Y_MM
-    hx, hy = BOARD_LENGTH_MM / 2, BOARD_WIDTH_MM / 2
-    box(bm, cx - hx, cx + hx, cy - hy, cy + hy,
-        PLATE_TOP_MM, PLATE_TOP_MM + BOARD_THICKNESS_MM, 0)
-    box(bm, cx - hx + 5, cx + hx - 10, cy - hy + 3, cy + hy - 3,
-        PLATE_TOP_MM + BOARD_THICKNESS_MM,
-        PLATE_TOP_MM + BOARD_THICKNESS_MM + BOARD_COMPONENT_H_MM, 1)
-    return finish("ControlBoard", bm,
-                  [B["material"]("Board_Green", (0.0, 0.25, 0.08)),
-                   B["material"]("Component_Black", (0.03, 0.03, 0.03))],
-                  "Pico-class board on the plate top (M16-02 photo note)")
+    slab_top = PLATE_TOP_MM + BOARD_THICKNESS_MM
+    board = box_object("ControlBoard", cx - BOARD_X_MM / 2, cx + BOARD_X_MM / 2,
+                       cy - BOARD_Y_MM / 2, cy + BOARD_Y_MM / 2,
+                       PLATE_TOP_MM, slab_top, mat_board)
+    comp = box_object("_comp", cx - BOARD_COMPONENT_X_MM / 2,
+                      cx + BOARD_COMPONENT_X_MM / 2,
+                      cy + BOARD_COMPONENT_Y0_MM, cy + BOARD_COMPONENT_Y1_MM,
+                      slab_top - 0.5, slab_top + BOARD_COMPONENT_H_MM, mat_comp)
+    union_into(board, comp)
+    return finish(board, "Pico-class board on the plate top "
+                         "(M16-02 photo note); components unioned with the slab")
 
 
 def build_connector_block():
-    bm = bmesh.new()
     cx, cy = CONNECTOR_CENTRE_X_MM, CONNECTOR_CENTRE_Y_MM
-    box(bm, cx - CONNECTOR_X_MM / 2, cx + CONNECTOR_X_MM / 2,
-        cy - CONNECTOR_Y_MM / 2, cy + CONNECTOR_Y_MM / 2,
-        PLATE_TOP_MM, PLATE_TOP_MM + CONNECTOR_H_MM)
-    return finish("ConnectorBlock", bm,
-                  [B["material"]("Connector_Orange", (0.9, 0.35, 0.02))],
-                  "orange connector block by the board (M16-02 photo note)")
+    ob = box_object("ConnectorBlock", cx - CONNECTOR_X_MM / 2,
+                    cx + CONNECTOR_X_MM / 2, cy - CONNECTOR_Y_MM / 2,
+                    cy + CONNECTOR_Y_MM / 2,
+                    PLATE_TOP_MM, PLATE_TOP_MM + CONNECTOR_H_MM,
+                    B["material"]("Connector_Orange", (0.9, 0.35, 0.02)))
+    return finish(ob, "orange connector block by the board (M16-02 photo note)")
 
 
 def build_motor(name, side):
-    bm = bmesh.new()
     cy = side * MOTOR_CENTRE_Y_MM
-    box(bm, -MOTOR_X_MM / 2, MOTOR_X_MM / 2,
-        cy - MOTOR_Y_MM / 2, cy + MOTOR_Y_MM / 2,
-        MOTOR_BOTTOM_MM, PLATE_BOTTOM_MM)
-    return finish(name, bm,
-                  [B["material"]("Motor_Grey", (0.25, 0.25, 0.27))],
-                  "motor/gearbox block under the plate at the axle line; "
-                  "top face uses the [provisional] plate bottom plane")
+    ob = box_object(name, -MOTOR_X_MM / 2, MOTOR_X_MM / 2,
+                    cy - MOTOR_Y_MM / 2, cy + MOTOR_Y_MM / 2,
+                    MOTOR_BOTTOM_MM, PLATE_BOTTOM_MM,
+                    B["material"]("Motor_Grey", (0.25, 0.25, 0.27)))
+    return finish(ob, "motor/gearbox envelope under the plate at the axle "
+                      "line; the axle passes through it (shaft penetration, "
+                      "whitelisted in the interference check); top face uses "
+                      "the [provisional] plate bottom plane")
 
 
 def build_caster():
-    bm = bmesh.new()
+    mat = B["material"]("Caster_Grey", (0.3, 0.3, 0.32))
     cx = CASTER_CENTRE_X_MM
-    box(bm, cx - CASTER_BRACKET_X_MM / 2, cx + CASTER_BRACKET_X_MM / 2,
-        -CASTER_BRACKET_Y_MM / 2, CASTER_BRACKET_Y_MM / 2,
-        CASTER_BRACKET_BOTTOM_MM, PLATE_BOTTOM_MM, 0)
+    bracket = box_object("Caster", cx - CASTER_BRACKET_X_MM / 2,
+                         cx + CASTER_BRACKET_X_MM / 2,
+                         -CASTER_BRACKET_Y_MM / 2, CASTER_BRACKET_Y_MM / 2,
+                         CASTER_BRACKET_BOTTOM_MM, PLATE_BOTTOM_MM, mat)
+    bm = bmesh.new()
     out = bmesh.ops.create_uvsphere(
-        bm, u_segments=24, v_segments=16, radius=CASTER_BALL_R_MM * MM)
-    centre = Vector((cx, 0.0, FLOOR_MM + CASTER_BALL_R_MM)) * MM
+        bm, u_segments=24, v_segments=16, radius=CASTER_BALL_R_MM * B["MM"])
+    centre = Vector((cx, 0.0, FLOOR_MM + CASTER_BALL_R_MM)) * B["MM"]
     for v in out["verts"]:
         v.co += centre
-    return finish("Caster", bm,
-                  [B["material"]("Caster_Grey", (0.3, 0.3, 0.32))],
-                  "caster under the front plate section; ball bottom on the "
-                  "[derived] floor plane; bracket top uses the "
-                  "[provisional] plate bottom plane")
+    ball = B["make_object"]("_ball", bm, [mat])
+    union_into(bracket, ball)
+    return finish(bracket, "caster under the front plate section; bracket "
+                           "embeds into the ball as its housing and is unioned "
+                           "with it; ball bottom on the [derived] floor "
+                           "plane; bracket top uses the [provisional] "
+                           "plate bottom plane")
 
 
-# ---------------- checks measured back from the geometry ----------------
+# ---------------- containment and interference checks ----------------
 def point_in_polygon(x, y, poly):
     inside = False
     n = len(poly)
@@ -204,10 +260,66 @@ def point_in_polygon(x, y, poly):
     return inside
 
 
-def footprint_inside_plate(ob, outline):
-    lo, hi = B["bounds"](B["world_verts"](ob))
-    corners = [(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
-    return all(point_in_polygon(x, y, outline) for x, y in corners)
+def _orient(a, b, c):
+    v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    return 0.0 if abs(v) < 1e-12 else (1.0 if v > 0 else -1.0)
+
+
+def _on_segment(a, b, p):
+    return (min(a[0], b[0]) - 1e-9 <= p[0] <= max(a[0], b[0]) + 1e-9 and
+            min(a[1], b[1]) - 1e-9 <= p[1] <= max(a[1], b[1]) + 1e-9)
+
+
+def segments_intersect(a, b, c, d):
+    o1, o2, o3, o4 = _orient(a, b, c), _orient(a, b, d), \
+        _orient(c, d, a), _orient(c, d, b)
+    if o1 != o2 and o3 != o4:
+        return True
+    return ((o1 == 0 and _on_segment(a, b, c)) or
+            (o2 == 0 and _on_segment(a, b, d)) or
+            (o3 == 0 and _on_segment(c, d, a)) or
+            (o4 == 0 and _on_segment(c, d, b)))
+
+
+def rect_inside_polygon(rect, poly):
+    """True if the axis-aligned rectangle (x0, x1, y0, y1) lies entirely
+    inside the simple polygon: all corners inside, no polygon vertex
+    strictly inside the rectangle, and no boundary crossings. (Corner
+    tests alone are not sufficient on this plate: a rectangle can
+    straddle the tire cutout step with all four corners inside.)"""
+    x0, x1, y0, y1 = rect
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    if not all(point_in_polygon(x, y, poly) for x, y in corners):
+        return False
+    if any(x0 < x < x1 and y0 < y < y1 for x, y in poly):
+        return False
+    edges = [(corners[i], corners[(i + 1) % 4]) for i in range(4)]
+    n = len(poly)
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        if any(segments_intersect(a, b, c, d) for c, d in edges):
+            return False
+    return True
+
+
+def aabb(ob):
+    return B["bounds"](B["world_verts"](ob))
+
+
+def overlap_volume(a, b):
+    (alo, ahi), (blo, bhi) = a, b
+    v = 1.0
+    for i in range(3):
+        v *= max(0.0, min(ahi[i], bhi[i]) - max(alo[i], blo[i]))
+    return v
+
+
+# Pairs whose overlap is intentional and documented: the axle is coaxial
+# with the tires (base model) and passes through the gearbox envelopes.
+INTERFERENCE_WHITELIST = {
+    frozenset(("Axle", "Tire_Left")), frozenset(("Axle", "Tire_Right")),
+    frozenset(("Axle", "Motor_Left")), frozenset(("Axle", "Motor_Right")),
+}
 
 
 def main():
@@ -230,39 +342,66 @@ def main():
     bpy.context.view_layer.update()
 
     outline = B["plate_outline"](B["PLATE_LENGTH_MM"], B["TIRE_DIAMETER_MM"])
+    boxes = {ob.name: aabb(ob) for ob in objects}
     info, fit = {}, {}
     for ob in equipment:
-        lo, hi = B["bounds"](B["world_verts"](ob))
+        lo, hi = boxes[ob.name]
         info[ob.name] = {
             "provenance": EQUIPMENT_PROVENANCE,
             "bounds_mm": {"min": [round(v, 3) for v in lo],
                           "max": [round(v, 3) for v in hi]},
         }
     for name in ("BatteryBox", "ControlBoard", "ConnectorBlock"):
-        ob = bpy.data.objects[name]
-        lo, _ = B["bounds"](B["world_verts"](ob))
+        lo, hi = boxes[name]
         fit[name] = {
             "bottom_on_plate_top_mm": round(lo[2], 3),
             "bottom_on_plate_top_ok": abs(lo[2] - PLATE_TOP_MM) < 1e-6,
-            "footprint_inside_plate": footprint_inside_plate(ob, outline),
+            "footprint_inside_plate":
+                rect_inside_polygon((lo[0], hi[0], lo[1], hi[1]), outline),
         }
     for name in ("Motor_Left", "Motor_Right"):
-        ob = bpy.data.objects[name]
-        lo, hi = B["bounds"](B["world_verts"](ob))
+        lo, hi = boxes[name]
         fit[name] = {
             "top_on_plate_bottom_mm": round(hi[2], 3),
             "top_on_plate_bottom_ok": abs(hi[2] - PLATE_BOTTOM_MM) < 1e-6,
+            "mounting_face_inside_plate":
+                rect_inside_polygon((lo[0], hi[0], lo[1], hi[1]), outline),
             "clear_of_tire_inner_face_mm":
                 round(TIRE_INNER_FACE_MM - max(abs(lo[1]), abs(hi[1])), 3),
         }
-    ob = bpy.data.objects["Caster"]
-    lo, hi = B["bounds"](B["world_verts"](ob))
+    lo, hi = boxes["Caster"]
+    cx = CASTER_CENTRE_X_MM
     fit["Caster"] = {
         "bottom_on_floor_mm": round(lo[2], 3),
         "bottom_on_floor_ok": abs(lo[2] - FLOOR_MM) < 1e-3,
         "top_on_plate_bottom_ok": abs(hi[2] - PLATE_BOTTOM_MM) < 1e-6,
-        "footprint_inside_plate": footprint_inside_plate(ob, outline),
+        "bracket_footprint_inside_plate": rect_inside_polygon(
+            (cx - CASTER_BRACKET_X_MM / 2, cx + CASTER_BRACKET_X_MM / 2,
+             -CASTER_BRACKET_Y_MM / 2, CASTER_BRACKET_Y_MM / 2), outline),
     }
+    # AABB overlap screen over every pair that involves an equipment
+    # object (conservative: an AABB overlap is reported, then judged).
+    # Base-internal pairs are covered by the repo scorer's BVH check,
+    # and an AABB test there would false-positive on the round tires
+    # against the plate outline box.
+    interference = []
+    names = [ob.name for ob in objects]
+    equipment_names = {ob.name for ob in equipment}
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            if names[i] not in equipment_names and \
+                    names[j] not in equipment_names:
+                continue
+            v = overlap_volume(boxes[names[i]], boxes[names[j]])
+            if v > 1e-6:
+                interference.append({
+                    "pair": [names[i], names[j]],
+                    "aabb_overlap_mm3": round(v, 3),
+                    "whitelisted":
+                        frozenset((names[i], names[j])) in INTERFERENCE_WHITELIST,
+                })
+    unexpected = [e for e in interference if not e["whitelisted"]]
+    assert not unexpected, unexpected
 
     obj_path = os.path.join(out, "model_top.obj")
     bpy.ops.wm.obj_export(filepath=obj_path, forward_axis="Y", up_axis="Z",
@@ -282,6 +421,7 @@ def main():
     B["render"](out, objects)
     print("EQUIPMENT_JSON: " + json.dumps(info))
     print("FIT_JSON: " + json.dumps(fit))
+    print("INTERFERENCE_JSON: " + json.dumps(interference))
 
 
 main()

@@ -36,12 +36,26 @@ line). Bounds below are measured back from the built geometry (mm).
 
 | Object | Bounds X | Bounds Y | Bounds Z | Basis |
 | --- | --- | --- | --- | --- |
-| BatteryBox | −28.0 … 28.0 | −46.5 … 46.5 | 13.2 … 39.7 | box + tape strap, across the axle line |
-| ControlBoard | −70.5 … −19.5 | −25.5 … −4.5 | 13.2 … 18.3 | Pico-class board (51 × 21 slab + component block), rear section |
-| ConnectorBlock | −52.0 … −38.0 | 2.0 … 14.0 | 13.2 … 22.2 | orange connector block by the board |
-| Motor_Left | −16.0 … 16.0 | 27.0 … 49.0 | −14.0 … 10.2 | gearbox block under the plate, inboard of the tire |
+| BatteryBox | −28.0 … 28.0 | −46.5 … 46.5 | 13.2 … 39.7 | box + tape strap shell, across the axle line |
+| ControlBoard | −58.5 … −37.5 | −33.5 … 17.5 | 13.2 … 18.3 | Pico-class board (21 × 51 slab + component block), rear section, clear of the battery box in X |
+| ConnectorBlock | −55.0 … −41.0 | 26.0 … 38.0 | 13.2 … 22.2 | orange connector block by the board |
+| Motor_Left | −16.0 … 16.0 | 27.0 … 49.0 | −14.0 … 10.2 | gearbox envelope under the plate, inboard of the tire |
 | Motor_Right | −16.0 … 16.0 | −49.0 … −27.0 | −14.0 … 10.2 | mirror of Motor_Left |
-| Caster | 85.0 … 105.0 | −10.0 … 10.0 | −33.6 … 10.2 | bracket + ball under the front plate section |
+| Caster | 85.0 … 105.0 | −10.0 … 10.0 | −33.6 … 10.2 | bracket + ball (unioned; bracket embeds into the ball as its housing) under the front plate section |
+
+Bounds in this document are values extracted back from the built
+model geometry, not physical measurements of the real robot.
+
+Multi-part items (battery box + strap, board slab + components,
+caster bracket + ball) are boolean-unioned into single solids, so
+the exported meshes contain no internal overlap volumes. The
+motor/gearbox blocks are envelopes: the axle passes through them
+(the shaft enters the gearbox on the real robot). The top script
+runs a pairwise AABB interference screen over every pair involving
+an equipment object; the only overlaps are the two intentional
+axle–motor penetrations (AABB overlap 641.5 mm³ each, whitelisted
+in the script with that reason). Base-internal pairs are covered
+by the repo scorer's BVH check in the base gate.
 
 Interfaces that inherit earlier tags: the motor tops and the caster
 bracket top sit on the plate bottom plane (+10.2 mm), which depends
@@ -50,30 +64,46 @@ base model. The caster ball bottom rests on the floor plane
 (−33.6 mm), `[derived]` from the measured tire diameter.
 
 Fit checks from the top script (all pass): BatteryBox, ControlBoard
-and ConnectorBlock bottoms are exactly on the plate top plane
-(13.2 mm) and their footprints are inside the plate outline; motor
-tops are on the plate bottom plane with 2.3 mm clearance to the
-tire inner faces; the caster ball bottom is on the floor plane.
+and ConnectorBlock bottoms sit on the plate top plane (13.2 mm,
+within the script's 1e-6 mm tolerance) and their footprints are
+inside the plate outline under a full containment test (corners
+inside, no polygon vertex inside the footprint rectangle, no
+boundary crossings — corner tests alone would not suffice across
+the tire cutout step); motor tops are on the plate bottom plane,
+their mounting faces pass the same containment test, with 2.3 mm
+clearance to the tire inner faces (a model-internal value: the
+51.3 mm tire inner face is [derived] from measured values, the
+motor bounds are [estimated]); the caster ball bottom is on the
+floor plane and its bracket footprint passes containment.
 
 ## Mount example — raised sensor mounting plate
 
 Two foot-and-post assemblies stand on the plate top in the front
 plate section (feet centred at x = 66, y = ±30) and carry a
-horizontal frame (z = 58.2 … 62.2) with a 16 × 28 mm central window
-as the sensor aperture. All mount dimensions are design choices of
-this example (`[design]`), not measurements.
+horizontal frame (underside z = 58.2, top z = 62.2) with a
+16 × 28 mm central window as the sensor aperture. Feet, posts and
+frame rails are boolean-unioned into a single solid
+(`SensorMount`): the exported STL is one watertight shell — the
+script asserts 0 non-manifold edges on every run (volume
+22,928 mm³). All mount dimensions are design choices of this
+example (`[design]`), not measurements.
 
-Fit, measured back from the built geometry:
+Fit, measured back from the built geometry (model values, not
+physical measurements). Clearances are 2D gaps between the
+axis-aligned XY bounding rectangles of the whole mount (frame
+included) and of each obstacle, whose bounds are the full
+[estimated] equipment bounds from the top script (battery box
+including its strap):
 
 | Check | Result |
 | --- | --- |
-| Feet bottom on the plate top plane | 13.2 mm exactly (pass) |
-| Foot footprint inside the plate outline | pass (all pad corners) |
+| Feet bottom on the plate top plane | 13.2 mm (pass, within 1e-6 mm tolerance) |
+| Foot footprint inside the plate outline | pass (full containment test, as for the equipment) |
 | Feet max \|y\| | 38.0 mm — inside even the measured narrow plate width (±49.65 mm), so the footprint does not depend on the [estimated] wider front section |
 | Frame max \|y\| | 45.0 mm (airborne overhang, no plate interface) |
 | Clearance to BatteryBox [estimated] | 18.0 mm (frame rear edge; the feet themselves are 28.0 mm ahead of the box in X) |
-| Clearance to ControlBoard [estimated] | 65.5 mm |
-| Clearance to ConnectorBlock [estimated] | 84.0 mm |
+| Clearance to ControlBoard [estimated] | 83.5 mm |
+| Clearance to ConnectorBlock [estimated] | 87.0 mm |
 
 Screw holes: **none in the feet, by design.** The only screw
 pattern on the plate in the record is the front 2x2 screw heads,
@@ -82,9 +112,9 @@ measurement" in M16-02. Under the project rule (mating dimensions
 are fixed only from measured values) this example assumes bonding
 or clamping; holes may be added only after that pitch is measured.
 
-Mount extracted bounds (mm): MountFootPost_Left X 56.0 … 76.0,
-Y 22.0 … 38.0, Z 13.2 … 58.2; MountFootPost_Right mirrored in Y;
-MountTopFrame X 46.0 … 86.0, Y −45.0 … 45.0, Z 58.2 … 62.2.
+Mount extracted bounds (mm): SensorMount X 46.0 … 86.0,
+Y −45.0 … 45.0, Z 13.2 … 62.2 (single unioned solid; the two foot
+pads occupy X 56.0 … 76.0, Y ±(22.0 … 38.0) at the base).
 
 ## Verification
 
@@ -94,8 +124,8 @@ All runs on DGX with the Blender 4.0.2 wrapper
 | Check | Result |
 | --- | --- |
 | Base model gate (repo scorer `scripts/m17_scorer/score_run.py` on the unmodified base script): rerun clean, perturbation regeneration, critical dimensions, valid geometry, parts present, no interpenetration, axle coaxial, OBJ export | **PASS** (all sub-checks) |
-| `build_robot_top.py` headless run | exit 0; OBJ has the 10 expected `o` records; all FIT checks pass (above) |
-| `build_mount_example.py` headless run | exit 0; OBJ has the 3 expected `o` records; all FIT checks pass (above) |
+| `build_robot_top.py` headless run | exit 0; OBJ has the 10 expected `o` records; all FIT checks pass (above); interference screen shows only the two whitelisted axle–motor penetrations |
+| `build_mount_example.py` headless run | exit 0; OBJ has the single `SensorMount` `o` record; 0 non-manifold edges (watertight); all FIT checks pass (above) |
 
 Renders: full model `view_iso.png` / `view_top.png` /
 `view_side.png` (in `~/m17mount/full/`); mount `view_iso.png` /
@@ -109,17 +139,17 @@ section — consistent with the M16-02 photo notes.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| full/model_top.stl | 310,884 | `248e8b03371da461c66847765513e630a8f5a5cb71c3fd96451f33cf0ad08348` |
-| full/model_top.obj | 245,212 | `490d975af514f063ea12570eb532a4ac8ef205ca5bbbe39decd52d61a56c1081` |
-| full/model_top.mtl | 2,089 | `b6e86c988b7fdee382e2c02b7b8130ee5025a94414a0b1c1dc75bfbd15dfdf46` |
-| full/view_iso.png | 217,113 | `0ed687f8ba958ded47adf75491e72a8032a34fcdb154d769bb780029693a97b9` |
-| full/view_top.png | 220,386 | `95430e5670e314ee43f25276fc17187a86f84fe564a0ff9be4483b977561e00f` |
-| full/view_side.png | 176,520 | `364499db2e6ebb101c49b6b22f11f4752ccd0e244e9a192286babfb10246dee6` |
-| mount/mount.stl | 4,884 | `133e00f5b9bcb71d1622f0bbdf32469157a89ac70daf1b544d675cdcc94f1853` |
-| mount/mount.obj | 3,885 | `8834d0b1ac53cc56b703072b0620c89742a0aea6060f84c391ee651bbf65f52f` |
+| full/model_top.stl | 309,784 | `209e6e7813af702c10855e831434b972f73907811c5db38c498d4e82a2e26ad4` |
+| full/model_top.obj | 241,214 | `b600c846d62685798eba775b78dc51a571487a87fbbfb3aeba890cf6e54a548a` |
+| full/model_top.mtl | 1,716 | `50e39d5403116f439ec36c974867564d81138c9980df4b57707b3e248ee5cc6e` |
+| full/view_iso.png | 216,698 | `3ccb6f8e4eaf4069aa6abdd692e8ae0c31ee86779e67640dffe2aeb6a6e8cf80` |
+| full/view_top.png | 219,335 | `c8a4668118eb7b047f19e4594ecf70c7447044d860f71e8658882dedeea1b2f1` |
+| full/view_side.png | 176,047 | `1561784c46428d6265c4d1f419474a99706e80de677c867fbb24bf5fd211c989` |
+| mount/mount.stl | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
+| mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
 | mount/mount.mtl | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
-| mount/view_iso.png | — | `10e3a87ba0beb425f9298d145597eed76f63d6d68b1f33ed592da968309c59d4` |
-| mount/view_top.png | — | `fc136627a35065253f98fbefa22f7ee1fde10f87f0fe01b6fdce00d7c7ab3a16` |
+| mount/view_iso.png | 206,213 | `d6c9d5a78572063ec19f7ad84cad555e92b0ff57222773a918a7bb44d2aaf1ff` |
+| mount/view_top.png | 190,944 | `7eb8e045ac5d7e4234acb369aa555539ba767a9999721bcde0162e429f37d1de` |
 
 (PNG renders are not byte-stable between runs; geometry exports
 are. The mount PNG sizes are therefore not recorded.)
@@ -143,8 +173,11 @@ the physical robot:
    [estimated]** — clearances to the mount are indicative only.
 5. **Motor/gearbox block size and position [estimated]** — the
    2.3 mm tire clearance is internal to the model.
-6. **Caster position and ball size [estimated]** — floor contact
-   is derived from the tire radius, not from a caster measurement.
+6. **Caster position, ball size, bracket footprint, installed
+   height and attachment [estimated]** — floor contact is derived
+   from the tire radius, not from a caster measurement; how the
+   real caster bracket seats against the plate underside is not
+   in the record.
 7. **Plate front/rear section width, about 110 mm [estimated]** —
    the mount feet were deliberately kept inside the measured
    narrow width, but any wider future fitting must not rely on
@@ -152,6 +185,15 @@ the physical robot:
 8. **Equipment heights [estimated]** — battery box top (39.7 mm)
    and connector top (22.2 mm) bound the space under any future
    cover or upper deck; they are photo estimates.
+9. **Foot seating patches and fixing method (unverified)** — the
+   measured plate-top height fixes the seating plane, but the
+   record does not establish that the two foot patches
+   (X 56 … 76, Y ±(22 … 38)) are flat and unobstructed: check for
+   raised screw heads, wiring and surface steps at those patches.
+   If clamping is chosen instead of bonding, also check clamp jaw
+   access, the local plate edge shape, and the plate thickness
+   (item 2) at the clamp positions. Any fastening interface must
+   be defined from those checks, not from this model.
 
 Physical fit verification (an actual print and a fitting session)
 is out of scope here and awaits a future print/measurement
