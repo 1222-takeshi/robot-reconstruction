@@ -88,6 +88,12 @@ Plate edge shape at the clamp positions (describe): ______________________
 
 Plate thickness at the clamp positions (calipers): left ______ right ______
 
+Fixing decision (record one):
+
+- Chosen fixing method: bonding / clamping / screwed (circle one). Screwed fixing is possible only if the pitch from item 1 was measured; the feet have no holes yet, so screwed fixing also needs a later design change.
+- Is the chosen method feasible at these patches? yes / no
+- If no, what blocks it: ______________________
+
 ### B2. Plate-top equipment
 
 **#3 Battery box** (size: calipers, or ruler if too wide; position: ruler)
@@ -145,7 +151,9 @@ Measure the height of the block's bottom face above the surface, h_floor.
 | 3 | Battery box size X | `BATTERY_BOX_X_MM` | 56.0 | | Calipers / ruler | |
 | 3 | Battery box size Y | `BATTERY_BOX_Y_MM` | 92.0 | | Calipers / ruler | |
 | 8 | Battery box height above plate top | `BATTERY_BOX_H_MM` | 26.0 | | Calipers / ruler | Exclude strap |
+| 8 | Strap height above box top | `STRAP_PROUD_MM` | 0.5 | | Calipers / ruler | Highest point = plate top + box height + this |
 | 3 | Battery box centre X offset from axle line | none | 0 | | Ruler | Record offset; a centre parameter is added only if the offset is not ~0 |
+| 3 | Battery box centre Y offset from centre line | none | 0 | | Ruler | Side: left / right; same centre-parameter rule |
 | 4 | Board size X | `BOARD_X_MM` | 21.0 | | Calipers | |
 | 4 | Board size Y | `BOARD_Y_MM` | 51.0 | | Calipers | |
 | 4 | Board thickness | `BOARD_THICKNESS_MM` | 1.6 | | Calipers | |
@@ -160,18 +168,22 @@ Measure the height of the block's bottom face above the surface, h_floor.
 | 5 | Motor block size X | `MOTOR_X_MM` | 32.0 | | Calipers | |
 | 5 | Motor block size Y | `MOTOR_Y_MM` | 22.0 | | Calipers | |
 | 5 | Motor centre distance from centre line | `MOTOR_CENTRE_Y_MM` | 38.0 (+/-) | | Ruler | Left: ____ right: ____ |
+| 5 | Motor block centre X offset from axle line | none | 0 | | Ruler | + = ahead of the axle line; a centre parameter is added only if the offset is not ~0 |
 | 5 | Motor block bottom | `MOTOR_BOTTOM_MM` | -14.0 | | Ruler | h_floor = ____ ; value = h_floor - 33.6 |
 | 6 | Caster centre X | `CASTER_CENTRE_X_MM` | 95.0 | | Ruler | From front edge: ____ |
+| 6 | Caster centre Y offset from centre line | none | 0 | | Ruler | Side: left / right; same centre-parameter rule |
 | 6 | Caster bracket size X | `CASTER_BRACKET_X_MM` | 16.0 | | Calipers | |
 | 6 | Caster bracket size Y | `CASTER_BRACKET_Y_MM` | 16.0 | | Calipers | |
-| 6 | Caster bracket bottom | `CASTER_BRACKET_BOTTOM_MM` | -16.0 | | Ruler | h_bracket = ____ ; installed height = ____ |
+| 6 | Caster bracket bottom | `CASTER_BRACKET_BOTTOM_MM` | -16.0 | | Ruler | h_bracket = ____ ; value = h_bracket - 33.6 |
+| 6 | Caster installed height (plate underside to floor) | none — check value | 43.8 expected | | Ruler | Compare with 46.8 - measured plate thickness; note any difference |
+| 6 | Caster attachment | none | — | | Visual | Screws / tape / glue: ______ ; spacer or gap between bracket and plate: ______ |
 | 6 | Caster ball diameter | `CASTER_BALL_R_MM` (radius = diameter / 2) | 20.0 diameter | | Calipers | If jaws cannot reach: exposed height = ____ , photo |
 
 ## Part C: what to send back
 
 1. The filled table (a photo of the filled page is acceptable).
 2. The Part A photos, plus any taken during Part B.
-3. The item 9 answers.
+3. The item 9 answers, including the fixing decision.
 4. One line on how the mount felt when seated: rocking, solid, or interfering.
 
 Also include the real battery box gap from A2, and the size readout shown by the slicer (it should read 40.0 x 90.0 x 49.0).

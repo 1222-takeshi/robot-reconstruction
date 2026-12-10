@@ -48,7 +48,7 @@ Do **not** print upside down. The foot pads would print as small overhangs at th
 
 ## Bed adhesion
 
-Only the two foot pads touch the bed: 2 x 320 = 640 mm^2 in total, under a 49.0 tall part. Use a brim. If a brim print fails, fall back to a raft.
+Only the two foot pads touch the bed: 2 x 320 = 640 mm^2 in total, under a 49.0 tall part. Use a brim. If a brim print fails, fall back to a raft — but a raft leaves the foot bottoms (the bonding faces) less flat, so after a raft print the flatness check in the post-print list is mandatory, and a part whose feet are not flat is reprinted with a brim rather than fitted.
 
 ## Material
 
@@ -70,7 +70,7 @@ PLA. This is an indoor fit-check prototype with a low mechanical load (a small s
 | Brim | ON, about 6 mm |
 | Raft | OFF (fallback only) |
 
-In the slice preview, check that supports touch the frame underside and posts only, and do not fill the sensor window.
+In the slice preview, check that the supports rise from the bed to the frame underside across its span, and that no support material intrudes into the sensor window.
 
 ## Pre-print checklist (FlashPrint)
 
@@ -81,7 +81,7 @@ In the slice preview, check that supports touch the frame underside and posts on
 5. Confirm the orientation is feet-down. Do not auto-rotate.
 6. Select the PLA material profile and apply the settings table.
 7. Enable supports and brim.
-8. Slice and inspect the preview: the first layer is exactly the two foot pads plus brim; supports are only under the frame; the window is open.
+8. Slice and inspect the preview: the first layer shows both foot pads in full, inside the brim, plus the bases of the supports that rise to the frame; the supports reach the frame underside; the window is open.
 9. Check that the estimated filament use and time are plausible for a 22.9 cm^3 part at 20 % infill.
 10. Send to the printer and watch the first layer complete before leaving it.
 
