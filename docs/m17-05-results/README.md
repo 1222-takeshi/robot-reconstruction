@@ -158,29 +158,29 @@ section — consistent with the M16-02 photo notes.
 
 ## Model artefacts (DGX, binaries stay out of git)
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| full/model_top.stl | 307,784 | `d1a893c6a8889bdcd76f3e3c0c7255658b4a7db0643d13127268167acb1fb12a` |
-| full/model_top.obj | 239,928 | `9c2dff4c45d7b53f57cfcf13e614577824abfa411953d5e373d4970d17bbd918` |
-| full/model_top.mtl | 2,089 | `b6e86c988b7fdee382e2c02b7b8130ee5025a94414a0b1c1dc75bfbd15dfdf46` |
-| full/view_iso.png | 219,856 | `ded84904caf9ff3956933ebfb04f0bae894300e81b78b2b92cda42c3c81a58a0` |
-| full/view_top.png | 215,935 | `d1b9c40493fedbfc195767971d00e45fc88ffbb68d81abfadba18f9e39a54743` |
-| full/view_side.png | 176,554 | `cda0ad9b57b8340b70801df065f53f6eab660e64213b3cf9c7229ffe089e18b9` |
-| mount/mount.stl | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
-| mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
-| mount/mount.mtl | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
-| mount/view_iso.png | 206,213 | `fc01cc5b67255c2e8e399aeadb03303f58be89ef01e860c1120214f0baef316a` |
-| mount/view_top.png | 190,944 | `fd2c48ad9fe532641f06c7bb4daa921e105bbc00a49bd7519fc9adb3265fa0d2` |
+| File | Location (DGX) | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| full/model_top.stl | `~/m17-210/full/` | 307,784 | `d1a893c6a8889bdcd76f3e3c0c7255658b4a7db0643d13127268167acb1fb12a` |
+| full/model_top.obj | `~/m17-210/full/` | 239,928 | `9c2dff4c45d7b53f57cfcf13e614577824abfa411953d5e373d4970d17bbd918` |
+| full/model_top.mtl | `~/m17-210/full/` | 2,089 | `b6e86c988b7fdee382e2c02b7b8130ee5025a94414a0b1c1dc75bfbd15dfdf46` |
+| full/view_iso.png | `~/m17-210/full/` | 219,856 | `ded84904caf9ff3956933ebfb04f0bae894300e81b78b2b92cda42c3c81a58a0` |
+| full/view_top.png | `~/m17-210/full/` | 215,935 | `d1b9c40493fedbfc195767971d00e45fc88ffbb68d81abfadba18f9e39a54743` |
+| full/view_side.png | `~/m17-210/full/` | 176,554 | `cda0ad9b57b8340b70801df065f53f6eab660e64213b3cf9c7229ffe089e18b9` |
+| mount/mount.stl | `~/m17mount/mount/` | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
+| mount/mount.obj | `~/m17mount/mount/` | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
+| mount/mount.mtl | `~/m17mount/mount/` | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
+| mount/view_iso.png | `~/m17mount/mount/` | 206,213 | `fc01cc5b67255c2e8e399aeadb03303f58be89ef01e860c1120214f0baef316a` |
+| mount/view_top.png | `~/m17mount/mount/` | 190,944 | `fd2c48ad9fe532641f06c7bb4daa921e105bbc00a49bd7519fc9adb3265fa0d2` |
 
 (Geometry exports are byte-identical across regenerations; PNG
 renders are not byte-stable between runs, so the PNG sizes and
-hashes above are those of this generation. The full-model rows
-are the corrected generation of 2026-12-10 under Issue #210,
-produced in DGX `~/m17-210/full/`; the `~/m17mount/` generation
-of 2026-12-08 is the pre-correction one. The mount rows are
-unchanged: the mount solid did not change (mount artefacts:
-`~/m17mount/mount/`, regenerated identically in
-`~/m17-210/mount/`).
+hashes above are those of the generation in the Location
+column. The full-model rows are the corrected generation of
+2026-12-10 under Issue #210; the pre-correction generation of
+2026-12-08 remains in `~/m17mount/full/`. The mount solid did
+not change: its geometry exports (STL/OBJ/MTL) regenerated
+byte-identically in `~/m17-210/mount/`; the mount PNG rows
+above are the 2026-12-08 generation in `~/m17mount/mount/`.)
 
 ## Verify before printing — [estimated] interface dimensions
 
