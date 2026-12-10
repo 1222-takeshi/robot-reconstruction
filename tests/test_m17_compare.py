@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,6 +9,16 @@ sys.path.insert(0, str(ROOT / "scripts" / "m17_compare"))
 
 import alignment as al
 import compare_logic as cl
+from compare import check_render_log
+
+try:
+    import numpy as np
+    from PIL import Image
+    import compare
+except ImportError:
+    HAS_IMAGE_DEPS = False
+else:
+    HAS_IMAGE_DEPS = True
 
 
 def load_alignment():
@@ -132,6 +143,86 @@ class GridTests(unittest.TestCase):
         stats = cl.mask_stats(photo)
         self.assertEqual(stats["px"], 2)
         self.assertEqual(stats["centroid"], [0.5, 0.0])
+
+class IdColorTests(unittest.TestCase):
+    def test_every_colour_decodes_to_its_part(self):
+        for name, color in cl.PART_ID_COLORS.items():
+            self.assertEqual(cl.decode_id_color(*color), name)
+            self.assertTrue(set(color) <= set(cl.ID_LEVELS))
+
+    def test_colours_unique_and_not_background(self):
+        colors = list(cl.PART_ID_COLORS.values())
+        self.assertEqual(len(set(colors)), len(colors))
+        self.assertNotIn((0, 0, 0), colors)
+
+    def test_legacy_base_colours(self):
+        legacy = {(255, 0, 0): "BasePlate", (0, 255, 0): "Tire_Left",
+                  (0, 0, 255): "Tire_Right", (255, 255, 0): "Axle"}
+        for color, name in legacy.items():
+            self.assertEqual(cl.decode_id_color(*color), name)
+
+    def test_off_table_colour_is_none(self):
+        self.assertIsNone(cl.decode_id_color(128, 128, 128))
+        self.assertIsNone(cl.decode_id_color(0, 0, 0))
+
+    def test_quantize_boundaries(self):
+        got = [cl.quantize_level(v) for v in (0, 63, 64, 128, 191, 192, 255)]
+        self.assertEqual(got, [0, 0, 128, 128, 128, 255, 255])
+
+    def test_variant_parts(self):
+        self.assertEqual(cl.FULL_PARTS, cl.BASE_PARTS + (
+            "BatteryBox", "ControlBoard", "ConnectorBlock",
+            "Motor_Left", "Motor_Right", "Caster"))
+        self.assertEqual(set(cl.MODEL_VARIANTS), {"base", "full"})
+        self.assertEqual(cl.MODEL_VARIANTS["base"], cl.BASE_PARTS)
+        self.assertEqual(cl.MODEL_VARIANTS["full"], cl.FULL_PARTS)
+        self.assertEqual(set(cl.PART_ID_COLORS), set(cl.FULL_PARTS))
+
+
+@unittest.skipUnless(HAS_IMAGE_DEPS, "requires numpy and Pillow")
+class DecodeIdPassTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "render_id.png"
+        img = Image.new("RGB", (4, 1))
+        img.putdata([(255, 0, 0), (255, 128, 0), (0, 0, 0), (128, 128, 128)])
+        img.save(self.path)
+
+    def test_full_variant_masks(self):
+        masks = compare.decode_id_pass(self.path, "full")
+        np.testing.assert_array_equal(masks["BasePlate"], [[True, False, False, False]])
+        np.testing.assert_array_equal(masks["ConnectorBlock"], [[False, True, False, False]])
+        for mask in masks.values():
+            self.assertFalse(mask[:, 2:].any())
+
+    def test_base_variant_excludes_connector_block(self):
+        masks = compare.decode_id_pass(self.path, "base")
+        self.assertNotIn("ConnectorBlock", masks)
+
+
+class CheckRenderLogTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.dir_path = Path(directory.name)
+        self.log_path = self.dir_path / "render_log.json"
+
+    def test_matching_variant(self):
+        self.log_path.write_text(json.dumps([{"model_variant": "full"}]))
+        self.assertIsNone(check_render_log(self.dir_path, "full"))
+
+    def test_legacy_log(self):
+        self.log_path.write_text(json.dumps([{"frame_index": 1}]))
+        self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "base"))
+
+    def test_mismatched_variant(self):
+        self.log_path.write_text(json.dumps([
+            {"model_variant": "full"}, {"model_variant": "base"}]))
+        self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "full"))
+
+    def test_missing_log(self):
+        self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "base"))
 
 
 if __name__ == "__main__":
