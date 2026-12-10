@@ -94,6 +94,23 @@ cycle 1).
 | Motor_Right | 1.00 (1 px) | not visible | 1.00 (6 px) |
 | Caster | 0.00 (5 px) | not visible | not visible |
 
+## Correction (2026-12-10, Issue #210)
+
+Cycle 2 above was run with the control board and the connector
+block placed on the rear plate section. Direct inspection of
+Capture A frames 65 / 93 / 120 under Issue #210 shows both parts
+sit on the front (long) section; the placement in
+`build_robot_top.py` has been corrected and this cycle re-run.
+Finding 3's reading is superseded: with the corrected placement,
+frame #120 shows the board at 247 visible px with coverage 1.00
+(was 42 px / 0.00) and the connector at 62 px / 1.00 (was 7 px /
+0.00), while overall IoU is unchanged (0.6756 → 0.6758 /
+0.7165 / 0.6539). The rear-view board coverage of 1.00 recorded
+above was an artefact of the overlap-only measure (coverage does
+not identify which part a photo pixel belongs to); corrected, it
+reads 0.74 / 0.67 in the rear views. Full record:
+docs/m17-11-results/README.md.
+
 ## Findings (recorded only; no model changes in this issue)
 
 1. **The cycle-1 top defect did not materially shrink.** Total

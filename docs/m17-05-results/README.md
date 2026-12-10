@@ -10,6 +10,22 @@ dimension that is not in the measurement record is tagged
 `[estimated]` and listed in the verify-before-printing list at the
 end.
 
+## Correction (2026-12-10, Issue #210)
+
+The M17-05 placement of the control board and the connector block
+was front/rear flipped: they were modelled on the rear plate
+section, but Capture A frames 65 / 93 / 120 show both parts on the
+front (long) section, on the opposite side of the battery box from
+the slotted rear tabs. Both parts have been moved in
+`build_robot_top.py` (the board's long axis also follows the
+photographs: along X, not Y), the obstacle bounds in
+`build_mount_example.py` updated to match, and the equipment
+bounds, mount clearance rows and full-model artefact hashes below
+are the corrected values. The top and mount scripts were re-run
+on 2026-12-10 (all FIT checks pass; the base gate was re-run and
+still passes). Full adjudication record:
+docs/m17-11-results/README.md. All values remain [estimated].
+
 ## Deliverables
 
 - `scripts/m17_model/build_robot_top.py` — the base model plus the
@@ -41,8 +57,8 @@ Bounds below are measured back from the built geometry (mm).
 | Object | Bounds X | Bounds Y | Bounds Z | Basis |
 | --- | --- | --- | --- | --- |
 | BatteryBox | −28.0 … 28.0 | −46.5 … 46.5 | 13.2 … 39.7 | box + tape strap shell, across the axle line |
-| ControlBoard | −58.5 … −37.5 | −33.5 … 17.5 | 13.2 … 18.3 | Pico-class board (21 × 51 slab + component block), rear section, clear of the battery box in X |
-| ConnectorBlock | −55.0 … −41.0 | 26.0 … 38.0 | 13.2 … 22.2 | orange connector block by the board |
+| ControlBoard | 60.5 … 111.5 | −18.5 … 2.5 | 13.2 … 18.3 | Pico-class board (51 × 21 slab + component block), front section, clear of the battery box in X (placement corrected 2026-12-10, Issue #210) |
+| ConnectorBlock | 38.0 … 52.0 | 26.0 … 38.0 | 13.2 … 22.2 | orange connector block by the board, front section (placement corrected 2026-12-10, Issue #210) |
 | Motor_Left | −16.0 … 16.0 | 27.0 … 49.0 | −14.0 … 10.2 | gearbox envelope under the plate, inboard of the tire |
 | Motor_Right | −16.0 … 16.0 | −49.0 … −27.0 | −14.0 … 10.2 | mirror of Motor_Left |
 | Caster | 85.0 … 105.0 | −10.0 … 10.0 | −33.6 … 10.2 | bracket + ball (unioned; bracket embeds into the ball as its housing) under the front plate section |
@@ -106,8 +122,8 @@ including its strap):
 | Feet max \|y\| | 38.0 mm — inside even the measured narrow plate width (±49.65 mm), so the footprint does not depend on the [estimated] wider front section |
 | Frame max \|y\| | 45.0 mm (airborne overhang, no plate interface) |
 | Clearance to BatteryBox [estimated] | 18.0 mm (frame rear edge; the feet themselves are 28.0 mm ahead of the box in X) |
-| Clearance to ControlBoard [estimated] | 83.5 mm |
-| Clearance to ConnectorBlock [estimated] | 87.0 mm |
+| Clearance to ControlBoard [estimated] | 0.0 mm in plan view — corrected 2026-12-10 (Issue #210): the board sits on the front section, under the mount frame; the frame underside (58.2) clears the board top (18.3) by 39.9 mm vertically, and the nearest post clears the board edge by 3.5 mm laterally. (Originally recorded as 83.5 mm, against the flipped rear placement.) |
+| Clearance to ConnectorBlock [estimated] | 0.0 mm in plan view — corrected 2026-12-10 (Issue #210): the connector sits on the front section, partly under the mount frame; the frame underside clears the connector top (22.2) by 36.0 mm vertically, and the nearest foot clears the block by 4.0 mm in X. (Originally recorded as 87.0 mm, against the flipped rear placement.) |
 
 Screw holes: **none in the feet, by design.** The only screw
 pattern on the plate in the record is the front 2x2 screw heads,
@@ -132,23 +148,24 @@ All runs on DGX with the Blender 4.0.2 wrapper
 | `build_mount_example.py` headless run | exit 0; OBJ has the single `SensorMount` `o` record; 0 non-manifold edges (watertight); all FIT checks pass (above) |
 
 Renders: full model `view_iso.png` / `view_top.png` /
-`view_side.png` (in `~/m17mount/full/`); mount `view_iso.png` /
+`view_side.png` (corrected generation in `~/m17-210/full/`;
+the `~/m17mount/full/` set predates the Issue #210 correction); mount `view_iso.png` /
 `view_top.png` (in `~/m17mount/mount/`). The iso and top renders of
 the full model were inspected: the battery box crosses the axle
-line with its strap, the board and orange connector sit on the rear
-section, the caster ball touches the floor line under the front
+line with its strap, the board and orange connector sit on the front
+section (placement corrected 2026-12-10, Issue #210), the caster ball touches the floor line under the front
 section — consistent with the M16-02 photo notes.
 
 ## Model artefacts (DGX `~/m17mount/`, binaries stay out of git)
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| full/model_top.stl | 307,784 | `45c6fdb33b740e5a041676720f6ad53b5854b53935d178c4724f52bf915d3b5c` |
-| full/model_top.obj | 239,948 | `7578a607f5f09953eb5657e9f99aeda09098a3e80fefacef0876edfb0f988039` |
+| full/model_top.stl | 307,784 | `d1a893c6a8889bdcd76f3e3c0c7255658b4a7db0643d13127268167acb1fb12a` |
+| full/model_top.obj | 239,928 | `9c2dff4c45d7b53f57cfcf13e614577824abfa411953d5e373d4970d17bbd918` |
 | full/model_top.mtl | 2,089 | `b6e86c988b7fdee382e2c02b7b8130ee5025a94414a0b1c1dc75bfbd15dfdf46` |
-| full/view_iso.png | 217,120 | `b011890040025e2a514ab9c6462d88653a29a069cb88957e709eabe2c06e4617` |
-| full/view_top.png | 220,482 | `ab2724523583cee06ae94b80d99a675cf52367a3eca2f2e6136bde7240d40dee` |
-| full/view_side.png | 176,149 | `c5678ec7b25f2d6105427f6b8489511ab53e8029d7911dfaac5dc570de4ce5e5` |
+| full/view_iso.png | 219,856 | `ded84904caf9ff3956933ebfb04f0bae894300e81b78b2b92cda42c3c81a58a0` |
+| full/view_top.png | 215,935 | `d1b9c40493fedbfc195767971d00e45fc88ffbb68d81abfadba18f9e39a54743` |
+| full/view_side.png | 176,554 | `cda0ad9b57b8340b70801df065f53f6eab660e64213b3cf9c7229ffe089e18b9` |
 | mount/mount.stl | 9,284 | `2ab94a37f296456f1513e6c87cacd644582ce1cbcc3747424caa0f119e8e0be9` |
 | mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` |
 | mount/mount.mtl | 236 | `a208b327569409ba408c82ab5b6d91336dcc26763208aac5b688da8d4ce7fc1d` |
@@ -157,7 +174,11 @@ section — consistent with the M16-02 photo notes.
 
 (Geometry exports are byte-identical across regenerations; PNG
 renders are not byte-stable between runs, so the PNG sizes and
-hashes above are those of this generation.)
+hashes above are those of this generation. The full-model rows
+are the corrected generation of 2026-12-10 under Issue #210,
+produced in DGX `~/m17-210/full/`; the `~/m17mount/` generation
+of 2026-12-08 is the pre-correction one. The mount rows are
+unchanged: the mount solid did not change.)
 
 ## Verify before printing — [estimated] interface dimensions
 
@@ -176,6 +197,11 @@ the physical robot:
    the real box (and its strap and wiring) may sit differently.
 4. **Control board and connector block size and position
    [estimated]** — clearances to the mount are indicative only.
+   (Section placement corrected 2026-12-10 under Issue #210:
+   both parts sit on the front section, and the mount frame
+   passes over them — the corrected margins are the small values
+   in the mount fit table above, not the 83.5 / 87.0 mm first
+   recorded.)
 5. **Motor/gearbox block size and position [estimated]** — the
    2.3 mm tire clearance is internal to the model.
 6. **Caster position, ball size, bracket footprint, installed
