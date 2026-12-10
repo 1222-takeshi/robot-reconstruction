@@ -111,8 +111,8 @@ WINDOW_Y_MM = 28.0        # [design] window width (+/-14)
 # includes its strap (Y to +/-46.5).
 OBSTACLES = {
     "BatteryBox": (-28.0, 28.0, -46.5, 46.5),
-    "ControlBoard": (-58.5, -37.5, -33.5, 17.5),
-    "ConnectorBlock": (-55.0, -41.0, 26.0, 38.0),
+    "ControlBoard": (60.5, 111.5, -18.5, 2.5),
+    "ConnectorBlock": (38.0, 52.0, 26.0, 38.0),
 }
 
 

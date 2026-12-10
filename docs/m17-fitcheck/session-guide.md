@@ -105,6 +105,7 @@ Fixing decision (record one):
 From the plate top to the top of the box itself. The model box height is 26.0 (top at 39.2 in robot Z). The strap sits a further 0.5 proud, giving the model's highest point of 39.7. Note the strap height separately if it differs visibly.
 
 **#4 Control board** (calipers; position: ruler)
+- The board sits on the front (long) plate section, beyond the battery box from the axle line (placement corrected 2026-12-10, Issue #210).
 - Size along X and along Y, outer board edges.
 - Board thickness: the bare board only, at an edge.
 - Component height: from the board's top face to the top of the tallest component.
@@ -156,16 +157,16 @@ Measure the height of the block's bottom face above the surface, h_floor.
 | 8 | Strap height above box top | `STRAP_PROUD_MM` | 0.5 | | Calipers / ruler | Highest point = plate top + box height + this |
 | 3 | Battery box centre X offset from axle line | none | 0 | | Ruler | Record offset; a centre parameter is added only if the offset is not ~0 |
 | 3 | Battery box centre Y offset from centre line | none | 0 | | Ruler | Side: left / right; same centre-parameter rule |
-| 4 | Board size X | `BOARD_X_MM` | 21.0 | | Calipers | |
-| 4 | Board size Y | `BOARD_Y_MM` | 51.0 | | Calipers | |
+| 4 | Board size X | `BOARD_X_MM` | 51.0 | | Calipers | |
+| 4 | Board size Y | `BOARD_Y_MM` | 21.0 | | Calipers | |
 | 4 | Board thickness | `BOARD_THICKNESS_MM` | 1.6 | | Calipers | |
 | 4 | Board component height | `BOARD_COMPONENT_H_MM` | 3.5 | | Calipers | Above board top face |
-| 4 | Board centre X | `BOARD_CENTRE_X_MM` | -48.0 | | Ruler | From front edge: ____ |
+| 4 | Board centre X | `BOARD_CENTRE_X_MM` | 86.0 | | Ruler | From front edge: ____ |
 | 4 | Board centre Y | `BOARD_CENTRE_Y_MM` | -8.0 | | Ruler | Side: left / right |
 | 4 | Connector size X | `CONNECTOR_X_MM` | 14.0 | | Calipers | |
 | 4 | Connector size Y | `CONNECTOR_Y_MM` | 12.0 | | Calipers | |
 | 8 | Connector height above plate top | `CONNECTOR_H_MM` | 9.0 | | Calipers / ruler | |
-| 4 | Connector centre X | `CONNECTOR_CENTRE_X_MM` | -48.0 | | Ruler | From front edge: ____ |
+| 4 | Connector centre X | `CONNECTOR_CENTRE_X_MM` | 45.0 | | Ruler | From front edge: ____ |
 | 4 | Connector centre Y | `CONNECTOR_CENTRE_Y_MM` | 32.0 | | Ruler | Side: left / right |
 | 5 | Motor block size X | `MOTOR_X_MM` | 32.0 | | Calipers | |
 | 5 | Motor block size Y | `MOTOR_Y_MM` | 22.0 | | Calipers | |

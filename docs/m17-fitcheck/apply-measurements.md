@@ -39,7 +39,7 @@ Notes:
 - Item 2 moves the plate bottom plane from +10.2 to 13.2 - thickness. The motor tops and caster bracket top in `build_robot_top.py` derive from it and move automatically.
 - Item 1: `build_mount_example.py` may gain foot holes only after the pitch parameters exist. That is a separate design change, reviewed on its own.
 - Item 9: move the feet only if the fixing method chosen in the session cannot be carried out at the current patches — for example an obstruction sits inside the contact area that method needs (the bonding face, or the clamp's grip), or clamp access is blocked for a chosen clamping method. An obstruction outside the areas the chosen method uses is recorded in the results doc, not acted on; and if bonding was chosen and is feasible, impossible clamping is not a reason to move the feet. Moving the feet means changing `FOOT_CENTRE_X_MM` / `FOOT_CENTRE_Y_MM` [design] in `build_mount_example.py` and regenerating the mount. This is a design change, not a measurement update.
-- `BATTERY_STRAP_X_MM`, `STRAP_EMBED_MM` and the board component footprint (`BOARD_COMPONENT_X_MM`, `BOARD_COMPONENT_Y0_MM`, `BOARD_COMPONENT_Y1_MM`) are not measured in this session and keep [estimated]; if the measured board size changed, sanity-check in the regenerated FIT output that the component block still sits on the slab.
+- `BATTERY_STRAP_X_MM`, `STRAP_EMBED_MM` and the board component footprint (`BOARD_COMPONENT_X0_MM`, `BOARD_COMPONENT_X1_MM`, `BOARD_COMPONENT_Y_MM`) are not measured in this session and keep [estimated]; if the measured board size changed, check directly that the component block's X/Y ranges about the centre still lie inside the measured slab ranges — the scripts' FIT output does not check this (it checks the unioned board against the plate).
 
 ## 3. Update provenance
 
@@ -55,7 +55,7 @@ On DGX, using the Blender wrapper `~/rr185-run/run-blender.sh`, regenerate in or
 
 Confirm that the scripts' FIT checks pass with the new values, in particular:
 
-- Mount clearances against the measured equipment (previously, against the estimates: BatteryBox 18.0, ControlBoard 83.5, ConnectorBlock 87.0).
+- Mount clearances against the measured equipment (previously, against the estimates — as corrected 2026-12-10 under Issue #210: BatteryBox 18.0, ControlBoard 0.0 and ConnectorBlock 0.0 in plan view, both parts passing under the mount frame with 39.9 / 36.0 mm of vertical clearance. The values originally written here, 83.5 / 87.0, were computed against the flipped rear placement; see docs/m17-11-results/README.md).
 - Motor/tire clearance (2.3 in the current model).
 
 ## 5. Re-run the gates
