@@ -136,7 +136,7 @@ cycle 1).
    outline extends past the mask in places — consistent with an
    [estimated] size/position error and with depth dropout at its
    edges; the two are not separable here.
-3. **Board and connector overlap the mask fully from the rear
+3. **Board and connector overlap the mask strongly from the rear
    views only**: coverage 1.00 / 1.00 in #65 and 1.00 / 0.91 in
    #93, but 0.00 in #120, where they are barely visible (42 / 7
    px, at the rear of the plate behind the battery box from the
