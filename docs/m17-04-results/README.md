@@ -110,7 +110,7 @@ gate dimension):
 - The plate outline is simplified. (Updated in M17-11: the rear end
   now follows the shallow crescent outline adopted from the M17-10
   variant — a circular arc through the measured rear apex — instead
-  of the flat rear segment described here originally; see
+  of the flat rear segment in the original M17-04 model; see
   docs/m17-10-results/README.md.) The real rear section is also
   pierced by slots and small holes; those are still not modelled in
   the maintained model (they remain in the M17-10 variant script
