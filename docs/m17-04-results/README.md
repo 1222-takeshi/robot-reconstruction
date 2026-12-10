@@ -107,10 +107,15 @@ and stance.
 Known limitations (visual gaps, recorded honestly; none of them is a
 gate dimension):
 
-- The plate outline is simplified. The real rear end is a shallow
-  crescent section pierced by slots and small holes, and the real
-  outline deviates from the model's arc-plus-rounded-corners outline;
-  the plate's slots and holes are not modelled.
+- The plate outline is simplified. (Updated in M17-11: the rear end
+  now follows the shallow crescent outline adopted from the M17-10
+  variant — a circular arc through the measured rear apex — instead
+  of the flat rear segment in the original M17-04 model; see
+  docs/m17-10-results/README.md.) The real rear section is also
+  pierced by slots and small holes; those are still not modelled in
+  the maintained model (they remain in the M17-10 variant script
+  only), and the rest of the outline remains an
+  arc-plus-rounded-corners approximation.
 - Tire tread is not modelled: the real tires carry a chevron tread;
   the model has a smooth tread band with shoulder chamfers only.
 - Plate-top / underside equipment is not modelled: motors and

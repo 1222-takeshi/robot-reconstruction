@@ -156,3 +156,52 @@ python3 scripts/m17_scorer/score_run.py /tmp/run204 /tmp/run204/gate.json
     --out-dir ~/m17-204/cycle-v2
 # then photo_mask.py per selected frame and compare.py, as in run_cycle.sh
 ```
+
+## M17-11 adoption (follow-up, Issue #209)
+
+The partial adoption recommended above has been carried out: the
+crescent rear edge — and only the crescent — is now part of the
+maintained model `scripts/m17_model/build_robot_base.py`. The port is
+the variant's crescent change with the same parameter
+(`REAR_CRESCENT_DROP_MM = 3.0` [estimated], Capture A frames 65 / 93)
+and the same outline construction; the outline points the ported code
+produces are identical to the variant's crescent mode at the base
+dimensions and at both scorer perturbations. The rear slots/holes and
+the ablation switches were not ported; they remain in
+`build_robot_base_v2.py` only.
+
+Re-verification (DGX, Blender 4.0.2 wrapper, 2026-12-10):
+
+- Deterministic gate (repo scorer) on the updated maintained script:
+  **PASS**, all 8 sub-checks. The extracted dimensions are identical
+  to v1's (all 11 values, including plate length 206.3 mm and the
+  +0.25 mm end-gap closure split).
+- Comparison loop (base variant, same 3 ARKit views): IoU 0.6910 /
+  0.7242 / 0.6606 (frames 120 / 65 / 93), judged-only IoU 0.8008 /
+  0.9327 / 0.9070, plate coverage 0.7933 / 0.7966 / 0.8071 — identical
+  to the crescent-only ablation record above, so the mean IoU delta
+  vs the v1 baseline is +0.0014, as recorded. (The only difference in
+  the comparison record is the `model_variant` metadata field the
+  harness gained in M17-09.)
+- Downstream scripts against the updated base: `build_robot_top.py`
+  runs clean with all FIT checks true; `build_mount_example.py` runs
+  clean with all FIT checks true and its recorded values unchanged
+  (seating patches 320.0 mm² per foot; clearances BatteryBox 18.0 mm,
+  ControlBoard 83.5 mm, ConnectorBlock 87.0 mm).
+
+Artefacts on DGX in `~/m17-209/` (`gate.json`, `cycle/`, `top-out/`,
+`mount-out/`). SHA-256: `gate.json`
+`b95ca583552d37bdc42463eee4e171d3a4dc36ec25b9d9f097f4c2600ad53db8`,
+`cycle/comparison.json`
+`25a17ffdae16262c93c9964eb60202aacee1e7fb06c6b3f900777477c507ee75`.
+
+Reproduction:
+
+```bash
+# gate (from the repository root, on the DGX Blender environment)
+mkdir -p /tmp/run209 && cp scripts/m17_model/build_robot_base.py /tmp/run209/build_model.py
+python3 scripts/m17_scorer/score_run.py /tmp/run209 /tmp/run209/gate.json
+
+# comparison cycle (base variant), as in M17-08
+bash scripts/m17_compare/run_cycle.sh <package.rrcapture> <repo-root> <out-dir> base
+```

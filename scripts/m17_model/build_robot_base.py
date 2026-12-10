@@ -4,6 +4,12 @@ Maintained model script (M17-04). Regenerate the model by re-running this
 script; there is no parametric-editing requirement beyond the override
 interface below. Derived from the PoC round-2 adopted script
 (scripts/m17_poc/build_model.py, run L1) without geometry changes.
+M17-11 update: the plate's rear edge now follows the crescent outline
+adopted from the M17-10 variant (scripts/m17_model/build_robot_base_v2.py)
+— the flat rear segment is replaced by a shallow circular arc through
+the measured rear apex, so the plate length and end gaps are unchanged
+[estimated shape; Capture A frames 65 / 93]. The variant's rear
+slots/holes are NOT adopted; they stay in the variant script only.
 
 Target: Blender 4.0.2, background mode, e.g.
   ~/rr185-run/run-blender.sh --background --python-exit-code 1 \
@@ -75,6 +81,12 @@ PLATE_END_SECTION_WIDTH_MM = 110.0     # [estimated]
 CUTOUT_X_CLEARANCE_MM = 4.0            # [estimated]
 REAR_END_CORNER_X_MM = 22.0            # [estimated] rear arc depth
 REAR_END_CORNER_Y_MM = 40.0            # [estimated] rear arc reach inboard
+REAR_CRESCENT_DROP_MM = 3.0            # [estimated] M17-11: the rear corner
+                                       # arcs start this far forward of the
+                                       # rear apex and a circular arc (radius
+                                       # (drop^2 + 15^2) / (2*drop) = 39.0)
+                                       # closes the rear edge through the
+                                       # apex; Capture A frames 65 / 93
 FRONT_CORNER_RADIUS_MM = 14.0          # [estimated]
 TIRE_SHOULDER_CHAMFER_MM = 3.0         # [estimated]
 HUB_RIM_RADIAL_MM = 3.5                # [estimated]
@@ -161,7 +173,11 @@ def plate_outline(length, tire_d):
     cut = tire_d / 2 + CUTOUT_X_CLEARANCE_MM
     w, n = PLATE_END_SECTION_WIDTH_MM / 2, PLATE_WIDTH_MM / 2
     rx, ry, r = REAR_END_CORNER_X_MM, REAR_END_CORNER_Y_MM, FRONT_CORNER_RADIUS_MM
-    if x_rear + rx >= -cut or x_front - r <= cut:
+    # M17-11: the rear corner arcs start REAR_CRESCENT_DROP_MM forward of
+    # the apex, so their ellipse centres shift forward by the drop.
+    drop = REAR_CRESCENT_DROP_MM
+    co = rx + drop
+    if x_rear + co >= -cut or x_front - r <= cut:
         raise ValueError("plate too short for the end sections around the tire cutouts")
 
     def arc(cx, cy, ax, ay, a0, a1, steps=16):
@@ -170,12 +186,21 @@ def plate_outline(length, tire_d):
                 for i in range(steps + 1)]
 
     # counter-clockwise, starting on the -Y side at the rear
-    pts = arc(x_rear + rx, -w + ry, rx, ry, 180, 270)
+    pts = arc(x_rear + co, -w + ry, rx, ry, 180, 270)
     pts += [(-cut, -w), (-cut, -n), (cut, -n), (cut, -w)]
     pts += arc(x_front - r, -w + r, r, r, 270, 360)
     pts += arc(x_front - r, w - r, r, r, 0, 90)
     pts += [(cut, w), (cut, n), (-cut, n), (-cut, w)]
-    pts += arc(x_rear + rx, w - ry, rx, ry, 90, 180)
+    pts += arc(x_rear + co, w - ry, rx, ry, 90, 180)
+    # M17-11: close the rear edge with a circular arc through the two
+    # corner-arc start points (x_rear + drop, +/- (w - ry)) and the apex
+    # (x_rear, 0); centre (x_rear + C, 0), radius C. The arc's first/last
+    # points duplicate the neighbouring outline points and are dropped;
+    # short chords close the gaps.
+    h = w - ry
+    c = (drop * drop + h * h) / (2 * drop)
+    a0 = math.degrees(math.atan2(h, drop - c))
+    pts += arc(x_rear + c, 0.0, c, c, a0, 360.0 - a0, steps=12)[1:-1]
     return pts
 
 
