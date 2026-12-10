@@ -112,19 +112,25 @@ BATTERY_STRAP_X_MM = 10.0      # [estimated] tape strap band across the box
 STRAP_PROUD_MM = 0.5           # [estimated] strap shell stands proud of the box
 STRAP_EMBED_MM = 1.0           # [estimated] strap shell embeds into the box
 BOARD_COMPONENT_EMBED_MM = 0.5  # [estimated] component block embeds into the slab
-BOARD_X_MM = 21.0              # [estimated] Pico-class board, long axis along Y
-BOARD_Y_MM = 51.0              # [estimated]
+BOARD_X_MM = 51.0              # [estimated] Pico-class board, long axis along X
+BOARD_Y_MM = 21.0              # [estimated]
 BOARD_THICKNESS_MM = 1.6       # [estimated] board slab
 BOARD_COMPONENT_H_MM = 3.5     # [estimated] component block above the slab
-BOARD_COMPONENT_X_MM = 15.0    # [estimated] component block footprint
-BOARD_COMPONENT_Y0_MM = -20.0  # [estimated] component block, relative to centre
-BOARD_COMPONENT_Y1_MM = 15.0   # [estimated]
-BOARD_CENTRE_X_MM = -48.0      # [estimated] rear section of the plate top,
+BOARD_COMPONENT_X0_MM = -20.0  # [estimated] component block along the board's
+BOARD_COMPONENT_X1_MM = 15.0   # [estimated] long axis (X), relative to centre
+BOARD_COMPONENT_Y_MM = 15.0    # [estimated] component block width across the board
+# Placement corrected under Issue #210 (2026-12-10): Capture A frames
+# 65 / 93 / 120 place the board and the connector on the FRONT (long)
+# plate section, on the opposite side of the battery box from the
+# slotted rear tabs; the original M17-05 placement put them on the
+# rear section. See docs/m17-11-results/README.md.
+BOARD_CENTRE_X_MM = 86.0       # [estimated] front section of the plate top,
 BOARD_CENTRE_Y_MM = -8.0       # [estimated] clear of the battery box in X
 CONNECTOR_X_MM = 14.0          # [estimated] orange connector block, by the board
 CONNECTOR_Y_MM = 12.0          # [estimated]
 CONNECTOR_H_MM = 9.0           # [estimated]
-CONNECTOR_CENTRE_X_MM = -48.0  # [estimated]
+CONNECTOR_CENTRE_X_MM = 45.0   # [estimated] front section, between the
+                               # battery box and the board (Issue #210)
 CONNECTOR_CENTRE_Y_MM = 32.0   # [estimated]
 MOTOR_X_MM = 32.0              # [estimated] gearbox block under the plate,
 MOTOR_Y_MM = 22.0              # [estimated] inboard of each tire, at the axle
@@ -214,8 +220,8 @@ def build_control_board():
                        cy - BOARD_Y_MM / 2, cy + BOARD_Y_MM / 2,
                        PLATE_TOP_MM, slab_top, mat_board)
     board.data.materials.append(mat_comp)
-    x0, x1 = cx - BOARD_COMPONENT_X_MM / 2, cx + BOARD_COMPONENT_X_MM / 2
-    y0, y1 = cy + BOARD_COMPONENT_Y0_MM, cy + BOARD_COMPONENT_Y1_MM
+    x0, x1 = cx + BOARD_COMPONENT_X0_MM, cx + BOARD_COMPONENT_X1_MM
+    y0, y1 = cy - BOARD_COMPONENT_Y_MM / 2, cy + BOARD_COMPONENT_Y_MM / 2
     comp = box_object("_comp", x0, x1, y0, y1,
                       slab_top - BOARD_COMPONENT_EMBED_MM,
                       slab_top + BOARD_COMPONENT_H_MM, mat_comp)
