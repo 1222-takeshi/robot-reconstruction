@@ -104,7 +104,8 @@ sit on the front (long) section; the placement in
 Finding 3's reading is superseded: with the corrected placement,
 frame #120 shows the board at 247 visible px with coverage 1.00
 (was 42 px / 0.00) and the connector at 62 px / 1.00 (was 7 px /
-0.00), while overall IoU is unchanged (0.6756 → 0.6758 /
+0.00), while overall IoU is essentially unchanged (frame 120:
+0.6756 → 0.6758; frames 65 / 93 identical to three decimals at
 0.7165 / 0.6539). The rear-view board coverage of 1.00 recorded
 above was an artefact of the overlap-only measure (coverage does
 not identify which part a photo pixel belongs to); corrected, it

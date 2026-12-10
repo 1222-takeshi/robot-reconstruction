@@ -122,7 +122,7 @@ including its strap):
 | Feet max \|y\| | 38.0 mm — inside even the measured narrow plate width (±49.65 mm), so the footprint does not depend on the [estimated] wider front section |
 | Frame max \|y\| | 45.0 mm (airborne overhang, no plate interface) |
 | Clearance to BatteryBox [estimated] | 18.0 mm (frame rear edge; the feet themselves are 28.0 mm ahead of the box in X) |
-| Clearance to ControlBoard [estimated] | 0.0 mm in plan view — corrected 2026-12-10 (Issue #210): the board sits on the front section, under the mount frame; the frame underside (58.2) clears the board top (18.3) by 39.9 mm vertically, and the nearest post clears the board edge by 3.5 mm laterally. (Originally recorded as 83.5 mm, against the flipped rear placement.) |
+| Clearance to ControlBoard [estimated] | 0.0 mm in plan view — corrected 2026-12-10 (Issue #210): the board sits on the front section, under the mount frame; the frame underside (58.2) clears the board top (18.3) by 39.9 mm vertically, and the nearest foot pad clears the board edge by 3.5 mm laterally (the post above it by 6.5 mm). (Originally recorded as 83.5 mm, against the flipped rear placement.) |
 | Clearance to ConnectorBlock [estimated] | 0.0 mm in plan view — corrected 2026-12-10 (Issue #210): the connector sits on the front section, partly under the mount frame; the frame underside clears the connector top (22.2) by 36.0 mm vertically, and the nearest foot clears the block by 4.0 mm in X. (Originally recorded as 87.0 mm, against the flipped rear placement.) |
 
 Screw holes: **none in the feet, by design.** The only screw
@@ -156,7 +156,7 @@ line with its strap, the board and orange connector sit on the front
 section (placement corrected 2026-12-10, Issue #210), the caster ball touches the floor line under the front
 section — consistent with the M16-02 photo notes.
 
-## Model artefacts (DGX `~/m17mount/`, binaries stay out of git)
+## Model artefacts (DGX, binaries stay out of git)
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -178,7 +178,9 @@ hashes above are those of this generation. The full-model rows
 are the corrected generation of 2026-12-10 under Issue #210,
 produced in DGX `~/m17-210/full/`; the `~/m17mount/` generation
 of 2026-12-08 is the pre-correction one. The mount rows are
-unchanged: the mount solid did not change.)
+unchanged: the mount solid did not change (mount artefacts:
+`~/m17mount/mount/`, regenerated identically in
+`~/m17-210/mount/`).
 
 ## Verify before printing — [estimated] interface dimensions
 

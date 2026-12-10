@@ -130,9 +130,10 @@ parts. The physical margins are:
   overlaps the board or the connector in plan;
 - frame underside (58.2) clears the board top (18.3) by **39.9 mm**
   and the connector top (22.2) by **36.0 mm** vertically;
-- the nearest post (Y −38 … −22) clears the board edge (Y −18.5)
-  by **3.5 mm** laterally; the nearest foot clears the connector
-  block by **4.0 mm** in X.
+- the nearest foot pad (Y −38 … −22) clears the board edge
+  (Y −18.5) by **3.5 mm** laterally (the post above it, Y −35 … −25,
+  clears it by 6.5 mm); the nearest foot clears the connector block
+  by **4.0 mm** in X.
 
 So the mount example still fits, but its true margins against the
 plate-top equipment are the small values above — not the 83.5 /
@@ -187,8 +188,8 @@ for it.
 | mount/mount.obj | 4,981 | `46ac0d4d5a35731d039118fc8ae17d197f49477aa75bf8a7341b97e22ef63658` (unchanged) |
 
 (PNG renders were also regenerated; as recorded in M17-05 they are
-not byte-stable between runs, so only their sizes are carried into
-the corrected M17-05 table.)
+not byte-stable between runs; the corrected M17-05 table carries
+the new sizes and hashes.)
 
 ## Execution note
 
