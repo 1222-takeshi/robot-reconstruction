@@ -133,6 +133,40 @@ class GridTests(unittest.TestCase):
         self.assertEqual(stats["px"], 2)
         self.assertEqual(stats["centroid"], [0.5, 0.0])
 
+class IdColorTests(unittest.TestCase):
+    def test_every_colour_decodes_to_its_part(self):
+        for name, color in cl.PART_ID_COLORS.items():
+            self.assertEqual(cl.decode_id_color(*color), name)
+            self.assertTrue(set(color) <= set(cl.ID_LEVELS))
+
+    def test_colours_unique_and_not_background(self):
+        colors = list(cl.PART_ID_COLORS.values())
+        self.assertEqual(len(set(colors)), len(colors))
+        self.assertNotIn((0, 0, 0), colors)
+
+    def test_legacy_base_colours(self):
+        legacy = {(255, 0, 0): "BasePlate", (0, 255, 0): "Tire_Left",
+                  (0, 0, 255): "Tire_Right", (255, 255, 0): "Axle"}
+        for color, name in legacy.items():
+            self.assertEqual(cl.decode_id_color(*color), name)
+
+    def test_off_table_colour_is_none(self):
+        self.assertIsNone(cl.decode_id_color(128, 128, 128))
+        self.assertIsNone(cl.decode_id_color(0, 0, 0))
+
+    def test_quantize_boundaries(self):
+        got = [cl.quantize_level(v) for v in (0, 63, 64, 128, 191, 192, 255)]
+        self.assertEqual(got, [0, 0, 128, 128, 128, 255, 255])
+
+    def test_variant_parts(self):
+        self.assertEqual(cl.FULL_PARTS, cl.BASE_PARTS + (
+            "BatteryBox", "ControlBoard", "ConnectorBlock",
+            "Motor_Left", "Motor_Right", "Caster"))
+        self.assertEqual(set(cl.MODEL_VARIANTS), {"base", "full"})
+        self.assertEqual(cl.MODEL_VARIANTS["base"], cl.BASE_PARTS)
+        self.assertEqual(cl.MODEL_VARIANTS["full"], cl.FULL_PARTS)
+        self.assertEqual(set(cl.PART_ID_COLORS), set(cl.FULL_PARTS))
+
 
 if __name__ == "__main__":
     unittest.main()

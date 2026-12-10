@@ -4,6 +4,45 @@ import math
 SECTOR_NAMES = ("front", "front-left", "left", "rear-left",
                 "rear", "rear-right", "right", "front-right")
 
+# Flat object colours of the visible-part ID pass (8-bit RGB as written
+# to the PNG).  Every channel is one of ID_LEVELS, so a decoded pixel
+# tolerates small deviations but not a colour-managed (tone-mapped)
+# render.  Black is the background and must never be a part colour.
+ID_LEVELS = (0, 128, 255)
+PART_ID_COLORS = {
+    "BasePlate": (255, 0, 0),
+    "Tire_Left": (0, 255, 0),
+    "Tire_Right": (0, 0, 255),
+    "Axle": (255, 255, 0),
+    "BatteryBox": (255, 0, 255),
+    "ControlBoard": (0, 255, 255),
+    "ConnectorBlock": (255, 128, 0),
+    "Motor_Left": (128, 0, 255),
+    "Motor_Right": (0, 128, 0),
+    "Caster": (255, 255, 255),
+}
+BASE_PARTS = ("BasePlate", "Tire_Left", "Tire_Right", "Axle")
+FULL_PARTS = BASE_PARTS + ("BatteryBox", "ControlBoard", "ConnectorBlock",
+                           "Motor_Left", "Motor_Right", "Caster")
+MODEL_VARIANTS = {"base": BASE_PARTS, "full": FULL_PARTS}
+
+
+def quantize_level(v):
+    """Nearest ID_LEVELS value; a value on a midpoint goes to the upper level."""
+    for lo, hi in zip(ID_LEVELS, ID_LEVELS[1:]):
+        if v < (lo + hi) / 2:
+            return lo
+    return ID_LEVELS[-1]
+
+
+def decode_id_color(r, g, b):
+    """Part name whose ID colour equals the quantized (r, g, b), else None."""
+    key = (quantize_level(r), quantize_level(g), quantize_level(b))
+    for name, color in PART_ID_COLORS.items():
+        if color == key:
+            return name
+    return None
+
 
 def sector_label(azimuth_deg):
     """8-wind sector of a robot-frame azimuth (deg, +X = front, +Y = left)."""

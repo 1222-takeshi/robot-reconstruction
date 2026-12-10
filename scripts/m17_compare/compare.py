@@ -21,6 +21,9 @@ Per view (all on the 256x192 depth grid):
   unattributed (the photo silhouette alone cannot say which part is
   missing there).
 
+The parts reported are those of --model-variant (base or full), which
+must match the variant that was rendered.
+
 Outputs comparison.json and per-view overlay PNGs (photo darkened;
 overlap yellow, photo-only green, render-only red).
 """
@@ -35,24 +38,24 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_logic as cl
 
-PARTS = ("BasePlate", "Tire_Left", "Tire_Right", "Axle")
-
 
 def load_render_mask(path):
     img = Image.open(path).convert("L")
     return np.asarray(img) >= 128
 
 
-def decode_id_pass(path):
-    """Visible-part masks from the flat-colour ID render."""
-    rgb = np.asarray(Image.open(path).convert("RGB")).astype(int)
-    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
-    return {
-        "BasePlate": (r >= 128) & (g < 128) & (b < 128),
-        "Tire_Left": (g >= 128) & (r < 128) & (b < 128),
-        "Tire_Right": (b >= 128) & (r < 128) & (g < 128),
-        "Axle": (r >= 128) & (g >= 128) & (b < 128),
-    }
+def decode_id_pass(path, variant):
+    """Visible-part masks from the flat-colour ID render.
+
+    Each channel is quantized with compare_logic.quantize_level and the
+    result must equal a part's colour exactly; other pixels belong to
+    no part.
+    """
+    rgb = np.asarray(Image.open(path).convert("RGB"))
+    lut = np.array([cl.quantize_level(v) for v in range(256)], dtype=np.uint8)
+    levels = lut[rgb]
+    return {name: np.all(levels == cl.PART_ID_COLORS[name], axis=-1)
+            for name in cl.MODEL_VARIANTS[variant]}
 
 
 def to_grid(mask):
@@ -73,12 +76,13 @@ def dominant_part_in_cell(part_masks, mismatch, cell, shape, cols=8, rows=6):
     return best
 
 
-def compare_view(view_dir, frame_index):
+def compare_view(view_dir, frame_index, variant):
     stem = f"frame_{frame_index:06d}"
     photo = np.load(os.path.join(view_dir, f"{stem}_photo_mask.npy"))
     valid = np.load(os.path.join(view_dir, f"{stem}_valid_mask.npy"))
     render = load_render_mask(os.path.join(view_dir, f"{stem}_render_all.png"))
-    part_masks = decode_id_pass(os.path.join(view_dir, f"{stem}_render_id.png"))
+    part_masks = decode_id_pass(
+        os.path.join(view_dir, f"{stem}_render_id.png"), variant)
     inter = photo & render
     union = photo | render
     photo_only = photo & ~render
@@ -167,12 +171,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dir", required=True, help="cycle output directory")
     ap.add_argument("--selection", required=True)
+    ap.add_argument("--model-variant", choices=sorted(cl.MODEL_VARIANTS),
+                    default="base")
     args = ap.parse_args()
     with open(args.selection) as f:
         selection = json.load(f)
-    views = [compare_view(args.dir, v["frame_index"])
+    views = [compare_view(args.dir, v["frame_index"], args.model_variant)
              for v in selection["selected"]]
-    result = {"views": views}
+    result = {"model_variant": args.model_variant, "views": views}
     with open(os.path.join(args.dir, "comparison.json"), "w") as f:
         json.dump(result, f, indent=1)
     for v in views:
