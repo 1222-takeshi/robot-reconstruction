@@ -16,9 +16,9 @@ Changes to the harness:
 | --- | --- |
 | `compare_logic.py` | Single source of truth for the ID-pass colour table: `PART_ID_COLORS` (channels restricted to `ID_LEVELS` = 0/128/255), `BASE_PARTS` / `FULL_PARTS` / `MODEL_VARIANTS`, `quantize_level`, `decode_id_color` |
 | `render_views.py` | `--model-variant {base,full}` (default base) and `--top-script`; one library loader for both model scripts; the built part set is checked against the variant; ID colours come from the shared table; `render_log.json` records the variant |
-| `compare.py` | `--model-variant {base,full}`; ID-pass decoding quantizes each channel to `ID_LEVELS` and matches the variant's colour table exactly; `comparison.json` records the variant |
+| `compare.py` | `--model-variant {base,full}`; ID-pass decoding quantizes each channel to `ID_LEVELS` and matches the variant's colour table exactly; `comparison.json` records the variant; refuses to compare renders whose `render_log.json` does not record the matching variant (see below) |
 | `run_cycle.sh` | Variant from the 4th argument, else `$MODEL_VARIANT`, else `base`; passes it to the render and compare steps |
-| `tests/test_m17_compare.py` | 17 tests (6 new): every ID colour decodes back to its part, colours unique and off-background, legacy base colours preserved, off-table colours decode to None, quantization boundaries, variant part lists |
+| `tests/test_m17_compare.py` | 23 tests (12 new): every ID colour decodes back to its part, colours unique and off-background, legacy base colours preserved, off-table colours decode to None, quantization boundaries, variant part lists, the production `decode_id_pass` on a synthetic PNG (skipped without numpy/Pillow), and the `render_log` guard (matching / legacy / mismatched / missing log) |
 
 One rendering detail had to change: Blender's default view transform
 tone-maps the flat ID colours (pure green was written as about
@@ -33,6 +33,15 @@ re-run end to end with the new code. Its `comparison.json` is
 identical to cycle 1's in every field except the added
 `model_variant` marker, and the selected views are the same frames
 (120 / 65 / 93; `selection.json` hash identical to cycle 1).
+
+The archived cycle-1 renders themselves are **not** re-comparable
+with the new decoder: their ID passes were written tone-mapped, so
+their colours quantize to no part and would silently lose pixels
+(e.g. every tire pixel). `compare.py` therefore checks
+`render_log.json` first and refuses a directory whose log does not
+record the requested variant, with a message to re-render;
+`run_cycle.sh` always renders before comparing, so the normal flow
+is unaffected.
 
 ## Method notes
 
@@ -56,9 +65,9 @@ front of it.
 
 | Frame | IoU cycle 1 | IoU cycle 2 | Δ | IoU (judged) cycle 1 | IoU (judged) cycle 2 | Δ |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 120 | 0.687 | 0.676 | −0.012 | 0.801 | 0.792 | −0.009 |
-| 65 | 0.725 | 0.717 | −0.009 | 0.939 | 0.930 | −0.009 |
-| 93 | 0.659 | 0.654 | −0.005 | 0.914 | 0.916 | +0.001 |
+| 120 | 0.6872 | 0.6756 | −0.012 | 0.8008 | 0.7919 | −0.009 |
+| 65 | 0.7252 | 0.7165 | −0.009 | 0.9390 | 0.9300 | −0.009 |
+| 93 | 0.6593 | 0.6539 | −0.005 | 0.9144 | 0.9157 | +0.001 |
 
 | Frame | Photo px | Render px c1 → c2 | Render px, no valid depth c1 → c2 | Photo-only px c1 → c2 | Judged render-only px c1 → c2 |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -66,8 +75,11 @@ front of it.
 | 65 | 4,021 | 5,278 → 5,344 | 1,227 → 1,253 | 112 → 112 | 142 → 182 |
 | 93 | 4,281 | 5,768 → 5,834 | 1,689 → 1,749 | 288 → 282 | 86 → 86 |
 
-Per-part visible coverage, cycle 2 (photo-confirmed fraction of the
-visible rendered part):
+Per-part visible coverage, cycle 2. Coverage is the fraction of a
+part's visible rendered pixels that overlap the photo mask. It is
+an overlap measure only: it does not establish that the photo
+pixels at those locations belong to that part (the same caveat as
+cycle 1).
 
 | Part | #120 | #65 | #93 |
 | --- | ---: | ---: | ---: |
@@ -86,18 +98,24 @@ visible rendered part):
 
 1. **The cycle-1 top defect did not materially shrink.** Total
    photo-only pixels went 1,313 → 1,297 (−16 px, −1.2 %), and the
-   largest model-missing cells are pixel-identical to cycle 1
-   (#120 middle-centre 319 px, middle-left 278 px, middle-centre
-   260 px; #65 middle-centre 82 px; #93 middle-centre 238 px).
-   The modelled equipment does not stand where those photo-only
-   regions are. What the equipment mostly does is (a) re-label
-   pixels the plate render already covered in cycle 1 — the photo
-   mask is a bbox-cropped depth mask, so the equipment's depth
-   points were already counted against the plate area behind them —
-   and (b) add silhouette above the plate outline, which lands
-   largely on pixels with no valid photo depth (unknown-depth
-   render px +45 / +26 / +60) or on judged render-only pixels
-   (+69 / +40 / 0), which is why the raw IoU slightly decreases.
+   photo-only counts of the largest model-missing cells are
+   identical to cycle 1 (#120 middle-centre 319 px, middle-left
+   278 px, middle-centre 260 px; #65 middle-centre 82 px;
+   #93 middle-centre 238 px) — the cells themselves are not
+   unchanged (e.g. judged render-only pixels in #120's
+   middle-centre cell rose 1 → 5), but the missing photo area did
+   not move. The modelled equipment does not stand where those
+   photo-only regions are. What the equipment mostly does is
+   (a) re-label pixels that overlapped the plate's rendered
+   projection in cycle 1 — the photo mask is a bbox-cropped depth
+   mask, so depth points in the equipment region were already
+   counted against the plate area behind them (which physical
+   part supplied those depth points is not identified by the
+   mask) — and (b) add silhouette above the plate outline, which
+   lands largely on pixels with no valid photo depth
+   (unknown-depth render px +45 / +26 / +60) or on judged
+   render-only pixels (+69 / +40 / 0), which is why the raw IoU
+   slightly decreases.
    Consequence: cycle 1's interpretation of those regions as "the
    plate-top equipment" is **not supported** at the equipment's
    [estimated] placement and size. Remaining candidates, not
@@ -106,29 +124,37 @@ visible rendered part):
    the dilated bbox that is not equipment (cabling; support/floor
    points are known mask inclusions); mask points belonging to the
    robot's far side.
-2. **The battery box is broadly where the model puts it**: coverage
-   0.71–0.81 with 947–1,580 confirmed px per view. It also produces
-   the largest judged model-excess cells in cycle 2 (#120
-   middle-left 60 px, #65 middle-left 41 px), i.e. its rendered
-   outline extends past the confirmed mask in places — consistent
-   with an [estimated] size/position error and with depth dropout
-   at its edges; the two are not separable here.
-3. **Board and connector are confirmed from the rear views only**:
-   coverage 1.00 / 1.00 in #65 and 1.00 / 0.91 in #93, but 0.00 in
-   #120, where they are barely visible (42 / 7 px, at the rear of
-   the plate behind the battery box from the front-right view) and
-   no photo pixel confirms them. No conclusion about their
-   placement can be drawn from #120.
+2. **The battery box's rendered silhouette broadly overlaps the
+   photo mask**: coverage 0.71–0.81, i.e. 947 / 1,082 / 1,579 of
+   its visible rendered pixels overlap the mask per view. As with
+   every part, coverage measures overlap with the depth mask; it
+   does not identify the photo pixels as battery-box pixels. The
+   box also dominates the largest judged model-excess cells in
+   #120 and #65 (cells of 60 and 41 judged render-only px, of
+   which 56 and 39 px are attributed to the box; the largest such
+   cell in #93 is the BasePlate's, 44 px), i.e. its rendered
+   outline extends past the mask in places — consistent with an
+   [estimated] size/position error and with depth dropout at its
+   edges; the two are not separable here.
+3. **Board and connector overlap the mask fully from the rear
+   views only**: coverage 1.00 / 1.00 in #65 and 1.00 / 0.91 in
+   #93, but 0.00 in #120, where they are barely visible (42 / 7
+   px, at the rear of the plate behind the battery box from the
+   front-right view) and no mask pixel overlaps them. No
+   conclusion about their placement can be drawn from #120.
 4. **Motors and caster are effectively invisible in these views**
    (0–6 visible px; they sit under the plate), and the axle is
    still invisible in all three. This loop, with these views,
    cannot assess them — the same observability limit as cycle 1,
    now covering the under-plate equipment as well.
-5. **Far-side tire remains unjudgeable** (Tire_Left 0.00 in #93,
-   Tire_Right 0.00 in #65, dominated by unknown-depth pixels);
-   near-side tires are unchanged. The bbox height ratios are
-   identical to cycle 1 (0.80–0.91), as the tires still set the
-   silhouette extremes.
+5. **Far-side tire remains mostly unjudgeable** (Tire_Left 0.00
+   in #93, Tire_Right 0.00 in #65): most of its visible pixels
+   have no valid depth, and the judged minority — 21 of 315 px
+   in #93, 52 of 162 px in #65, all render-only — shows no
+   overlap either, but is too small to separate a placement
+   error from mask dropout. Near-side tires are unchanged. The
+   bbox height ratios are identical to cycle 1 (0.80–0.91), as
+   the tires still set the silhouette extremes.
 
 ## Re-running the cycle
 

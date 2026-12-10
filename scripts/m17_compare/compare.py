@@ -21,8 +21,9 @@ Per view (all on the 256x192 depth grid):
   unattributed (the photo silhouette alone cannot say which part is
   missing there).
 
-The parts reported are those of --model-variant (base or full), which
-must match the variant that was rendered.
+The parts reported are those of --model-variant (base or full). Every
+entry in render_log.json must record that variant. Cycles with missing,
+legacy, or mismatched render logs must be re-rendered before comparison.
 
 Outputs comparison.json and per-view overlay PNGs (photo darkened;
 overlap yellow, photo-only green, render-only red).
@@ -32,14 +33,30 @@ import json
 import os
 import sys
 
-import numpy as np
-from PIL import Image
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_logic as cl
 
 
+def check_render_log(dir_path, variant):
+    path = os.path.join(dir_path, "render_log.json")
+    message = (f"{path}: renders were produced by an older or different "
+               f"pipeline. Re-render the cycle with --model-variant {variant}.")
+    try:
+        with open(path) as f:
+            entries = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return message
+    if not isinstance(entries, list) or not entries or any(
+            not isinstance(entry, dict) or entry.get("model_variant") != variant
+            for entry in entries):
+        return message
+    return None
+
+
 def load_render_mask(path):
+    import numpy as np
+    from PIL import Image
+
     img = Image.open(path).convert("L")
     return np.asarray(img) >= 128
 
@@ -51,6 +68,9 @@ def decode_id_pass(path, variant):
     result must equal a part's colour exactly; other pixels belong to
     no part.
     """
+    import numpy as np
+    from PIL import Image
+
     rgb = np.asarray(Image.open(path).convert("RGB"))
     lut = np.array([cl.quantize_level(v) for v in range(256)], dtype=np.uint8)
     levels = lut[rgb]
@@ -77,6 +97,9 @@ def dominant_part_in_cell(part_masks, mismatch, cell, shape, cols=8, rows=6):
 
 
 def compare_view(view_dir, frame_index, variant):
+    import numpy as np
+    from PIL import Image
+
     stem = f"frame_{frame_index:06d}"
     photo = np.load(os.path.join(view_dir, f"{stem}_photo_mask.npy"))
     valid = np.load(os.path.join(view_dir, f"{stem}_valid_mask.npy"))
@@ -174,6 +197,9 @@ def main():
     ap.add_argument("--model-variant", choices=sorted(cl.MODEL_VARIANTS),
                     default="base")
     args = ap.parse_args()
+    error = check_render_log(args.dir, args.model_variant)
+    if error:
+        ap.error(error)
     with open(args.selection) as f:
         selection = json.load(f)
     views = [compare_view(args.dir, v["frame_index"], args.model_variant)

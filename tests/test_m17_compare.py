@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,6 +9,16 @@ sys.path.insert(0, str(ROOT / "scripts" / "m17_compare"))
 
 import alignment as al
 import compare_logic as cl
+from compare import check_render_log
+
+try:
+    import numpy as np
+    from PIL import Image
+    import compare
+except ImportError:
+    HAS_IMAGE_DEPS = False
+else:
+    HAS_IMAGE_DEPS = True
 
 
 def load_alignment():
@@ -166,6 +177,52 @@ class IdColorTests(unittest.TestCase):
         self.assertEqual(cl.MODEL_VARIANTS["base"], cl.BASE_PARTS)
         self.assertEqual(cl.MODEL_VARIANTS["full"], cl.FULL_PARTS)
         self.assertEqual(set(cl.PART_ID_COLORS), set(cl.FULL_PARTS))
+
+
+@unittest.skipUnless(HAS_IMAGE_DEPS, "requires numpy and Pillow")
+class DecodeIdPassTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "render_id.png"
+        img = Image.new("RGB", (4, 1))
+        img.putdata([(255, 0, 0), (255, 128, 0), (0, 0, 0), (128, 128, 128)])
+        img.save(self.path)
+
+    def test_full_variant_masks(self):
+        masks = compare.decode_id_pass(self.path, "full")
+        np.testing.assert_array_equal(masks["BasePlate"], [[True, False, False, False]])
+        np.testing.assert_array_equal(masks["ConnectorBlock"], [[False, True, False, False]])
+        for mask in masks.values():
+            self.assertFalse(mask[:, 2:].any())
+
+    def test_base_variant_excludes_connector_block(self):
+        masks = compare.decode_id_pass(self.path, "base")
+        self.assertNotIn("ConnectorBlock", masks)
+
+
+class CheckRenderLogTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.dir_path = Path(directory.name)
+        self.log_path = self.dir_path / "render_log.json"
+
+    def test_matching_variant(self):
+        self.log_path.write_text(json.dumps([{"model_variant": "full"}]))
+        self.assertIsNone(check_render_log(self.dir_path, "full"))
+
+    def test_legacy_log(self):
+        self.log_path.write_text(json.dumps([{"frame_index": 1}]))
+        self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "base"))
+
+    def test_mismatched_variant(self):
+        self.log_path.write_text(json.dumps([
+            {"model_variant": "full"}, {"model_variant": "base"}]))
+        self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "full"))
+
+    def test_missing_log(self):
+        self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "base"))
 
 
 if __name__ == "__main__":
