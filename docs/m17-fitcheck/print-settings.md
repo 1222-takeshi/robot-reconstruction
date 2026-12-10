@@ -80,8 +80,8 @@ In the slice preview, check that the supports rise from the bed to the frame und
 4. Use **On Platform** so the foot bottoms sit on the build plate (Z = 0).
 5. Confirm the orientation is feet-down. Do not auto-rotate.
 6. Select the PLA material profile and apply the settings table.
-7. Enable supports and brim.
-8. Slice and inspect the preview: the first layer shows both foot pads in full, inside the brim, plus the bases of the supports that rise to the frame; the supports reach the frame underside; the window is open.
+7. Enable supports and brim (or a raft instead of the brim, if the raft fallback is being used).
+8. Slice and inspect the preview: the first layer shows both foot pads in full, inside the brim, plus the bases of the supports that rise to the frame; the supports reach the frame underside; the window is open. With a raft, the first layer is the raft itself: check instead the first model layer above the raft (both foot pads in full) and that the supports rise from the raft to the frame underside.
 9. Check that the estimated filament use and time are plausible for a 22.9 cm^3 part at 20 % infill.
 10. Send to the printer and watch the first layer complete before leaving it.
 

@@ -35,14 +35,15 @@ Promote `CASTER_BALL_R_MM` to [measured] only if the diameter was measured direc
 Notes:
 
 - Change tags only for quantities actually measured, one value at a time. Anything not measured keeps its current tag and stays on the verify list.
+- Parameters created by the update itself (the screw-pitch pair and any centre parameters) have no prior value or citation: they are created directly as [measured] with the session citation (step 3).
 - Item 2 moves the plate bottom plane from +10.2 to 13.2 - thickness. The motor tops and caster bracket top in `build_robot_top.py` derive from it and move automatically.
 - Item 1: `build_mount_example.py` may gain foot holes only after the pitch parameters exist. That is a separate design change, reviewed on its own.
-- Item 9: move the feet only if the patches are obstructed, or the fixing method chosen in the session is impossible at the current patches (if bonding was chosen and is feasible, impossible clamping is not a reason to move them). Moving the feet means changing `FOOT_CENTRE_X_MM` / `FOOT_CENTRE_Y_MM` [design] in `build_mount_example.py` and regenerating the mount. This is a design change, not a measurement update.
+- Item 9: move the feet only if the fixing method chosen in the session cannot be carried out at the current patches — for example an obstruction sits inside the contact area that method needs (the bonding face, or the clamp's grip), or clamp access is blocked for a chosen clamping method. An obstruction outside the areas the chosen method uses is recorded in the results doc, not acted on; and if bonding was chosen and is feasible, impossible clamping is not a reason to move the feet. Moving the feet means changing `FOOT_CENTRE_X_MM` / `FOOT_CENTRE_Y_MM` [design] in `build_mount_example.py` and regenerating the mount. This is a design change, not a measurement update.
 - `BATTERY_STRAP_X_MM`, `STRAP_EMBED_MM` and the board component footprint (`BOARD_COMPONENT_X_MM`, `BOARD_COMPONENT_Y0_MM`, `BOARD_COMPONENT_Y1_MM`) are not measured in this session and keep [estimated]; if the measured board size changed, sanity-check in the regenerated FIT output that the component block still sits on the slab.
 
 ## 3. Update provenance
 
-Update the provenance comments and source citations in the scripts, per value and according to its actual previous provenance: replace the photo-estimate citation for [estimated] values, and the placeholder note for the [provisional] plate thickness, with the session date and "physical session". For the new screw-pitch parameters, add the session citation when the parameters are created.
+Update the provenance comments and source citations in the scripts, per value and according to its actual previous provenance: replace the photo-estimate citation for [estimated] values, and the placeholder note for the [provisional] plate thickness, with the session date and "physical session". Parameters created by the update (the screw-pitch pair, any centre parameters) have no prior citation to replace: create them with the session citation and the [measured] tag.
 
 ## 4. Regenerate
 

@@ -132,9 +132,11 @@ Measure the height of the block's bottom face above the surface, h_floor.
 **#5 Motor/gearbox blocks** (calipers; position: ruler; robot tilted)
 - Size along X and along Y of the motor and gearbox envelope.
 - Distance from the plate centre line to each block's centre. Record both sides.
+- Offset of each block's centre from the axle line along X: distances from the axle line to the block's front and rear faces, averaged; note the direction (+ = ahead of the axle line). The model assumes 0.
 
 **#6 Caster** (robot tilted)
 - Centre position along X, from the plate front edge (ruler).
+- Centre offset from the plate centre line along Y (ruler). The model assumes 0.
 - Bracket footprint along X and along Y (calipers).
 - Ball diameter (calipers). This works only if the jaws reach the ball's equator past the bracket. If they do not, record the exposed height of the ball below the bracket and take a close-up photo with the ruler in frame.
 - How it is attached (screws, tape, glue): note it and photograph it.
