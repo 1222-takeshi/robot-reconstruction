@@ -6,9 +6,9 @@
     "repository": "colmap/colmap",
     "commit": "17cb850372452b8a662ab26173c390ee612a970d",
     "version": "4.0.1",
-    "executable": "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+    "executable": "~/.local/opt/colmap-4.0.1/install/bin/colmap",
     "sha256": "28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd",
-    "source": "/home/mtake/.local/src/colmap-4.0.1",
+    "source": "~/.local/src/colmap-4.0.1",
     "build": "Release / CUDA12.6.85 / architecture89",
     "database_user_version": 4000100
   },

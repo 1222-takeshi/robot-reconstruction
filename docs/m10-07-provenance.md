@@ -9,10 +9,10 @@
 
 WSL2 / Ubuntu24.04 / RTX4070SUPER12GB。既存stock executableを変更せず再使用。
 COLMAP4.0.1、official commit `17cb850372452b8a662ab26173c390ee612a970d`。
-Binary `/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap` SHA-256:
+Binary `~/.local/opt/colmap-4.0.1/install/bin/colmap` SHA-256:
 `28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd`。
-Clean source `/home/mtake/.local/src/colmap-4.0.1`、official origin確認済み。
-Build cache `/home/mtake/.local/build/colmap-4.0.1/CMakeCache.txt` SHA-256:
+Clean source `~/.local/src/colmap-4.0.1`、official origin確認済み。
+Build cache `~/.local/build/colmap-4.0.1/CMakeCache.txt` SHA-256:
 `ec152c31e239792a2cc029faf851d4d527fe780d423cc2c471af610952d7ec40`。
 Release / CUDA ON / SM89、nvcc12.6.85。lddでmissing libraryなし。
 Python adapter/testsは既存`.venv-m10`、新規package installやCOLMAP upgradeなし。

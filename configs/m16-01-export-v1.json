@@ -29,16 +29,16 @@
  },
  "frozen_before_running": true,
  "frozen_hashes": {
-  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
-  "configs/m14-01-registration-v1.json": "b6e2a0534ce047a2962e27b28ff4184b1fcabd035012c9896ef3480244023d4c",
-  "configs/m15-01-mesh-v1.json": "32d38cf1e4cf6dc62468f50dc8244ead2e0fd207cdfbb6ad1b749a684c3e179d",
+  "configs/m12-02-dimensional-validation-v2.json": "1d88f151c0aa12810c0c083b2078a0d1a01a4a4a984571423845b442fb5d81fd",
+  "configs/m14-01-registration-v1.json": "304531dee26c5ea809b376a39d8db16769f1b9486deca38a10481a83d0adb1fc",
+  "configs/m15-01-mesh-v1.json": "58c09fe54eb870995f40c7e69ea40f089190c53d46cc8c33d24279138fead2d8",
   "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
-  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_dimensions.py": "7363d87ca00bf2c7291aa00717054f34d242e4521ae968513b212990a7b8aff3",
   "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
-  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_dimensions.py": "b9dba97d28385f439b8b24e64248998e23521e56a86ba9736075543ecc1e0324",
   "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436",
-  "scripts/m14_register.py": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43",
-  "scripts/m15_mesh.py": "e4a4f5cf5b475f6c6b8e07730dbaae264f5fd2ed803ff69d406eeea3d5019b93"
+  "scripts/m14_register.py": "58a44d9af25e6565c85287e65f5d89342da348a50c88ed6c66b168a8fcf0e478",
+  "scripts/m15_mesh.py": "ce0141c04cde91d473bc79ba3ec11926505a8aa6bc65d3a8aeecacbf0d9d2a15"
  },
  "human_check": "After the Outcome the user imports the STL into Fusion 360 (units mm) and measures caliper-measurable dimensions on the model; those numbers are compared descriptively with the physical readings. The comparison does not change the Outcome and is not claimed as L1.",
  "inputs": {

@@ -215,7 +215,7 @@
   },
   "evaluation_invocations": {
     "python": "3.12.15 (main, Oct  1 2026, 20:49:34) [Clang 22.1.3 ]",
-    "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+    "cwd": "~/workspace/robot-reconstruction-m9-04-protocol",
     "freeze_record_commit": "8564acbd2b4eab84ee6dc19854c8ae0aac063e52",
     "evidence_role": "RETROSPECTIVE / SUPPLEMENTAL; independent physical validation already PASS",
     "invocations": [
@@ -223,9 +223,9 @@
         "capture": "A",
         "evaluation": "verifier",
         "argv": [
-          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
           "scripts/verify_rrcapture.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/b4a417d5-b249-44e9-9ae6-8ed232281ff7.rrcapture"
+          "~/workspace/robot-reconstruction/capture-data/b4a417d5-b249-44e9-9ae6-8ed232281ff7.rrcapture"
         ],
         "exit_code": 0,
         "report_sha256": "e7d2d7677b2d9124bb8f49c84618781b44d8aa4e74316532d53788e3a89f0d4e"
@@ -234,9 +234,9 @@
         "capture": "A",
         "evaluation": "v2",
         "argv": [
-          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
           "scripts/rrcapture_consistency_v2.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/b4a417d5-b249-44e9-9ae6-8ed232281ff7.rrcapture",
+          "~/workspace/robot-reconstruction/capture-data/b4a417d5-b249-44e9-9ae6-8ed232281ff7.rrcapture",
           "--config",
           "configs/rrcapture-consistency-v2.json"
         ],
@@ -247,9 +247,9 @@
         "capture": "B",
         "evaluation": "verifier",
         "argv": [
-          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
           "scripts/verify_rrcapture.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/423dca5c-3ff3-45c7-95df-219b666699b4.rrcapture"
+          "~/workspace/robot-reconstruction/capture-data/423dca5c-3ff3-45c7-95df-219b666699b4.rrcapture"
         ],
         "exit_code": 0,
         "report_sha256": "2ef44980f0aa8b2553a0df2f228003a67ed65da286067e638b6adf1d30007ab5"
@@ -258,9 +258,9 @@
         "capture": "B",
         "evaluation": "v2",
         "argv": [
-          "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+          "~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
           "scripts/rrcapture_consistency_v2.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/423dca5c-3ff3-45c7-95df-219b666699b4.rrcapture",
+          "~/workspace/robot-reconstruction/capture-data/423dca5c-3ff3-45c7-95df-219b666699b4.rrcapture",
           "--config",
           "configs/rrcapture-consistency-v2.json"
         ],
@@ -273,10 +273,10 @@
   "diagnostic_invocations": {
     "script_path_git_ignored": "capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py (main worktree)",
     "script_sha256": "8589eef0780806750c8b0f0f1f2169074cceab4c2618f0a7570794b795ac970a",
-    "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+    "cwd": "~/workspace/robot-reconstruction-m9-04-protocol",
     "commands": [
-      "PYTHONPATH=. uv run --python 3.12 python /Users/takeshimiura/workspace/robot-reconstruction/capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py A",
-      "PYTHONPATH=. uv run --python 3.12 python /Users/takeshimiura/workspace/robot-reconstruction/capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py B"
+      "PYTHONPATH=. uv run --python 3.12 python ~/workspace/robot-reconstruction/capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py A",
+      "PYTHONPATH=. uv run --python 3.12 python ~/workspace/robot-reconstruction/capture-data/out/m9-04-frozen-v2-8564acb/robot-diagnostic-point-audit.py B"
     ],
     "scope": "A worst supported contradiction pair; B shipped endpoint diagnostic pairs; no acceptance changes"
   },

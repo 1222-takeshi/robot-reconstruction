@@ -119,15 +119,15 @@ Raw evidenceやcandidate artifactの内容は変更されていない。SQLite p
 
 - `PYTHONPATH=. .venv-m3-02/bin/pytest -q` — 202 passed
 - `.venv-m3-02/bin/python -m compileall -q scripts tests`
-- `/home/mtake/.venvs/mapanything-1.1.4-gpu/bin/ruff check scripts/validate_mapanything_candidate_geometry.py tests/test_validate_mapanything_candidate_geometry.py`
-- `/home/mtake/.venvs/mapanything-1.1.4-gpu/bin/ruff format --check scripts/validate_mapanything_candidate_geometry.py tests/test_validate_mapanything_candidate_geometry.py`
+- `~/.venvs/mapanything-1.1.4-gpu/bin/ruff check scripts/validate_mapanything_candidate_geometry.py tests/test_validate_mapanything_candidate_geometry.py`
+- `~/.venvs/mapanything-1.1.4-gpu/bin/ruff format --check scripts/validate_mapanything_candidate_geometry.py tests/test_validate_mapanything_candidate_geometry.py`
 - `git diff --check`
 - read-only reviews: geometry/math、photogrammetry/coverage、CAD/artifact safety。修正後の再reviewでBLOCKING / IMPORTANTなし。
 
 診断再実行command（SQLiteが読むのは `inspect-copy` から複製したignored working copyだけ）:
 
 ```bash
-/home/mtake/.venvs/mapanything-1.1.4-gpu/bin/python scripts/validate_mapanything_candidate_geometry.py --verified-db-source results/colmap/main-front/pre-mapper-handoff-v1/pre-mapper/capture-B/inspect-copy --pairwise-work-dir results/mapanything/main-front/gpu-run-v1/geometry-validation-v1/pairwise-db-working-copy-corrected-coordinate-map-001
+~/.venvs/mapanything-1.1.4-gpu/bin/python scripts/validate_mapanything_candidate_geometry.py --verified-db-source results/colmap/main-front/pre-mapper-handoff-v1/pre-mapper/capture-B/inspect-copy --pairwise-work-dir results/mapanything/main-front/gpu-run-v1/geometry-validation-v1/pairwise-db-working-copy-corrected-coordinate-map-001
 ```
 
 解析JSONとrenderは `results/mapanything/main-front/gpu-run-v1/geometry-validation-v1/` 内のignored artifact。

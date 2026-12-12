@@ -19,14 +19,14 @@
   "protocol_sha256": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b",
   "binary_sha256": "28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd",
   "source_commit": "17cb850372452b8a662ab26173c390ee612a970d",
-  "command": [".venv-m10/bin/python", "scripts/m10_colmap.py", "preflight", "--out", "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight"],
-  "cwd": "/home/mtake/workspace/robot-reconstruction",
+  "command": [".venv-m10/bin/python", "scripts/m10_colmap.py", "preflight", "--out", "~/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight"],
+  "cwd": "~/workspace/robot-reconstruction",
   "resolved_paths": {
-    "output": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight",
-    "synthetic_database": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/database.db",
-    "synthetic_images": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/images",
-    "synthetic_sparse": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/sparse-startup",
-    "synthetic_dense": "/home/mtake/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/dense"
+    "output": "~/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight",
+    "synthetic_database": "~/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/database.db",
+    "synthetic_images": "~/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/images",
+    "synthetic_sparse": "~/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/sparse-startup",
+    "synthetic_dense": "~/workspace/robot-reconstruction/results/m10/colmap-m10-07/attempt-1/preflight/synthetic/dense"
   },
   "protected_hashes": {
     "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",

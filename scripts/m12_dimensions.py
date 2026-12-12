@@ -22,7 +22,7 @@ from scripts import m10_common as common
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m12-01-dimensional-validation-v1.json"
-PROTOCOL_SHA256 = "d6c709cc5b6b62cb19dda444e92a43005e1e12e8e5f573820e6fd6a69cfca3c3"
+PROTOCOL_SHA256 = "e654e668dd04841601bc80efa3160cf8b8d5b9784dc37fdeaa0fef5b7858724c"
 CAPTURES = {"A": "capture-a", "B": "capture-b"}
 DIMENSIONS = ("D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08")
 

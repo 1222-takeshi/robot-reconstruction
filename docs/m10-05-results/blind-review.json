@@ -1,6 +1,6 @@
 {
   "issue": 134,
-  "reviewer": "/root/m10_05_blind",
+  "reviewer": "~/m10_05_blind",
   "blind_initial": true,
   "mapping_not_read_before_freeze": true,
   "mapping_sha256": "8b93d110b9ed28874d4e13cdd8e9d370fd88917be3a888768e053e8d624a73f6",

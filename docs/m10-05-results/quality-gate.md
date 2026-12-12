@@ -8,9 +8,9 @@ Outcome C（DA3 geometry失敗）、Project Result Success（科学的問いにd
 
 | perspective | reviewer | BLOCKING | IMPORTANT | verdict |
 | --- | --- | --- | --- | --- |
-| DA3 model/geometry semantics | /root/da3_source_precommit | 0 | 0 | PASS |
-| fairness/arbitrary scale/leakage | /root/da3_deviation_adjudication | 0 | 0 | PASS |
-| reproducibility/license/artifact safety | /root/m10_05_blind | 0 | 0 | PASS after licence documentation fix |
+| DA3 model/geometry semantics | ~/da3_source_precommit | 0 | 0 | PASS |
+| fairness/arbitrary scale/leakage | ~/da3_deviation_adjudication | 0 | 0 | PASS |
+| reproducibility/license/artifact safety | ~/m10_05_blind | 0 | 0 | PASS after licence documentation fix |
 
 Pre-inference source review IMPORTANT: upstream untracked files could escape identity check。
 Fixed before precommit: `git status --porcelain` includes untracked files。

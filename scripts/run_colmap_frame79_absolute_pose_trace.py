@@ -33,13 +33,11 @@ from scripts.validate_colmap_r116_geometry import (
 )
 
 OUTPUT = Path("results/colmap/main-front/frame79-absolute-pose-trace-v1")
-TRACED = Path("/home/mtake/.local/opt/colmap-4.0.1-frame79-trace/install/bin/colmap")
+TRACED = Path.home() / ".local/opt/colmap-4.0.1-frame79-trace/install/bin/colmap"
 REMEDIATION_OUTPUT = Path(
     "results/colmap/main-front/frame79-absolute-pose-support-v1/remediation"
 )
-REMEDIATION_BINARY = Path(
-    "/home/mtake/.local/opt/colmap-4.0.1-frame79-remediation/install/bin/colmap"
-)
+REMEDIATION_BINARY = Path.home() / ".local/opt/colmap-4.0.1-frame79-remediation/install/bin/colmap"
 TARGET_NAME = "frame_000079_t000041_000000.jpg"
 RUN_NAMES = ("trace-run-001", "trace-run-002")
 REMEDIATION_RUN_NAMES = ("run-001", "run-002")

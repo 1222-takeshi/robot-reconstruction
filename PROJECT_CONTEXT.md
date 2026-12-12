@@ -129,7 +129,7 @@ Do not unnecessarily convert the full photogrammetry mesh into BRep.
 - Keep each PR/task small.
 - Do not install packages globally unless unavoidable.
 - Avoid running reconstruction workloads from /mnt/c.
-- Use the Linux filesystem under /home/mtake.
+- Use the Linux filesystem under ~
 
 ## Resource constraints
 

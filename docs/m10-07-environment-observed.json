@@ -1,7 +1,7 @@
 {
   "issue": 138,
   "observed_utc": "2026-10-05T11:06:22Z",
-  "environment": "/home/mtake/workspace/robot-reconstruction/.venv-m10",
+  "environment": "~/workspace/robot-reconstruction/.venv-m10",
   "python": "3.12.3",
   "packages": {
     "contourpy": "1.4.0",

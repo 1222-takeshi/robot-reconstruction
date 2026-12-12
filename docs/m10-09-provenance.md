@@ -10,7 +10,7 @@ No depth, LiDAR, external rays or scale fitting.
 Identical to M10-06/M10-08 (see `docs/m10-08-provenance.md`): upstream
 `3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9`, checkpoint revision
 `00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a` SHA-256 `fa06c0fd…`, DINOv2
-`7764ea0f…`, environment `/home/mtake/.venvs/mapanything-m10-06` (manifest and
+`7764ea0f…`, environment `~/.venvs/mapanything-m10-06` (manifest and
 lock hashes frozen; all 100 package versions re-checked at every run).
 
 ## Intrinsics source and transform

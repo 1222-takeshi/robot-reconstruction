@@ -197,7 +197,7 @@
         "--role",
         "primary",
         "--checkpoint",
-        "/home/mtake/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors",
+        "~/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors",
         "--out",
         "results/m10/da3-base-m10-05/A-primary"
       ],
@@ -291,7 +291,7 @@
         "--role",
         "rerun",
         "--checkpoint",
-        "/home/mtake/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors",
+        "~/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors",
         "--out",
         "results/m10/da3-base-m10-05/A-rerun"
       ],

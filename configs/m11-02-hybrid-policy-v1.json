@@ -84,7 +84,7 @@
   "derived_from": "FIT-camera views only (M11-01 split)",
   "execution": {
     "git_commit": "aba64e63ea0585cdf721c6223879f331f51c9cc2",
-    "script_sha256": "9d436a7b3e74e3548b135d8a8f4e9656031ff770aeee0f1176954aca202a4a8b",
+    "script_sha256": "a62321edf233818e9d2a062bedaa029895007603fead7c1939ec1d9e55bebbe4",
     "worktree_clean": true
   },
   "flagged_cameras": {
@@ -134,7 +134,7 @@
       "unflagged_median_agree_fraction_of_both": 0.6866086956521739
     }
   },
-  "protocol_sha256": "6b202f22dd7a9a7de1f4f06ca24bee97e9345068659c8e5d7ae53bc0a38f1d1d",
+  "protocol_sha256": "f5b6698eae0e021e63fbb1221cda89f0cdf0d543ed2f7f164d3f83a055533917",
   "rules": {
     "R1_roles": "metricized COLMAP dense geometry is the base (detail) source; ARKit LiDAR depth is the metric-consistency and gap-fill source",
     "R2_agree": "AGREE cells keep the COLMAP geometry unchanged (no averaging, no resampling of metric values)",

@@ -103,7 +103,7 @@ mutual ≥ 8 のとき USAC_MAGSAC（1.0 px, 0.999, 10000）、F inlier ≥ 8 �
 リポジトリのルートで実行する（出力先は既存でない新しいディレクトリ）:
 
 ```bash
-/home/mtake/.venvs/mapanything-1.1.4-gpu/bin/python \
+~/.venvs/mapanything-1.1.4-gpu/bin/python \
   scripts/mapanything_robot_mask_correspondence.py \
   --output-dir results/mapanything/robot-mask-correspondence-v1/<new-run>
 ```

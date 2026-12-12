@@ -6,9 +6,9 @@
   "lane": "M10-08 RGB + ARKit metric pose MapAnything Apache",
   "issue": 140,
   "protocol": "configs/m10-08-mapanything-arkit-pose-v1.json",
-  "protocol_sha256": "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e",
+  "protocol_sha256": "eaa1b64516f2cbfd23ad2b49f743a8ff043e09e16c69c788b4238d64f00055d1",
   "adapter": "scripts/m10_mapanything_pose.py",
-  "adapter_sha256": "c5a3b34358485096d16261bd17edbaa1abf2d72f27d17b5b1a89c0575ba52d17",
+  "adapter_sha256": "1ae181ab9efa674c6344ea43d8a9b3ded2d2d6a71406e3edba5176623d0456fe",
   "candidates": "results/m10/mapanything-arkit-pose-m10-08/{canonical,evaluation}/{A,B}-{primary,rerun}",
   "immutable": "M10-08 and M10-06 candidates, evaluations and renders are read only; never recomputed, rerun or re-rendered"
  },
@@ -47,7 +47,7 @@
   "repository": "facebookresearch/map-anything",
   "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
   "package_version": "1.1.4",
-  "path": "/home/mtake/src/map-anything-m10-06",
+  "path": "~/src/map-anything-m10-06",
   "license": "Apache-2.0"
  },
  "checkpoint": {
@@ -62,13 +62,13 @@
  "dino": {
   "repository": "facebookresearch/dinov2",
   "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
-  "path": "/home/mtake/src/dinov2-m10-06",
+  "path": "~/src/dinov2-m10-06",
   "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False"
  },
  "environment": {
-  "path": "/home/mtake/.venvs/mapanything-m10-06",
+  "path": "~/.venvs/mapanything-m10-06",
   "manifest": "configs/m10-mapanything-environment-v1.json",
-  "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+  "manifest_sha256": "9f0668ec2ce04790c01df635f03bc510769e9d1acfa7d96b025dfecdf6354b3f",
   "lock": "configs/m10-mapanything-requirements.txt",
   "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
   "python": "3.12.3",
@@ -402,13 +402,13 @@
   "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
   "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
   "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
-  "configs/m10-06-mapanything-apache-v1.json": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
-  "scripts/m10_mapanything.py": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+  "configs/m10-06-mapanything-apache-v1.json": "a4fdeac82c61898812a6cba1f007e9e0b62d1380a0c3ff5b013adba630f4421b",
+  "scripts/m10_mapanything.py": "2c03f57aff763f1ee8383c4a4c2a702cf4902aff27bcf0a369e7e3d6b81db13b",
   "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
-  "configs/m10-mapanything-environment-v1.json": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+  "configs/m10-mapanything-environment-v1.json": "9f0668ec2ce04790c01df635f03bc510769e9d1acfa7d96b025dfecdf6354b3f",
   "configs/m10-mapanything-requirements.txt": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
-  "configs/m10-08-mapanything-arkit-pose-v1.json": "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e",
-  "scripts/m10_mapanything_pose.py": "c5a3b34358485096d16261bd17edbaa1abf2d72f27d17b5b1a89c0575ba52d17",
+  "configs/m10-08-mapanything-arkit-pose-v1.json": "eaa1b64516f2cbfd23ad2b49f743a8ff043e09e16c69c788b4238d64f00055d1",
+  "scripts/m10_mapanything_pose.py": "1ae181ab9efa674c6344ea43d8a9b3ded2d2d6a71406e3edba5176623d0456fe",
   "docs/iphone-capture.md": "0a9bbeb1fdebc9f225edba8ee0c4b92f95c9a01e1376797517881d6adee29972"
  }
 }

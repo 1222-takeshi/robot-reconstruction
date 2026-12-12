@@ -202,7 +202,7 @@
   "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
   "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
   "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
-  "configs/m10-07-colmap-rgb-only-v1.json": "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b"
+  "configs/m10-07-colmap-rgb-only-v1.json": "eb17356c8f1da5be68871254e540a3f05130b1d6fa30e3f05c8472661cd9e565"
  },
  "operational_failure_policy": {
   "statement": "The fit is deterministic and fixed by the frozen split, estimator and inputs, so an exception raised after fitting (a code defect in geometry I/O, depth reading, file writing or reporting) cannot change any residual. Such a defect may be fixed without changing any frozen element (split, estimator, thresholds, criteria, outcomes, inputs) and the stage rerun; the failed attempt and the fix are recorded in the evidence. A scientific criterion that fails is final: no rerun, threshold change, split change, outlier removal or ICP.",

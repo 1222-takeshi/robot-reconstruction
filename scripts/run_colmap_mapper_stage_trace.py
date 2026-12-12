@@ -24,8 +24,8 @@ from scripts.validate_colmap_r116_geometry import (
 OUTPUT = Path("results/colmap/main-front/mapper-stage-trace-v1")
 REFERENCE = ROOT / "source/capture-B-reference.json"
 IMAGE_PATH = Path("results/colmap/main-front/pre-mapper-handoff-v1/selected-images")
-STOCK = Path("/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap")
-TRACED = Path("/home/mtake/.local/opt/colmap-4.0.1-stage-trace/install/bin/colmap")
+STOCK = Path.home() / ".local/opt/colmap-4.0.1/install/bin/colmap"
+TRACED = Path.home() / ".local/opt/colmap-4.0.1-stage-trace/install/bin/colmap"
 RUN_NAMES = ("trace-run-001", "trace-run-002")
 INCIDENT_SHM = "1ebba14273b922588cf32301a0288638c89f0ae0cbfaaaf3341cd16d4884fefd"
 

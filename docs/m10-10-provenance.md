@@ -10,7 +10,7 @@ model output, never the ARKit depth points.
 
 Identical to M10-06/08/09 (`docs/m10-08-provenance.md`, `docs/m10-09-provenance.md`):
 upstream `3d10cf7a…`, checkpoint revision `00f9c245…` SHA-256 `fa06c0fd…`,
-DINOv2 `7764ea0f…`, environment `/home/mtake/.venvs/mapanything-m10-06`
+DINOv2 `7764ea0f…`, environment `~/.venvs/mapanything-m10-06`
 (all 100 package versions re-checked at every run).
 
 ## Depth source semantics

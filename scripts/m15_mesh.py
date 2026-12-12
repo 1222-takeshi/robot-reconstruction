@@ -25,7 +25,7 @@ from scripts import m14_register as reg1
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m15-01-mesh-v1.json"
-PROTOCOL_SHA256 = "32d38cf1e4cf6dc62468f50dc8244ead2e0fd207cdfbb6ad1b749a684c3e179d"
+PROTOCOL_SHA256 = "58c09fe54eb870995f40c7e69ea40f089190c53d46cc8c33d24279138fead2d8"
 Unavailable = base.Unavailable
 
 
@@ -277,7 +277,7 @@ def run_one(
     write_input_ply(src, cloud, normals, colors)
     out: dict = {"depth": depth, "trim": trim}
     try:
-        run_mesher(config["tool"]["colmap"], src, dst, depth, trim)
+        run_mesher(str(Path(config["tool"]["colmap"]).expanduser()), src, dst, depth, trim)
         verts, vcols, faces = read_mesh(dst)
     except (subprocess.CalledProcessError, ValueError, KeyError, OSError) as error:
         out["error"] = str(error)
@@ -316,7 +316,7 @@ def run_one(
 def run(config: dict, work: Path) -> dict:
     cfg2 = ev2.protocol_config()
     if (
-        common.sha256_file(Path(config["tool"]["colmap"]))
+        common.sha256_file(Path(config["tool"]["colmap"]).expanduser())
         != config["tool"]["colmap_sha256"]
     ):
         raise ValueError("COLMAP binary differs from the pin")

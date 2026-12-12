@@ -44,10 +44,10 @@ Known unrelated historical untracked failure:
 
 | 視点 | Reviewer | BLOCKING | IMPORTANT |
 | --- | --- | ---: | ---: |
-| Model/geometry/metric-scale | /root/da3_source_precommit | 0 | 0 |
-| Fairness/leakage/gates/scope | /root/map_final_fairness | 0 | 0 |
-| Reproducibility/license/artifacts | /root/map_runtime_review | 0 | 0 |
-| Protocol integrity | /root/map_runtime_review | 0 | 0 |
+| Model/geometry/metric-scale | ~/da3_source_precommit | 0 | 0 |
+| Fairness/leakage/gates/scope | ~/map_final_fairness | 0 | 0 |
+| Reproducibility/license/artifacts | ~/map_runtime_review | 0 | 0 |
+| Protocol integrity | ~/map_runtime_review | 0 | 0 |
 
 Protocol-integrity question:
 “Were all scientific choices frozen before profiling and canonical inference,
@@ -59,7 +59,7 @@ first-stop/no-retry evidence.**
 
 Fairness reviewのIMPORTANT（summarize errorをREADMEにも明記）は修正後の
 再レビューで解消済み。正常なscientific resultに置き換えて隠していない。
-Blind geometry reviewerは別agent `/root/anonymous_geometry_136`、method contextを
+Blind geometry reviewerは別agent `~/anonymous_geometry_136`、method contextを
 継承せず匿名12 PNGのみ閲覧。Gate 4の判定保留をそのまま記録した。
 
 ## Artifact・license・scope

@@ -23,9 +23,9 @@ Doppelgangers++ の checkpoint を必要とする。
 
 ## Isolated environment
 
-既存の CPU 参照環境は `/home/mtake/envs/gluemap-0.1.0-cpu` で、micromamba の
+既存の CPU 参照環境は `~/envs/gluemap-0.1.0-cpu` で、micromamba の
 専用 prefix とした。GPU 検証ではこれを変更せず、別の
-`/home/mtake/envs/gluemap-0.1.0-gpu` を作成した。GPU 環境の固定値は
+`~/envs/gluemap-0.1.0-gpu` を作成した。GPU 環境の固定値は
 [`configs/gluemap-pi3-gpu-environment-v1.json`](../configs/gluemap-pi3-gpu-environment-v1.json)
 に記録している。
 

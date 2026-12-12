@@ -9,9 +9,9 @@
   "ruff_format_check": "PASS",
   "git_diff_check": "PASS",
   "reviews": {
-    "model_geometry": {"reviewer": "/root/colmap_source_recon", "blocking": 0, "important": 0},
-    "fairness_protocol_integrity": {"reviewer": "/root/colmap_preflight_integrity", "blocking": 0, "important": 0},
-    "reproducibility_artifacts": {"reviewer": "/root/map_runtime_review", "blocking": 0, "important": 0}
+    "model_geometry": {"reviewer": "~/colmap_source_recon", "blocking": 0, "important": 0},
+    "fairness_protocol_integrity": {"reviewer": "~/colmap_preflight_integrity", "blocking": 0, "important": 0},
+    "reproducibility_artifacts": {"reviewer": "~/map_runtime_review", "blocking": 0, "important": 0}
   },
   "protocol_integrity": "Yes: choices frozen before real capture processing; actual quality-blind execution evidence remains to be collected",
   "resolved_findings": [

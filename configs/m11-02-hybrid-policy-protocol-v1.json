@@ -175,9 +175,9 @@
  "frozen_hashes": {
   "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
   "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
-  "scripts/m11_metricize.py": "d5d3dfee27c8615295f960567ee5bcb8fb2ebb19ceea398eb16f795f4cf8d0f5",
+  "scripts/m11_metricize.py": "69e4d3cd41105297b926fb41a5c8ee7a3f424e09bf0f899bd912619e5263b1e5",
   "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
-  "configs/m11-01-metricize-colmap-v1.json": "2131c9c4bdfc13b3fbb55ffc626ac15513e0186ea77f65eeffdaa06341ea2f96",
+  "configs/m11-01-metricize-colmap-v1.json": "7b31840b65ff313c4c92b8050fad2b10673575fb90625cf86cf5ca0bf48ae199",
   "docs/m11-01-results/decision.json": "b5dbe2d01040e92ce42dc69d03976fc34aa2b6377387e93d9884e3352d118fa1",
   "docs/m11-01-results/transform.json": "da150c7fa81a6347037254c583ec706f0f78c3f1577e2f2b6669db7197a563fb"
  }

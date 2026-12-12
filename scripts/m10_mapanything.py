@@ -32,7 +32,7 @@ from scripts import m10_intake
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m10-06-mapanything-apache-v1.json"
-PROTOCOL_SHA256 = "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a"
+PROTOCOL_SHA256 = "a4fdeac82c61898812a6cba1f007e9e0b62d1380a0c3ff5b013adba630f4421b"
 UPSTREAM_COMMIT = "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9"
 HF_REVISION = "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a"
 CHECKPOINT_BYTES = 4_914_062_480
@@ -397,7 +397,7 @@ def run_inference(args: argparse.Namespace, *, profile: bool = False) -> dict:
     manifest = common.load_json(ROOT / config["environment"]["manifest"])
     if (
         platform.python_version() != manifest["python"]
-        or Path(sys.prefix).resolve() != Path(manifest["environment"]).resolve()
+        or Path(sys.prefix).resolve() != Path(manifest["environment"]).expanduser().resolve()
     ):
         raise ValueError(
             "execution environment differs from frozen isolated environment"
@@ -406,7 +406,7 @@ def run_inference(args: argparse.Namespace, *, profile: bool = False) -> dict:
         if importlib.metadata.version(package) != metadata["version"]:
             raise ValueError(f"frozen dependency version changed: {package}")
     verify_source_pin(
-        Path(config["upstream"]["path"]),
+        Path(config["upstream"]["path"]).expanduser(),
         UPSTREAM_COMMIT,
         "facebookresearch/map-anything",
     )
@@ -417,7 +417,7 @@ def run_inference(args: argparse.Namespace, *, profile: bool = False) -> dict:
         cwd=Path(inspect.getfile(MapAnything)).parent,
         text=True,
     ).strip()
-    if Path(module_root).resolve() != Path(config["upstream"]["path"]).resolve():
+    if Path(module_root).resolve() != Path(config["upstream"]["path"]).expanduser().resolve():
         raise ValueError("imported MapAnything does not match frozen source path")
     if common.sha256_file(args.checkpoint.parent / "config.json") != CONFIG_SHA256:
         raise ValueError("official model config hash mismatch")
