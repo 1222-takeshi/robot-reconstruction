@@ -28,7 +28,7 @@ from scripts import m11_metricize as m11
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m11-02-hybrid-policy-protocol-v1.json"
 POLICY = ROOT / "configs" / "m11-02-hybrid-policy-v1.json"
-PROTOCOL_SHA256 = "6b202f22dd7a9a7de1f4f06ca24bee97e9345068659c8e5d7ae53bc0a38f1d1d"
+PROTOCOL_SHA256 = "f5b6698eae0e021e63fbb1221cda89f0cdf0d543ed2f7f164d3f83a055533917"
 CAPTURES = m11.CAPTURES
 GRID = (192, 256)
 RGB_WH = m11.RGB_WH

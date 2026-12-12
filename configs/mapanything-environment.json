@@ -3,7 +3,7 @@
   "source_commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
   "package_version": "1.1.4",
   "python": "3.12.3",
-  "environment": "/home/mtake/.venvs/mapanything-1.1.4",
+  "environment": "~/.venvs/mapanything-1.1.4",
   "install_mode": "editable",
   "torch": "2.14.0+cpu",
   "torchvision": "0.29.0+cpu",

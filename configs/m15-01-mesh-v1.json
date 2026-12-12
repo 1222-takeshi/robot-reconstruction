@@ -12,14 +12,14 @@
  },
  "frozen_before_running": true,
  "frozen_hashes": {
-  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+  "configs/m12-02-dimensional-validation-v2.json": "1d88f151c0aa12810c0c083b2078a0d1a01a4a4a984571423845b442fb5d81fd",
   "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
   "scripts/m10_evaluate.py": "79f83bdb2a43d0d45c9358b790c17b77b9a23e50edc4b943d08dc11c3a4e7065",
-  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_dimensions.py": "7363d87ca00bf2c7291aa00717054f34d242e4521ae968513b212990a7b8aff3",
   "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
-  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_dimensions.py": "b9dba97d28385f439b8b24e64248998e23521e56a86ba9736075543ecc1e0324",
   "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436",
-  "scripts/m14_register.py": "835ad3c805cfa351ebc78673f5f68749e010cbbf0a93dcdecf24a2bd400f6b43"
+  "scripts/m14_register.py": "58a44d9af25e6565c85287e65f5d89342da348a50c88ed6c66b168a8fcf0e478"
  },
  "inputs": {
   "points": "M11-01 metricized dense.ply of Capture A (xyz) with the M10-07 normals and colours of the same vertices, restricted to the frozen robot band (above the support exclusion, ROI cylinder)"
@@ -77,7 +77,7 @@
   "min_faces": 1000
  },
  "tool": {
-  "colmap": "/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap",
+  "colmap": "~/.local/opt/colmap-4.0.1/install/bin/colmap",
   "colmap_sha256": "28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd",
   "num_threads": 1
  },

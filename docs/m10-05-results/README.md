@@ -55,7 +55,7 @@ No numeric tolerance fallback needed。Exact hashes/timestamps/commands in captu
 To reproduce, each role uses the same adapter arguments except output directory and role label:
 
 ```sh
-flock -n /tmp/robot-reconstruction-heavy.lock ~/.venvs/da3-base/bin/python scripts/m10_da3_base.py --capture capture-a --role primary --checkpoint /home/mtake/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors --out results/m10/da3-base-m10-05/A-primary
+flock -n /tmp/robot-reconstruction-heavy.lock ~/.venvs/da3-base/bin/python scripts/m10_da3_base.py --capture capture-a --role primary --checkpoint ~/.cache/huggingface/da3-base-f4a6c9b3/model.safetensors --out results/m10/da3-base-m10-05/A-primary
 .venv-m10/bin/python scripts/m10_evaluate.py evaluate results/m10/da3-base-m10-05/A-primary/candidate.json --out results/m10/da3-base-m10-05/eval/A-primary
 .venv-m10/bin/python scripts/m10_evaluate.py summarize results/m10/da3-base-m10-05/eval/*/result.json docs/m10-02-results/capture-a/arkit-lidar-raw/*.json docs/m10-02-results/capture-b/arkit-lidar-raw/*.json --baselines configs/m10-gate3-baselines-v1.json
 ```

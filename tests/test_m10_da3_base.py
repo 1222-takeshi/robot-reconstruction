@@ -62,9 +62,7 @@ def test_integer_pixel_unprojection_and_cv_pose_conversion():
 
 
 def test_local_geometry_filter_equivalent_to_pinned_official_source():
-    source = Path(
-        "/home/mtake/.local/src/depth-anything-3/src/depth_anything_3/utils/export/glb.py"
-    )
+    source = Path.home() / ".local/src/depth-anything-3/src/depth_anything_3/utils/export/glb.py"
     if not source.exists():
         pytest.skip("optional pinned upstream clone unavailable")
     tree = ast.parse(source.read_text())

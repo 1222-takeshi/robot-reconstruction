@@ -23,7 +23,7 @@ from scripts import m12_dimensions as base
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m14-01-registration-v1.json"
-PROTOCOL_SHA256 = "b6e2a0534ce047a2962e27b28ff4184b1fcabd035012c9896ef3480244023d4c"
+PROTOCOL_SHA256 = "304531dee26c5ea809b376a39d8db16769f1b9486deca38a10481a83d0adb1fc"
 Unavailable = base.Unavailable
 
 

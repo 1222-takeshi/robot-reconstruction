@@ -23,7 +23,7 @@ from scripts import m15_mesh as m15
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m16-01-export-v1.json"
-PROTOCOL_SHA256 = "f2b7e7e1cc769414e9298e59c807fede5501da638f297f96b2c9cc534bf95d67"
+PROTOCOL_SHA256 = "496028cef0932ff69901df5a312ee71129d73835adb616cbc1cd89797780048a"
 Unavailable = base.Unavailable
 
 

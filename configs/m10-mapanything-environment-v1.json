@@ -1,5 +1,5 @@
 {
-  "environment": "/home/mtake/.venvs/mapanything-m10-06",
+  "environment": "~/.venvs/mapanything-m10-06",
   "packages": {
     "Jinja2": {
       "license_classifiers": [

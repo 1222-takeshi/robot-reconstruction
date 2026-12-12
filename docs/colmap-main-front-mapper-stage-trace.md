@@ -12,7 +12,7 @@ Exact source の `src/colmap/controllers/incremental_pipeline.cc` では、`Regi
 
 各 checkpoint は event index、stage/reason、trigger ID/filename、登録 ID 集合、Point3D 数、frame68–81 の WXYZ world-to-camera qvec・tvec・center・camera params・Point3D observations を read-only で記録する。小さな JSONL record をメモリに集め、最初の成功モデルの終わりに一度だけ書き出す。RANSAC inlier 数は `RegisterNextImage` 内部に閉じているため取得していない。post_register は RANSAC 直後ではなく、pose refinement と track continuation を含め `RegisterNextImage` が成功を返した直後である。
 
-Separate build: `/home/mtake/.local/opt/colmap-4.0.1-stage-trace/install/bin/colmap`、SHA-256 `f1b8e49316fad76f25d7a0789def8d1ac674484366aee1513f9579b063c6c0e8`。stock binary SHA-256 `28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd`。GNU C++ 13.4.0、CUDA 12.6.85 / arch 89、Release、CUDA/GUI ON、tests OFF。C/C++ と linker flags は stock CMake cache と同値にした。install prefix と source/build directory だけ別。
+Separate build: `~/.local/opt/colmap-4.0.1-stage-trace/install/bin/colmap`、SHA-256 `f1b8e49316fad76f25d7a0789def8d1ac674484366aee1513f9579b063c6c0e8`。stock binary SHA-256 `28ae03c391f83a1043c830f05cbff7c9421f43d90621be502b5e389cca1975dd`。GNU C++ 13.4.0、CUDA 12.6.85 / arch 89、Release、CUDA/GUI ON、tests OFF。C/C++ と linker flags は stock CMake cache と同値にした。install prefix と source/build directory だけ別。
 
 ## Frozen input and non-perturbation gate
 

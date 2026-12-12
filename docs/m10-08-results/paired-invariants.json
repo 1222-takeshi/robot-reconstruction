@@ -37,8 +37,8 @@
       "status": "UNCHANGED"
     },
     "dino.path": {
-      "m10_06": "/home/mtake/src/dinov2-m10-06",
-      "m10_08": "/home/mtake/src/dinov2-m10-06",
+      "m10_06": "~/src/dinov2-m10-06",
+      "m10_08": "~/src/dinov2-m10-06",
       "status": "UNCHANGED"
     },
     "environment.lock": {
@@ -52,8 +52,8 @@
       "status": "UNCHANGED"
     },
     "environment.path": {
-      "m10_06": "/home/mtake/.venvs/mapanything-m10-06",
-      "m10_08": "/home/mtake/.venvs/mapanything-m10-06",
+      "m10_06": "~/.venvs/mapanything-m10-06",
+      "m10_08": "~/.venvs/mapanything-m10-06",
       "status": "UNCHANGED"
     },
     "environment.python": {
@@ -543,8 +543,8 @@
       "status": "UNCHANGED"
     },
     "upstream.path": {
-      "m10_06": "/home/mtake/src/map-anything-m10-06",
-      "m10_08": "/home/mtake/src/map-anything-m10-06",
+      "m10_06": "~/src/map-anything-m10-06",
+      "m10_08": "~/src/map-anything-m10-06",
       "status": "UNCHANGED"
     }
   }

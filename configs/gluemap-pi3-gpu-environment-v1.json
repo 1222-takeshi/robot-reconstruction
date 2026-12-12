@@ -9,7 +9,7 @@
   "python_requires": ">=3.11 (effective pyproject.toml packaging constraint)",
   "environment": {
     "manager": "micromamba",
-    "prefix": "/home/mtake/envs/gluemap-0.1.0-gpu",
+    "prefix": "~/envs/gluemap-0.1.0-gpu",
     "isolation": "dedicated prefix; existing CPU prefix is unchanged"
   },
   "core_versions": {

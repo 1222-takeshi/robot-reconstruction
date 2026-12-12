@@ -1,9 +1,9 @@
 {
   "issue": 144,
-  "environment": ".venv-m10 for tests/evaluator; /home/mtake/.venvs/mapanything-m10-06 for preflight/inference only",
+  "environment": ".venv-m10 for tests/evaluator; ~/.venvs/mapanything-m10-06 for preflight/inference only",
   "pytest_m10": {"command": ".venv-m10/bin/python -m pytest -q tests/test_m10_*.py", "result": "172 passed, 8 skipped"},
   "pytest_m10_10": {"command": ".venv-m10/bin/python -m pytest -q tests/test_m10_mapanything_depth.py", "result": "18 passed, 1 skipped (the skipped test needs the pinned MapAnything import)"},
-  "pinned_venv_equivalent_of_skipped_test": {"how": "the same assertions run directly in /home/mtake/.venvs/mapanything-m10-06 (pinned preprocess_input_views_for_inference on CPU, no model)", "result": "accepts (B,H,W) depth_z and converts z-depth to range (centre 2.0, max > 2.5); rejects (B,H,W,1) with RuntimeError"},
+  "pinned_venv_equivalent_of_skipped_test": {"how": "the same assertions run directly in ~/.venvs/mapanything-m10-06 (pinned preprocess_input_views_for_inference on CPU, no model)", "result": "accepts (B,H,W) depth_z and converts z-depth to range (centre 2.0, max > 2.5); rejects (B,H,W,1) with RuntimeError"},
   "ruff_check": {"scope": "scripts/m10_mapanything_depth.py tests/test_m10_mapanything_depth.py", "result": "PASS"},
   "ruff_format_check": {"scope": "same changed files", "result": "PASS"},
   "git_diff_check": "PASS",

@@ -39,7 +39,7 @@ model.
   pre-inference Issue comment corrected the earlier transcription of this
   JSON manifest digest; selection and per-image values did not change.
 - Upstream: MapAnything `3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9`.
-- Environment: `/home/mtake/.venvs/mapanything-1.1.4-gpu`, Torch
+- Environment: `~/.venvs/mapanything-1.1.4-gpu`, Torch
   `2.14.0+cu130`, CUDA `13.0`, NVIDIA GeForce RTX 4070 SUPER, 12,282 MiB.
 - Apache checkpoint revision
   `00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a`, model SHA-256

@@ -24,7 +24,7 @@ from scripts import m14_register as reg1
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m14-02-icp-v1.json"
-PROTOCOL_SHA256 = "3f3ec964fbdf580470b9849050daf6125da551dbd36d98ace2a17515fddad832"
+PROTOCOL_SHA256 = "2e3424307ff132eda24db729e590a7a33c43bc9763a5faf48aa5582dae300358"
 Unavailable = base.Unavailable
 
 

@@ -142,28 +142,28 @@
     },
     "evaluation_invocation_record": {
       "python": "3.12.15 (main, Oct  1 2026, 20:49:34) [Clang 22.1.3 ]",
-      "executable": "/Users/takeshimiura/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
-      "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
+      "executable": "~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+      "cwd": "~/workspace/robot-reconstruction-m9-04-protocol",
       "commands": {
         "verifier": [
           "scripts/verify_rrcapture.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture"
+          "~/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture"
         ],
         "v1": [
           "scripts/rrcapture_consistency.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "~/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
           "--config",
           "configs/rrcapture-consistency-v1.json"
         ],
         "v2": [
           "scripts/rrcapture_consistency_v2.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "~/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
           "--config",
           "configs/rrcapture-consistency-v2.json"
         ],
         "v2-transpose": [
           "scripts/rrcapture_consistency_v2.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "~/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
           "--config",
           "configs/rrcapture-consistency-v2.json",
           "--perturb",
@@ -171,7 +171,7 @@
         ],
         "v2-translation": [
           "scripts/rrcapture_consistency_v2.py",
-          "/Users/takeshimiura/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
+          "~/workspace/robot-reconstruction/capture-data/54e6649e-f1b9-45c2-bb4a-bdab47ecc162.rrcapture",
           "--config",
           "configs/rrcapture-consistency-v2.json",
           "--perturb",
@@ -183,8 +183,8 @@
     "pixel_audit_script_path_git_ignored": "capture-data/out/54e6649e-physical-protocol-v2/physical-point-audit.py (main worktree)",
     "pixel_audit_invocation_record": {
       "kind": "diagnostic only; no acceptance override",
-      "cwd": "/Users/takeshimiura/workspace/robot-reconstruction-m9-04-protocol",
-      "command": "PYTHONPATH=. uv run --python 3.12 python /Users/takeshimiura/workspace/robot-reconstruction/capture-data/out/54e6649e-physical-protocol-v2/physical-point-audit.py",
+      "cwd": "~/workspace/robot-reconstruction-m9-04-protocol",
+      "command": "PYTHONPATH=. uv run --python 3.12 python ~/workspace/robot-reconstruction/capture-data/out/54e6649e-physical-protocol-v2/physical-point-audit.py",
       "script_sha256": "ee4b93dd0a45ffff2ab4bad1a554a1c1a4715b93307628b003622e1e1d1bcd1b"
     }
   },

@@ -1,9 +1,9 @@
 {
   "issue": 142,
-  "environment": ".venv-m10 for tests/evaluator; /home/mtake/.venvs/mapanything-m10-06 for preflight/inference only",
+  "environment": ".venv-m10 for tests/evaluator; ~/.venvs/mapanything-m10-06 for preflight/inference only",
   "pytest_m10": {"command": ".venv-m10/bin/python -m pytest -q tests/test_m10_*.py", "result": "154 passed, 7 skipped"},
   "pytest_m10_09": {"command": ".venv-m10/bin/python -m pytest -q tests/test_m10_mapanything_intrinsics.py", "result": "24 passed, 2 skipped (official-function tests need the pinned venv)"},
-  "pinned_venv_official_tests": {"how": "the two skipped tests executed directly in /home/mtake/.venvs/mapanything-m10-06 with a minimal pytest stub (no package installed)", "result": "2 PASS: numpy K transform equals official crop_resize_if_necessary on 20 random K; real frames keep RGB identical to the M10-08 path"},
+  "pinned_venv_official_tests": {"how": "the two skipped tests executed directly in ~/.venvs/mapanything-m10-06 with a minimal pytest stub (no package installed)", "result": "2 PASS: numpy K transform equals official crop_resize_if_necessary on 20 random K; real frames keep RGB identical to the M10-08 path"},
   "ruff_check": {"scope": "scripts/m10_mapanything_intrinsics.py tests/test_m10_mapanything_intrinsics.py", "result": "PASS"},
   "ruff_format_check": {"scope": "same changed files", "result": "PASS"},
   "git_diff_check": "PASS (origin/main...HEAD and working tree)",

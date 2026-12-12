@@ -24,7 +24,7 @@ not make both checkpoints interchangeable for commercial use.
 The CPU reference environment is outside the repository on the Linux filesystem:
 
 ```text
-/home/mtake/.venvs/mapanything-1.1.4
+~/.venvs/mapanything-1.1.4
 ```
 
 It was created with Python 3.12.3 and installed with an editable checkout of
@@ -37,8 +37,8 @@ Recreate the environment without modifying project inputs:
 
 ```bash
 set -euo pipefail
-ENV_DIR=/home/mtake/.venvs/mapanything-1.1.4
-SOURCE_DIR=/home/mtake/src/map-anything
+ENV_DIR=~/.venvs/mapanything-1.1.4
+SOURCE_DIR=~/src/map-anything
 
 uv venv --python python3.12 "$ENV_DIR"
 uv pip install --python "$ENV_DIR/bin/python" \
@@ -56,7 +56,7 @@ The CPU environment above is preserved as a reproducibility reference. A
 separate GPU environment was created after WSL GPU passthrough was verified:
 
 ```text
-/home/mtake/.venvs/mapanything-1.1.4-gpu
+~/.venvs/mapanything-1.1.4-gpu
 ```
 
 It uses Python 3.12.3 with the official PyTorch cu130 index:
@@ -109,7 +109,7 @@ The following checks the public imports used by the upstream image-only quick
 start, without downloading a checkpoint or processing images:
 
 ```bash
-/home/mtake/.venvs/mapanything-1.1.4/bin/python - <<'PY'
+~/.venvs/mapanything-1.1.4/bin/python - <<'PY'
 import torch
 from mapanything.models import MapAnything
 from mapanything.utils.image import load_images

@@ -34,7 +34,7 @@ from scripts import m10_mapanything as m06
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m10-08-mapanything-arkit-pose-v1.json"
-PROTOCOL_SHA256 = "fb17689e9e6acafb3a17ca51d1e199f1de94a940d06d2136f5e8eb2057b8712e"
+PROTOCOL_SHA256 = "eaa1b64516f2cbfd23ad2b49f743a8ff043e09e16c69c788b4238d64f00055d1"
 TIER = "medium"
 FRAMES = 32
 CAPTURES = ("capture-a", "capture-b")
@@ -208,7 +208,7 @@ def verify_environment(config: dict) -> None:
     manifest = common.load_json(ROOT / env["manifest"])
     if (
         platform.python_version() != manifest["python"]
-        or Path(sys.prefix).resolve() != Path(manifest["environment"]).resolve()
+        or Path(sys.prefix).resolve() != Path(manifest["environment"]).expanduser().resolve()
     ):
         raise ValueError("execution environment differs from M10-06 environment")
     for package, metadata in manifest["packages"].items():
@@ -224,7 +224,7 @@ def run_inference(args: argparse.Namespace, *, smoke: bool = False) -> dict:
     config = protocol_config(args.protocol_sha256)
     verify_environment(config)
     m06.verify_source_pin(
-        Path(config["upstream"]["path"]),
+        Path(config["upstream"]["path"]).expanduser(),
         config["upstream"]["commit"],
         config["upstream"]["repository"],
     )
@@ -233,14 +233,14 @@ def run_inference(args: argparse.Namespace, *, smoke: bool = False) -> dict:
         cwd=Path(inspect.getfile(MapAnything)).parent,
         text=True,
     ).strip()
-    if Path(module_root).resolve() != Path(config["upstream"]["path"]).resolve():
+    if Path(module_root).resolve() != Path(config["upstream"]["path"]).expanduser().resolve():
         raise ValueError("imported MapAnything does not match frozen source path")
     if (
         common.sha256_file(args.checkpoint.parent / "config.json")
         != config["checkpoint"]["config_sha256"]
     ):
         raise ValueError("official model config hash mismatch")
-    source = Path(config["dino"]["path"])
+    source = Path(config["dino"]["path"]).expanduser()
     dino = m06.verify_source_pin(source, config["dino"]["commit"])
     checkpoint = m06.checkpoint_provenance(args.checkpoint)
     indices, paths, frozen = m06.image_paths(args.capture, TIER, args.datasets)

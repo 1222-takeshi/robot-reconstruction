@@ -267,13 +267,9 @@ def test_production_receipts_reject_mismatched_terminal(tmp_path):
 
 
 def test_pinned_official_preprocessing_and_mask_defaults_are_explicit():
-    source = Path(
-        "/home/mtake/src/map-anything-m10-06/mapanything/models/mapanything/model.py"
-    )
+    source = Path.home() / "src/map-anything-m10-06/mapanything/models/mapanything/model.py"
     if not source.exists():
-        source = Path(
-            "/home/mtake/src/map-anything/mapanything/models/mapanything/model.py"
-        )
+        source = Path.home() / "src/map-anything/mapanything/models/mapanything/model.py"
     if not source.exists():
         pytest.skip("pinned MapAnything source unavailable")
     text = source.read_text(encoding="utf-8")
@@ -330,7 +326,7 @@ def test_real_common_candidate_schema_metric_handoff():
 
 
 def test_pinned_edge_assignment_rejects_and_not_or():
-    source = Path("/home/mtake/src/map-anything-m10-06/mapanything/utils/inference.py")
+    source = Path.home() / "src/map-anything-m10-06/mapanything/utils/inference.py"
     if not source.exists():
         pytest.skip("pinned source unavailable")
     tree = ast.parse(source.read_text())
@@ -360,7 +356,7 @@ def test_pinned_official_resize_crop_synthetic():
     import PIL
     from PIL import Image
 
-    source = Path("/home/mtake/src/map-anything-m10-06/mapanything/utils/cropping.py")
+    source = Path.home() / "src/map-anything-m10-06/mapanything/utils/cropping.py"
     if not source.exists():
         pytest.skip("pinned source unavailable")
     tree = ast.parse(source.read_text())

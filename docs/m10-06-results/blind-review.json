@@ -1,6 +1,6 @@
 {
   "issue": 136,
-  "reviewer": "/root/anonymous_geometry_136",
+  "reviewer": "~/anonymous_geometry_136",
   "reviewer_access": "Only the 12 anonymous contact sheets; no repository, mapping, logs, provenance or method identity read before verdict freeze",
   "mapping_sha256": "bb0d8d40300e423855853f757896ca2d253922b089ff5ac13f414f4e765de7fe",
   "verdicts_frozen_before_reveal": {

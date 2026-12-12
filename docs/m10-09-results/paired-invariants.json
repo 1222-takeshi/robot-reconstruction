@@ -31,13 +31,13 @@
       "m10_08": {
         "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
         "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False",
-        "path": "/home/mtake/src/dinov2-m10-06",
+        "path": "~/src/dinov2-m10-06",
         "repository": "facebookresearch/dinov2"
       },
       "m10_09": {
         "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
         "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False",
-        "path": "/home/mtake/src/dinov2-m10-06",
+        "path": "~/src/dinov2-m10-06",
         "repository": "facebookresearch/dinov2"
       },
       "status": "UNCHANGED"
@@ -49,7 +49,7 @@
         "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
         "manifest": "configs/m10-mapanything-environment-v1.json",
         "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
-        "path": "/home/mtake/.venvs/mapanything-m10-06",
+        "path": "~/.venvs/mapanything-m10-06",
         "python": "3.12.3",
         "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP",
         "torch": "2.14.0+cu130",
@@ -62,7 +62,7 @@
         "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11",
         "manifest": "configs/m10-mapanything-environment-v1.json",
         "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
-        "path": "/home/mtake/.venvs/mapanything-m10-06",
+        "path": "~/.venvs/mapanything-m10-06",
         "python": "3.12.3",
         "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP",
         "torch": "2.14.0+cu130",
@@ -694,14 +694,14 @@
         "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
         "license": "Apache-2.0",
         "package_version": "1.1.4",
-        "path": "/home/mtake/src/map-anything-m10-06",
+        "path": "~/src/map-anything-m10-06",
         "repository": "facebookresearch/map-anything"
       },
       "m10_09": {
         "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
         "license": "Apache-2.0",
         "package_version": "1.1.4",
-        "path": "/home/mtake/src/map-anything-m10-06",
+        "path": "~/src/map-anything-m10-06",
         "repository": "facebookresearch/map-anything"
       },
       "status": "UNCHANGED"

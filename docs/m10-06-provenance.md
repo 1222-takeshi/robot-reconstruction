@@ -17,8 +17,8 @@ scale を同じ凍結 M10 baseline に対して評価する。旧 M5 結果を�
   `65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5`
 - DINOv2 architecture: facebookresearch/dinov2,
   `7764ea0f912e53c92e82eb78a2a1631e92725fc8`
-- New detached source trees: /home/mtake/src/map-anything-m10-06 and
-  /home/mtake/src/dinov2-m10-06. Neither historical source/environment modified.
+- New detached source trees: ~/src/map-anything-m10-06 and
+  ~/src/dinov2-m10-06. Neither historical source/environment modified.
 - DINOv2: all 203 tracked files match historical torch.hub cache bytes.
   Canonical loading uses verified local source, never floating remote torch.hub.
   Module: hubconf.py:dinov2_vitg14 / dinov2.models.vision_transformer.
@@ -50,20 +50,20 @@ actual tensor dtypes recorded. No comparison with non-efficient mode.
 ## Environment creation commands
 
 ```bash
-python3 -m venv /home/mtake/.venvs/mapanything-m10-06
-/home/mtake/.venvs/mapanything-m10-06/bin/python -m pip install --upgrade pip
-/home/mtake/.venvs/mapanything-m10-06/bin/python -m pip install torch==2.14.0 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
-git clone https://github.com/facebookresearch/map-anything.git /home/mtake/src/map-anything-m10-06
-git -C /home/mtake/src/map-anything-m10-06 checkout --detach 3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9
-/home/mtake/.venvs/mapanything-m10-06/bin/python -m pip install -e /home/mtake/src/map-anything-m10-06
-git clone https://github.com/facebookresearch/dinov2.git /home/mtake/src/dinov2-m10-06
-git -C /home/mtake/src/dinov2-m10-06 checkout --detach 7764ea0f912e53c92e82eb78a2a1631e92725fc8
-/home/mtake/.venvs/mapanything-m10-06/bin/python -m pip check
+python3 -m venv ~/.venvs/mapanything-m10-06
+~/.venvs/mapanything-m10-06/bin/python -m pip install --upgrade pip
+~/.venvs/mapanything-m10-06/bin/python -m pip install torch==2.14.0 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+git clone https://github.com/facebookresearch/map-anything.git ~/src/map-anything-m10-06
+git -C ~/src/map-anything-m10-06 checkout --detach 3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9
+~/.venvs/mapanything-m10-06/bin/python -m pip install -e ~/src/map-anything-m10-06
+git clone https://github.com/facebookresearch/dinov2.git ~/src/dinov2-m10-06
+git -C ~/src/dinov2-m10-06 checkout --detach 7764ea0f912e53c92e82eb78a2a1631e92725fc8
+~/.venvs/mapanything-m10-06/bin/python -m pip check
 ```
 
 Download model.safetensors and config.json ONLY through hf_hub_download with
 official repo and exact revision into
-/home/mtake/.cache/huggingface/mapanything-m10-06. Checkpoint actual size/hash
+~/.cache/huggingface/mapanything-m10-06. Checkpoint actual size/hash
 verified PASS before any profiling. No checkpoint tracked in Git.
 
 Version lock: configs/m10-mapanything-requirements.txt.

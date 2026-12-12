@@ -6,12 +6,12 @@
  "frame_definition": "origin = midpoint of the two fitted tire centres; z = from the plate plane toward the axle (sign from the plane offset); x = plate long axis toward the longer plate end; y = z cross x (must agree with the fitted axle within max_axis_misalignment_deg); the grid-searched plate plane is refined by a least-squares plane fit to its inliers (normal kept perpendicular to the axle) before the frame is built, because the 1-degree grid quantisation otherwise jitters the frame by ~2 degrees on a synthetic robot",
  "frozen_before_running": true,
  "frozen_hashes": {
-  "configs/m12-02-dimensional-validation-v2.json": "ddd2a23e21721c42bcb55ceef012c700a24c6615b6a8a5ba2a20104792e7bd38",
+  "configs/m12-02-dimensional-validation-v2.json": "1d88f151c0aa12810c0c083b2078a0d1a01a4a4a984571423845b442fb5d81fd",
   "docs/m12-01-results/truth-for-evaluator.json": "7e1fcd400f7d81df6fe87a2168451f17ed77ff671c8600a7ea28887751a53df4",
   "docs/m12-02-results/raw-truth-for-evaluator.json": "a21103dd493f1ffdcdd5f2ca5fafe6f11d29fb958f9363f18f2fd2855059ab88",
-  "scripts/m12_02_dimensions.py": "0adcde5ea16375d80c6983504b2b14a8c82e6dd3bebb36cc91483a51aca9e662",
+  "scripts/m12_02_dimensions.py": "7363d87ca00bf2c7291aa00717054f34d242e4521ae968513b212990a7b8aff3",
   "scripts/m12_02_evaluate.py": "84038c93e4baa32a09f73e65afcdb45e313baaa79e970aafa12b02487ede09ed",
-  "scripts/m12_dimensions.py": "64ba1921abd9312ac4c394ad3d120838c16750df1ee8b877877411d3887cd481",
+  "scripts/m12_dimensions.py": "b9dba97d28385f439b8b24e64248998e23521e56a86ba9736075543ecc1e0324",
   "scripts/m12_evaluate.py": "cefaee105e275112f7d8dcd633356515b0ac5f5a0e1b7e60c2491488d80ee436"
  },
  "fusion": "fused = B (primary) plus the A points farther than fuse_exclusion_m from B (voxel-downsampled); no averaging, no smoothing",

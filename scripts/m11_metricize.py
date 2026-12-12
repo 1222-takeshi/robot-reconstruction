@@ -26,7 +26,7 @@ from scripts import m10_mapanything as m06
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m11-01-metricize-colmap-v1.json"
-PROTOCOL_SHA256 = "2131c9c4bdfc13b3fbb55ffc626ac15513e0186ea77f65eeffdaa06341ea2f96"
+PROTOCOL_SHA256 = "7b31840b65ff313c4c92b8050fad2b10673575fb90625cf86cf5ca0bf48ae199"
 CAPTURES = {"A": "capture-a", "B": "capture-b"}
 DEPTH_WH = (256, 192)
 RGB_WH = (1920, 1440)

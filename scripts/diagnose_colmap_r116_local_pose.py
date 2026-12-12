@@ -40,7 +40,7 @@ from scripts.validate_colmap_r116_geometry import (
 
 OUTPUT = Path("results/colmap/main-front/r116-local-pose-diagnostic-v1")
 MODEL = ROOT / "single/replay-001/sparse/0"
-COLMAP_BIN = Path("/home/mtake/.local/opt/colmap-4.0.1/install/bin/colmap")
+COLMAP_BIN = Path.home() / ".local/opt/colmap-4.0.1/install/bin/colmap"
 LOCAL = tuple(range(68, 82))
 PAIR_NUMBERS = tuple((number, number + 1) for number in range(68, 81))
 CONFIG_NAMES = {

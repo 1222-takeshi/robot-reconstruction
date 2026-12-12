@@ -36,7 +36,7 @@ from scripts import m10_evaluate as evaluator
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs/m10-07-colmap-rgb-only-v1.json"
-PROTOCOL_SHA256 = "e59ca70f116343fc8339724ee877e01e6d8e5396ce8e2613bb2f2e8fd1c3f58b"
+PROTOCOL_SHA256 = "eb17356c8f1da5be68871254e540a3f05130b1d6fa30e3f05c8472661cd9e565"
 TIERS = ("large", "medium", "small")
 TIER_FRAMES = {"large": 64, "medium": 32, "small": 16}
 AXIS = np.diag([1.0, -1.0, -1.0, 1.0])
@@ -49,6 +49,8 @@ def protocol_config(path: Path = PROTOCOL) -> dict:
     value = common.load_json(path)
     if value.get("version") != "m10-07-colmap-rgb-only-v1":
         raise ValueError("unsupported COLMAP protocol")
+    for key in ("executable", "source"):
+        value["upstream"][key] = str(Path(value["upstream"][key]).expanduser())
     return value
 
 

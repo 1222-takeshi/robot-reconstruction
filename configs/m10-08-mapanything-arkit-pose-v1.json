@@ -6,9 +6,9 @@
     "lane": "M10-06 RGB-only MapAnything Apache",
     "issue": 136,
     "protocol": "configs/m10-06-mapanything-apache-v1.json",
-    "protocol_sha256": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
+    "protocol_sha256": "a4fdeac82c61898812a6cba1f007e9e0b62d1380a0c3ff5b013adba630f4421b",
     "adapter": "scripts/m10_mapanything.py",
-    "adapter_sha256": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+    "adapter_sha256": "2c03f57aff763f1ee8383c4a4c2a702cf4902aff27bcf0a369e7e3d6b81db13b",
     "candidates": "results/m10/mapanything-m10-06/{canonical,evaluation}/{A,B}-{primary,rerun}",
     "immutable": "M10-06 candidates, evaluations and renders are read only; never recomputed, rerun or re-rendered"
   },
@@ -35,10 +35,10 @@
     "precision": "geometric fusion runs with autocast disabled (model.py:1574-1582); pose tensors are cast to the encoder feature dtype (expected float32, not directly instrumented); native output dtypes recorded per run",
     "stop_condition": "not triggered: pose-only conditioning is independently supported"
   },
-  "upstream": {"repository": "facebookresearch/map-anything", "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9", "package_version": "1.1.4", "path": "/home/mtake/src/map-anything-m10-06", "license": "Apache-2.0"},
+  "upstream": {"repository": "facebookresearch/map-anything", "commit": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9", "package_version": "1.1.4", "path": "~/src/map-anything-m10-06", "license": "Apache-2.0"},
   "checkpoint": {"repository": "facebook/map-anything-apache", "revision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a", "filename": "model.safetensors", "bytes": 4914062480, "sha256": "fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201", "config_sha256": "65701d09d99ed37a21d295f0d138978b3d584ab3bccdbcb4a2853da212b676c5", "license": "Apache-2.0"},
-  "dino": {"repository": "facebookresearch/dinov2", "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8", "path": "/home/mtake/src/dinov2-m10-06", "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False"},
-  "environment": {"path": "/home/mtake/.venvs/mapanything-m10-06", "manifest": "configs/m10-mapanything-environment-v1.json", "manifest_sha256": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159", "lock": "configs/m10-mapanything-requirements.txt", "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11", "python": "3.12.3", "torch": "2.14.0+cu130", "torchvision": "0.29.1+cu130", "cuda_runtime": "13.0", "uniception": "0.1.7", "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP"},
+  "dino": {"repository": "facebookresearch/dinov2", "commit": "7764ea0f912e53c92e82eb78a2a1631e92725fc8", "path": "~/src/dinov2-m10-06", "loading": "identical M10-06 LocalDinoHub interception; source=local, pretrained=False"},
+  "environment": {"path": "~/.venvs/mapanything-m10-06", "manifest": "configs/m10-mapanything-environment-v1.json", "manifest_sha256": "9f0668ec2ce04790c01df635f03bc510769e9d1acfa7d96b025dfecdf6354b3f", "lock": "configs/m10-mapanything-requirements.txt", "lock_sha256": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11", "python": "3.12.3", "torch": "2.14.0+cu130", "torchvision": "0.29.1+cu130", "cuda_runtime": "13.0", "uniception": "0.1.7", "reuse": "M10-06 isolated environment reused only after exact python/prefix/100-package version identity; no upgrade or recreation; mismatch -> STOP"},
   "preprocessing": {"resize_mode": "fixed_mapping", "resolution_set": 518, "patch_size": 14, "norm_type": "dinov2", "stride": 1, "source_wh": [1920, 1440], "resized_wh": [522, 392], "expected_network_input_hw": [392, 518], "crop_xywh": [2, 0, 518, 392], "padding": false, "interpolation": "PIL LANCZOS downscale then official center crop", "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225], "ordering": "exact frozen M10 frame_index ascending list; validate loader count/order/dimensions fail-closed"},
   "tier": {"name": "medium", "frames": 32, "reason": "paired ablation against M10-06 production tier; no 16/32/64 re-profiling; no fallback to 16",
     "frame_indices": {
@@ -108,10 +108,10 @@
     "configs/m10-gate3-baselines-v1.json": "17796d313bf83ba3fac2a33b7d748e405c06da505f0c41a2167424677bd72df5",
     "configs/m10-bakeoff-v1.json": "383ccd0a6b94a7d71aab1541d3c475e3d9c154cb1043796c32b156646ae7a805",
     "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
-    "configs/m10-06-mapanything-apache-v1.json": "dab1113d26305d55228c8ff198f32209377f939fd4a0a3f9cab3fde6bd537d0a",
-    "scripts/m10_mapanything.py": "9aef36aa6bbcc0618894b6e5fef71b129585394c208e7d7057ccd60f9b8ea649",
+    "configs/m10-06-mapanything-apache-v1.json": "a4fdeac82c61898812a6cba1f007e9e0b62d1380a0c3ff5b013adba630f4421b",
+    "scripts/m10_mapanything.py": "2c03f57aff763f1ee8383c4a4c2a702cf4902aff27bcf0a369e7e3d6b81db13b",
     "scripts/m10_common.py": "fe331f3bd4a4c1719d00d073d6fb8a309810be1040176d747eb88599e945d582",
-    "configs/m10-mapanything-environment-v1.json": "0bdcb31cbc551c0a9866a2e47b2ac87f3a1d043b3387eaa3d5a7c325d0066159",
+    "configs/m10-mapanything-environment-v1.json": "9f0668ec2ce04790c01df635f03bc510769e9d1acfa7d96b025dfecdf6354b3f",
     "configs/m10-mapanything-requirements.txt": "288de13b3489aabe3bdccd1ebc5181fea7907e240d8d302a7a053a938ad73c11"
   }
 }

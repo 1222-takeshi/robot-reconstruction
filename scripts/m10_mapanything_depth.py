@@ -35,7 +35,7 @@ from scripts import m10_mapanything_pose as m08
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "configs" / "m10-10-mapanything-arkit-depth-v1.json"
-PROTOCOL_SHA256 = "19203c5a257638ea739f636bbbc8407db70a62bd8cb43a04719d3cfd97427b3c"
+PROTOCOL_SHA256 = "99b6389e5ae4d6c883b4f6032edc3b9a7009f6f32683f5b593381e0c5f98d849"
 TIER = m08.TIER
 FRAMES = m08.FRAMES
 CAPTURES = m08.CAPTURES
@@ -365,7 +365,7 @@ def run_inference(args: argparse.Namespace, *, smoke: bool = False) -> dict:
     config = protocol_config(args.protocol_sha256)
     m08.verify_environment(config)
     m06.verify_source_pin(
-        Path(config["upstream"]["path"]),
+        Path(config["upstream"]["path"]).expanduser(),
         config["upstream"]["commit"],
         config["upstream"]["repository"],
     )
@@ -374,14 +374,14 @@ def run_inference(args: argparse.Namespace, *, smoke: bool = False) -> dict:
         cwd=Path(inspect.getfile(MapAnything)).parent,
         text=True,
     ).strip()
-    if Path(module_root).resolve() != Path(config["upstream"]["path"]).resolve():
+    if Path(module_root).resolve() != Path(config["upstream"]["path"]).expanduser().resolve():
         raise ValueError("imported MapAnything does not match frozen source path")
     if (
         common.sha256_file(args.checkpoint.parent / "config.json")
         != config["checkpoint"]["config_sha256"]
     ):
         raise ValueError("official model config hash mismatch")
-    source = Path(config["dino"]["path"])
+    source = Path(config["dino"]["path"]).expanduser()
     dino = m06.verify_source_pin(source, config["dino"]["commit"])
     checkpoint = m06.checkpoint_provenance(args.checkpoint)
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():

@@ -152,7 +152,7 @@
  "frozen_before_physical_values": true,
  "frozen_hashes": {
   "configs/m10-frozen-inputs-v1.json": "7b1bfb33b7ba850e0f06494fdd9040401b656446cf361041a69c517b04197152",
-  "configs/m11-01-metricize-colmap-v1.json": "2131c9c4bdfc13b3fbb55ffc626ac15513e0186ea77f65eeffdaa06341ea2f96"
+  "configs/m11-01-metricize-colmap-v1.json": "7b31840b65ff313c4c92b8050fad2b10673575fb90625cf86cf5ca0bf48ae199"
  },
  "inputs": {
   "captures": {
