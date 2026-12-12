@@ -1,5 +1,7 @@
 # Robot Reconstruction
 
+Japanese: [docs/README.ja.md](docs/README.ja.md)
+
 This project builds a 3D reference model of a small differential-drive robot
 from measurements of the physical machine. The current workflow uses Blender
 and its Python API (`bpy`) to generate geometry in background mode. The model
