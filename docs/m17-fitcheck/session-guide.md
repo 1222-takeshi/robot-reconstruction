@@ -2,6 +2,8 @@
 
 One sitting: print and fit the sensor mount (Part A), measure the robot (Part B), send the results back (Part C). All dimensions in mm.
 
+A script that runs this session and records the answers is described in [fitcheck-tool.md](fitcheck-tool.md).
+
 ## Preparation
 
 - The printed mount (see [print-settings.md](print-settings.md))

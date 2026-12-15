@@ -67,3 +67,6 @@ DerivedData/
 *.xcuserstate
 *.xcresult/
 *.ipa
+
+# M17 fit-check session records (real measurements; do not commit)
+m17_fitcheck_session*.json
