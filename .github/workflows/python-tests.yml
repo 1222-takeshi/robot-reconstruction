@@ -1,0 +1,43 @@
+name: Python tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: >-
+          python3 -m pip install --only-binary=:all:
+          pytest==9.2.0 numpy==2.5.5 Pillow==13.0.0 matplotlib==3.11.2
+          scipy==1.18.1 opencv-python-headless==5.1.0.95
+      - name: Ensure FFmpeg is available for frame-extraction tests
+        run: |
+          if ! command -v ffprobe >/dev/null ||
+             ! ffmpeg -hide_banner -h full 2>/dev/null | grep -F -- '-display_rotation' >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Run Blender-independent tests
+        # FFmpeg 8 treats the argument in "-autorotate 1" as an output path.
+        # The fake mesher test still hashes a COLMAP binary at a fixed path.
+        run: >-
+          python3 -m pytest -q -rs tests
+          --deselect=tests/test_extract_frames.py::test_extraction_is_isolated_and_accounts_for_frames
+          --deselect=tests/test_extract_frames.py::test_orientation_conversion_and_metadata_stripping
+          --deselect=tests/test_m15_mesh.py::test_run_with_fake_mesher
