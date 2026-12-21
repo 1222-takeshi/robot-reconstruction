@@ -221,6 +221,12 @@
    "title": "M17-15 Render-vs-photo comparison — cross-variant results (Issue #244)"
   },
   {
+   "bytes": 4651,
+   "path": "docs/m17-16-results/README.md",
+   "sha256": "e4a87a5db80141f561890fe37155921cf6aba0afe19563df9bf288ea6d10cee8",
+   "title": "M17-16 Combined base+full comparison cycle via run_all_variants.sh — results (Issue #250)"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
