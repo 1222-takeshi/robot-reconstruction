@@ -527,6 +527,12 @@
    "title": "M17-66 render_views PNG バイト差の画素内訳確認（base）（2026-12-22）"
   },
   {
+   "bytes": 3635,
+   "path": "docs/m17-67-results/README.md",
+   "sha256": "67b81857464b3f1407901ccc07960ff7336b016e3d095497e8367d81f17a9097",
+   "title": "M17-67 build_robot_base_v2.py のオーバーライド経路Macスモーク（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
