@@ -323,6 +323,12 @@
    "title": "M17-32 render_views.py のMac実走（full、2026-12-21）"
   },
   {
+   "bytes": 4904,
+   "path": "docs/m17-33-results/README.md",
+   "sha256": "2c9697c771fcf8df9ad0cdfae27eeab7d5325abddf016523571723d14b7aa382",
+   "title": "M17-33 photo_mask.py・compare.py のMac実行前提の読み取り棚卸し（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
