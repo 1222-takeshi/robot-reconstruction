@@ -191,6 +191,12 @@
    "title": "M17-10 Refined rear plate outline, slots and holes — results (Issue #204)"
   },
   {
+   "bytes": 4998,
+   "path": "docs/m17-100-results/README.md",
+   "sha256": "33d61a192518a5db372296ac10a19cbb66982a84d9ed83c7b588be93d4829a76",
+   "title": "M17-100 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-22）"
+  },
+  {
    "bytes": 11452,
    "path": "docs/m17-11-results/README.md",
    "sha256": "d7e4106b1f13262e440100717051431747204e49aa977b40d37327b9e1e75ea0",
