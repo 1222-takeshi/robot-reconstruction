@@ -71,3 +71,51 @@ fixtures runs in the test suite:
 ```bash
 python3 -m pytest tests/test_m17_report_tables.py -q
 ```
+
+## Running the cycle on a Mac
+
+`run_cycle.sh` takes both of its tool paths from environment
+variables, so a Mac run is a matter of pointing them at the Mac
+tools. This procedure is documented from the read-only surveys in
+`docs/m17-18-results/`, `docs/m17-20-results/` and
+`docs/m17-22-results/`; a full cycle has not been run on a Mac yet,
+and the points marked unverified below are still open.
+
+```bash
+export M17COMPARE_PY=<python with numpy and Pillow>
+export M17COMPARE_BLENDER=$HOME/Applications/Blender.app/Contents/MacOS/Blender
+bash scripts/m17_compare/run_cycle.sh <package.rrcapture> <repo-root> [out-dir] [base|full]
+```
+
+- `M17COMPARE_PY` — the default (`~/m17compare/venv/bin/python`)
+  does not exist on a Mac. The cycle's host-side steps need numpy
+  and Pillow (`photo_mask.py`, `compare.py`); the Mac system
+  python3 (3.9.6) has Pillow but not numpy, so a prepared
+  environment is still required. Preparing one is an environment
+  change and is out of scope here. The selection step
+  (`list_frames.py`) is pure stdlib and needs neither package
+  (see `docs/m17-22-results/`).
+- `M17COMPARE_BLENDER` — the default (`~/rr185-run/run-blender.sh`)
+  is the DGX user-space Blender 4.0.2 wrapper and does not exist on
+  a Mac. Blender 4.2.9 LTS is installed at `~/Applications/Blender.app`
+  and runs headless `bpy`; model generation on 4.2.9 is confirmed
+  for the base script (`docs/m17-19-results/`) and for the
+  equipment builders through the library path
+  (`docs/m17-21-results/`). `render_views.py` itself has not been
+  run on a Mac yet, so the substitution is unverified end to end.
+- The maintained model scripts' `main()` still uses the pre-4.2 STL
+  export operator, but that operator sits inside `main()` only and
+  does not affect the cycle, which loads the scripts as libraries.
+- `run_all_variants.sh` can be used the same way (it calls
+  `run_cycle.sh`). Its surfaceless fallback is an EGL path and does
+  not apply on macOS (Metal); its GPU check uses `nvidia-smi`,
+  which is absent on a Mac, and only prints a warning there.
+- Capture packages for the cycle input are on the Mac under the
+  repository's `capture-data/` and in `~/Downloads/`
+  (`docs/m17-18-results/`).
+
+Remaining before a Mac cycle result can be compared with the
+recorded DGX values: prepare the host Python environment above, run
+one cycle, and reconcile the rendered output against the recorded
+IoU values (the cross-version, cross-platform reproducibility point
+in `docs/m17-20-results/`).
