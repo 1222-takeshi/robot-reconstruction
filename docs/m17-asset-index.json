@@ -617,6 +617,12 @@
    "title": "M17-81 資産索引 documents の対象範囲の読み取り棚卸し更新（現行95ファイル）（2026-12-22）"
   },
   {
+   "bytes": 4663,
+   "path": "docs/m17-82-results/README.md",
+   "sha256": "152442d04626f8d3d865ce86f6d4587bfc19fd374d148e250fd8793c12bc9acb",
+   "title": "M17-82 資産索引 gate_records の対象範囲の読み取り棚卸し更新（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
@@ -991,6 +997,11 @@
    "line": 25,
    "source_file": "docs/m17-58-results/README.md",
    "text": "| view_side.png | 165,311 | `eb5094b986cf813218c1d2da4aecb952985527201b517b0743c88c49c05262cf` | ✓ |"
+  },
+  {
+   "line": 24,
+   "source_file": "docs/m17-82-results/README.md",
+   "text": "| 表行でない形のゲート判定 | `docs/m17-10-results/README.md` の「Gate: PASS.」のような本文中の判定文は、表行でないため抽出されない（現行でも同文が残っていることを確認）。対象範囲の文書でも、判定が本文に書かれたものは `gate_records` に載らない |"
   }
  ],
  "model_scripts": [
