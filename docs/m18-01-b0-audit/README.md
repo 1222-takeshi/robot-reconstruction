@@ -243,3 +243,55 @@ color-sort-arm 2109ae2、mini-quadruped f20744b、上流 a758567c3978）。
 - 監査は読み取り専用。資産の編集・変換・取り込みは行っていない。
 - 本書の範囲外: 対象の決定、取り込み、セッションの依頼、モデリング・
   再構成の作業。
+
+## 9. 追補（2026-12-21）: 四脚CAD件数の管理下／生成物の内訳
+
+3.1〜3.3 節の四脚の件数（STEP 11 件・STL 10 件・URDF 1 件）について、
+Git 管理下のファイルと生成物（Git 管理外）を分けて精密化した記録。
+既存の節の記述は変更しない。対象の決定や資産の取り込みは含まない。
+
+### 9.1 確認方法と時点
+
+- 対象: 兄弟プロジェクト `mini-quadruped` の公開リポジトリ、
+  commit `9aaa61f87276116aabcc1b63134a1fca7333bf64`（2026-12-21 時点）。
+- 管理下の件数: `git ls-files` による機械的な数え上げ。
+- 生成物の件数: `.gitignore` の扱いと生成スクリプト `cad/make_parts.py`
+  の出力定義から確認し、加えて生成済みのローカル作業ツリー
+  （同じ commit）で `cad/out/` の実物を数えた。新規 clone には
+  `cad/out/` は存在しない。
+
+### 9.2 件数の内訳
+
+Git 管理下は全 141 ファイル（md 26、py 69、json 9、STEP 5、STL 5、
+URDF 1、cpp 14、hpp 3、h 2、ino 1、svg 1、txt 1、yml 2、拡張子なし 2）。
+`cad/` 配下は 24 ファイル（py 10、md 3、json 1、STEP 5、STL 5）。
+
+| 種別 | Git 管理下 | 生成物（`cad/out/`、管理外） | 作業ツリー合計 |
+| --- | ---: | ---: | ---: |
+| STEP | 5 | 6 | 11 |
+| STL | 5 | 5 | 10 |
+| URDF | 1 | 0 | 1 |
+
+- 管理下の CAD: STEP 5 件・STL 5 件はすべて `cad/fusion360/exports/`
+  にあり、部品は deck、servo_bracket、upper_link、lower_link、spacer
+  の 5 種（STEP・STL 各 1 件ずつ）。URDF 1 件は `mini_quadruped.urdf`。
+- 生成物: `.gitignore` は `cad/out/` と `*.step` / `*.stl` を無視し、
+  `cad/fusion360/exports/` の STEP/STL のみ管理下に戻す。
+  `cad/make_parts.py` は `cad/out/` へ STEP 6 種（上記 5 部品と
+  servo_dummy）と STL 5 種（servo_dummy を除く）を出力する。
+  生成済みの作業ツリーでは `cad/out/` に STEP 6 件・STL 5 件の
+  実物を確認した。
+- 管理下の JSON 9 件の内訳: `cad/measurements_sample.json`、
+  `simulation/large_quadruped.json`、`simulation/dynamics_params.json`、
+  `simulation/scenarios/` 配下 6 件。
+
+### 9.3 結論と未確認事項
+
+- 3.1〜3.3 節の件数は、管理下と生成物を合わせた作業ツリーの合計
+  であり、誤りではない。ただし内訳としては、同じ 5 部品の重複
+  （管理下の書き出しと生成物）と servo_dummy の STEP 1 件を含む。
+  重複を除いた管理下の CAD 部品は 5 種と URDF 1 件である。
+- 未確認のまま: これらの CAD が実機と対応するか。
+  `measurements_sample.json` が実測値でない点は 3.4 節の記録のまま。
+  実機の有無・使用可否も未確認であり、対象の選定は 6 節の
+  決定ポイントに残る。
