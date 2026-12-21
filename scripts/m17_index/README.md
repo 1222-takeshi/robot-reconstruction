@@ -36,3 +36,16 @@ Limitation: `gate_records` are verbatim Markdown table rows from top-level
 of the tokens `pass`, `PASS`, `FAIL`, `fail`, `✓`, or `✗`. These are rows that
 mention those tokens, not a re-judgement of gates. Rows using other wording are
 not included.
+
+## Consistency check
+
+`check_links.py` mechanically verifies that every relative Markdown
+link under `docs/` resolves to an existing file or directory, and that
+the `documents` entries of `docs/m17-asset-index.json` match the files
+the generator collects (nothing missing, nothing extra). It exits 1 and
+prints each problem when a check fails.
+
+```bash
+python3 scripts/m17_index/check_links.py
+python3 scripts/m17_index/check_links.py --root DIR --index FILE
+```
