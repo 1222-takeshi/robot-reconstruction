@@ -647,6 +647,12 @@
    "title": "M17-86 Mac実走単位群の統合整理（R93〜R95）（2026-12-22）"
   },
   {
+   "bytes": 4812,
+   "path": "docs/m17-87-results/README.md",
+   "sha256": "3653cf58e6d78a40426739cdf7566fcbe1d5a061021a7e0a5fa005e835c892bb",
+   "title": "M17-87 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
