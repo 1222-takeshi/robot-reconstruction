@@ -239,6 +239,12 @@
    "title": "M17-18 Mac側Blender実行可能性の読み取り調査（2026-12-21）"
   },
   {
+   "bytes": 3820,
+   "path": "docs/m17-19-results/README.md",
+   "sha256": "1d63387bf46ffb981d0200294414f9932ab523e094e045d4c3f8a802ac07be08",
+   "title": "M17-19 Mac Blenderでのモデル生成スモーク（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
