@@ -1,0 +1,473 @@
+{
+ "captures": [
+  {
+   "capture": "A",
+   "frames": 420,
+   "orientation": "Upright",
+   "package_sha256": "ce3fb654af16d5af10dd06694895e7fc98783167ed9f43b0e860666fab3fe6da",
+   "rgb_format": "1920 x 1440 JPEG",
+   "session_id": "b4a417d5-b249-44e9-9ae6-8ed232281ff7"
+  },
+  {
+   "capture": "B",
+   "frames": 370,
+   "orientation": "Upside-down",
+   "package_sha256": "fb97b21ea36ece1671c18f1a610b2d84893cd5fd8479cbc9e1e4c466250e6d75",
+   "rgb_format": "1920 x 1440 JPEG",
+   "session_id": "423dca5c-3ff3-45c7-95df-219b666699b4"
+  }
+ ],
+ "dimensions": {
+  "docs/m16-02-results/plate-height-measurement.json": {
+   "floor_to_plate_top_readings_mm": [
+    46.9,
+    46.6,
+    47.0
+   ],
+   "note": "plate top above the axle centre line = mean(readings) - tire_diameter/2 (tire diameter 67.18 mm from M12-01 D01); tire deflection under load (~0.5 mm) is an uncertainty",
+   "source": "user, 2026-10-25, measured with a caliper/ruler from the plate top (flat, no component) down to the table, robot resting on its tires"
+  },
+  "docs/m16-02-results/reference-sketch.json": {
+   "consistency": [
+    {
+     "a_mm": 127.20000000000002,
+     "b_mm": 128.73333333333332,
+     "diff_mm": -1.533333333333303,
+     "name": "tire centre spacing: overall width - tire width vs direct reading"
+    },
+    {
+     "a_mm": 205.85000000000002,
+     "b_mm": 206.33333333333334,
+     "diff_mm": -0.48333333333332007,
+     "name": "plate length: from the tire-tangent distances vs direct reading"
+    },
+    {
+     "a_mm": 151.0,
+     "b_mm": 151.76666666666668,
+     "diff_mm": -0.7666666666666799,
+     "name": "hub face spacing vs overall width over tires"
+    }
+   ],
+   "parameters_mm": {
+    "hub_diameter_mm": 52.0,
+    "hub_face_spacing_mm": 151.0,
+    "overall_width_mm": 151.76666666666668,
+    "plate_front_x_mm": 127.925,
+    "plate_length_from_ends_mm": 205.85000000000002,
+    "plate_length_measured_mm": 206.33333333333334,
+    "plate_rear_x_mm": -77.92500000000001,
+    "plate_top_above_axle_mm": 13.241666666666667,
+    "plate_width_mm": 99.30000000000001,
+    "tire_centre_spacing_direct_mm": 128.73333333333332,
+    "tire_centre_spacing_mm": 127.20000000000002,
+    "tire_diameter_mm": 67.18333333333334,
+    "tire_width_mm": 24.566666666666666
+   }
+  },
+  "docs/m17-01-input-pack/blind-dimensions.json": {
+   "dimensions": [
+    {
+     "name": "hub_diameter_mm",
+     "provenance": "measured",
+     "source_ref": "M12-02 E05",
+     "value_mm": 52.0
+    },
+    {
+     "name": "plate_top_above_axle_mm",
+     "provenance": "measured",
+     "source_ref": "2026-10-25 plate-height measurement (docs/m16-02-results/plate-height-measurement.json); floor-to-plate-top 46.8 minus tire radius 33.6; stated uncertainty about +/-1 mm including tire deflection",
+     "value_mm": 13.2
+    },
+    {
+     "name": "tire_centre_spacing_mm",
+     "provenance": "measured",
+     "source_ref": "M12-01 D03 - D02 (overall width minus tire width), the value used as tire_centre_spacing_mm in reference-sketch.json; direct reading D08 was 128.7, a -1.5 mm consistency difference that M16-02 describes as comparable to the measurement uncertainty (the ruler granularity is 1 mm). Because this value is derivable from two modelling inputs, it is scored as a consistency check, not as an independent blind dimension",
+     "value_mm": 127.2
+    }
+   ],
+   "input_table_provenance": "Every value in the modelling-input dimension table of README.md comes from the same source: tire diameter/width, overall width and plate width from M12-01 (D01/D02/D03/D05); plate length and plate end-to-tire from M12-02 (E02/E03/E04); hub face spacing from M12-02 E08.",
+   "purpose": "Scorer-only blind dimensions for the M17 PoC (Issue #184). Do not provide this file, or its values, to a modelling arm. Reveal to scorers only after all PoC runs finish.",
+   "source": "docs/m16-02-results/reference-sketch.json (parameters_mm) and docs/m16-02-results/README.md",
+   "unit": "mm"
+  }
+ },
+ "documents": [
+  {
+   "bytes": 4314,
+   "path": "docs/m16-02-results/README.md",
+   "sha256": "a014c90c2e4515d2e62629920d395bf54c3de3b1a1ae79e5cfb214e9c6e8a356",
+   "title": "M16-02 実測ベースのパラメトリック参照スケッチ（DXF）"
+  },
+  {
+   "bytes": 387,
+   "path": "docs/m16-02-results/plate-height-measurement.json",
+   "sha256": "d5b65f50009b3256068b30107b3a3f31c79a51b2bd8ceabee3dd15919d011133"
+  },
+  {
+   "bytes": 2327,
+   "path": "docs/m16-02-results/reference-sketch.dxf",
+   "sha256": "919fa6ef71458714f946d7a0b4a37097f3d0a14ee03bfa310e5f8b4cf9f5724e"
+  },
+  {
+   "bytes": 1111,
+   "path": "docs/m16-02-results/reference-sketch.json",
+   "sha256": "6ac0ce42842241505d748bd6bb02c611dc61f557660ce105090052a267ca3b50"
+  },
+  {
+   "bytes": 5291,
+   "path": "docs/m17-01-input-pack/README.md",
+   "sha256": "b1880851ee7613d9d5aa406cbd841b8eddc81dbcb8cf4f66503105845ea09011",
+   "title": "M17-01 Frozen input pack: base plate, tire and axle"
+  },
+  {
+   "bytes": 1645,
+   "path": "docs/m17-01-input-pack/blind-dimensions.json",
+   "sha256": "a36544ec52c64d98d34bdc37ae99666dda7c6072212cfa4a06f952c98c444021"
+  },
+  {
+   "bytes": 5918,
+   "path": "docs/m17-01-input-pack/evaluation-rubric.md",
+   "sha256": "cfeb9ab1a3c56806fc025ba07d173d19240088d8b2b33fc6061db08d426b918d",
+   "title": "M17-01 Pre-registered evaluation rubric"
+  },
+  {
+   "bytes": 4058,
+   "path": "docs/m17-02-results/README.md",
+   "sha256": "fa7bd6f77f596926a48376c70af64ba830ee4a89b092cf48cd742242d50c6935",
+   "title": "M17-02 Blender-first実行経路の検証 — 結果"
+  },
+  {
+   "bytes": 12432,
+   "path": "docs/m17-03-results/README.md",
+   "sha256": "bb368885106345bc3121d516443b76bac0337e34d58891542ce6867c76580c87",
+   "title": "M17-03 PoC results — base plate, tires and axle (Issue #186)"
+  },
+  {
+   "bytes": 6715,
+   "path": "docs/m17-04-results/README.md",
+   "sha256": "06849bd5fc4e3f59b099a15388b7c7b32b375b916ad5118df717e03f232565b3",
+   "title": "M17-04 Practical model of the robot base — results (Issue #187)"
+  },
+  {
+   "bytes": 15191,
+   "path": "docs/m17-05-results/README.md",
+   "sha256": "731b074c8cf9972f392014f8966a6bfb81204c220e845abb1f133fc7105c30d7",
+   "title": "M17-05 Plate-top parts and mount design — results (Issue #188)"
+  },
+  {
+   "bytes": 14504,
+   "path": "docs/m17-06-rubric-v2/evaluation-rubric-v2.md",
+   "sha256": "8b68c45bb3a692bf863efb14fa278c9bfcf621e786ee09c2916d6c032b65f6af",
+   "title": "M17-06 Evaluation rubric v2 — AI CAD Modeling PoC"
+  },
+  {
+   "bytes": 8009,
+   "path": "docs/m17-06-rubric-v2/handout-v2.md",
+   "sha256": "7ce5373534a06f398119d293a3d9d75a05d1ac1436be76ff92ca8840fd43aa60",
+   "title": "M17-06 Modelling handout v2 — base plate, tire and axle"
+  },
+  {
+   "bytes": 12194,
+   "path": "docs/m17-07-results/README.md",
+   "sha256": "e48a0bbf863957e6cd9c7c48cf4a9f52e00af956c058e6281bd71d0d39a5a482",
+   "title": "M17-07 PoC round 2 results — base plate, tires and axle (Issue #194)"
+  },
+  {
+   "bytes": 8220,
+   "path": "docs/m17-08-results/README.md",
+   "sha256": "abd2a79309212531dc7a226d029a59b06934cfc277546e23eba3bd21e6b709ec",
+   "title": "M17-08 Render-vs-photo comparison loop — results"
+  },
+  {
+   "bytes": 11366,
+   "path": "docs/m17-09-results/README.md",
+   "sha256": "3edfd33ac67d03f29fab010204de86c5d2b5c39bfd577f1c63b0c9a65c0de492",
+   "title": "M17-09 Render-vs-photo comparison, cycle 2 — full model"
+  },
+  {
+   "bytes": 10409,
+   "path": "docs/m17-10-results/README.md",
+   "sha256": "549a7d871748fd1feb37a81626adb126342e7d47a15ba497e9956bf5e88ee80b",
+   "title": "M17-10 Refined rear plate outline, slots and holes — results (Issue #204)"
+  },
+  {
+   "bytes": 11452,
+   "path": "docs/m17-11-results/README.md",
+   "sha256": "d7e4106b1f13262e440100717051431747204e49aa977b40d37327b9e1e75ea0",
+   "title": "M17-12 Control board section placement — adjudication and correction (Issue #210)"
+  },
+  {
+   "bytes": 4412,
+   "path": "docs/m17-12-results/README.md",
+   "sha256": "a3f1c6fb857e8d5bfef4d20dbdeafa74b44ace910905eb434a66b33ec84fc826",
+   "title": "M17-12 Render-vs-photo comparison cycle — results (Issue #233)"
+  },
+  {
+   "bytes": 7671,
+   "path": "docs/m17-repro-222-results/README.md",
+   "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
+   "title": "M17 model generation reproducibility check (Issue #222)"
+  },
+  {
+   "bytes": 7862,
+   "path": "docs/m17-repro-222-results/comparison.json",
+   "sha256": "a7811112b64e48f9e89c700ff59836aa308217a622e13bcea33c0277f6d3a3d9"
+  }
+ ],
+ "gate_records": [
+  {
+   "line": 65,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| C1 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 66,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| C2 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 67,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| C3 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 68,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| G1 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 69,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| G2 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 70,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| G3 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 71,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| L1 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 72,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| L2 | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | – | FAIL |"
+  },
+  {
+   "line": 73,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| L3 | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | FAIL |"
+  },
+  {
+   "line": 101,
+   "source_file": "docs/m17-03-results/README.md",
+   "text": "| C3 | −42.0 | −0.2 ✓ | 0.0 |"
+  },
+  {
+   "line": 46,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 1 rerun clean | pass |"
+  },
+  {
+   "line": 47,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 2 perturbation regeneration (plate length +10 mm, tire diameter +4 mm; per-dimension expected changes) | pass |"
+  },
+  {
+   "line": 48,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 3 critical dimensions | pass |"
+  },
+  {
+   "line": 49,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 4 valid geometry (0 non-manifold edges, 0 degenerate faces, positive volumes, all parts) | pass |"
+  },
+  {
+   "line": 50,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 5a parts present | pass |"
+  },
+  {
+   "line": 51,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 5b no interpenetration (only the permitted axle–tire coaxial overlaps, 96 BVH pairs each side) | pass |"
+  },
+  {
+   "line": 52,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 5c axle coaxial (pinned axes) | pass |"
+  },
+  {
+   "line": 53,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| 6 OBJ export conformance (metres, separate `o` records) | pass |"
+  },
+  {
+   "line": 54,
+   "source_file": "docs/m17-04-results/README.md",
+   "text": "| **Gate** | **PASS** |"
+  },
+  {
+   "line": 120,
+   "source_file": "docs/m17-05-results/README.md",
+   "text": "| Feet bottom on the plate top plane | 13.2 mm (pass, within 1e-6 mm tolerance) |"
+  },
+  {
+   "line": 146,
+   "source_file": "docs/m17-05-results/README.md",
+   "text": "| Base model gate (repo scorer `scripts/m17_scorer/score_run.py` on the unmodified base script): rerun clean, perturbation regeneration, critical dimensions, valid geometry, parts present, no interpenetration, axle coaxial, OBJ export | **PASS** (all sub-checks) |"
+  },
+  {
+   "line": 147,
+   "source_file": "docs/m17-05-results/README.md",
+   "text": "| `build_robot_top.py` headless run | exit 0; OBJ has the 10 expected `o` records; all FIT checks pass (above); interference screen shows only the two whitelisted axle–motor penetrations |"
+  },
+  {
+   "line": 148,
+   "source_file": "docs/m17-05-results/README.md",
+   "text": "| `build_mount_example.py` headless run | exit 0; OBJ has the single `SensorMount` `o` record; 0 non-manifold edges (watertight); all FIT checks pass (above) |"
+  },
+  {
+   "line": 75,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| C1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 76,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| C2 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 77,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| C3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 78,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| G1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 79,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| G2 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 80,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| G3 | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | FAIL |"
+  },
+  {
+   "line": 81,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| L1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 82,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| L2 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 83,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| L3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | PASS |"
+  },
+  {
+   "line": 157,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| G3 | — | — | — | — | — | — | 0 (gate fail) |"
+  },
+  {
+   "line": 200,
+   "source_file": "docs/m17-07-results/README.md",
+   "text": "| Gate pass | C 0/3, G 0/3, L 0/3 | C 3/3, G 2/3, L 3/3 |"
+  },
+  {
+   "line": 13,
+   "source_file": "docs/m17-08-results/README.md",
+   "text": "| `render_views.py` | Blender: builds the current model, renders the whole-robot silhouette and a visible-part ID pass from the selected poses |"
+  },
+  {
+   "line": 17,
+   "source_file": "docs/m17-09-results/README.md",
+   "text": "| `compare_logic.py` | Single source of truth for the ID-pass colour table: `PART_ID_COLORS` (channels restricted to `ID_LEVELS` = 0/128/255), `BASE_PARTS` / `FULL_PARTS` / `MODEL_VARIANTS`, `quantize_level`, `decode_id_color` |"
+  },
+  {
+   "line": 19,
+   "source_file": "docs/m17-09-results/README.md",
+   "text": "| `compare.py` | `--model-variant {base,full}`; ID-pass decoding quantizes each channel to `ID_LEVELS` and matches the variant's colour table exactly; `comparison.json` records the variant; refuses to compare renders whose `render_log.json` does not record the matching variant (see below) |"
+  },
+  {
+   "line": 20,
+   "source_file": "docs/m17-09-results/README.md",
+   "text": "| `run_cycle.sh` | Variant from the 4th argument, else `$MODEL_VARIANT`, else `base`; passes it to the render and compare steps |"
+  },
+  {
+   "line": 21,
+   "source_file": "docs/m17-09-results/README.md",
+   "text": "| `tests/test_m17_compare.py` | 23 tests (12 new): every ID colour decodes back to its part, colours unique and off-background, legacy base colours preserved, off-table colours decode to None, quantization boundaries, variant part lists, the production `decode_id_pass` on a synthetic PNG (skipped without numpy/Pillow), and the `render_log` guard (matching / legacy / mismatched / missing log) |"
+  },
+  {
+   "line": 150,
+   "source_file": "docs/m17-11-results/README.md",
+   "text": "| Base model gate (repo scorer on the unmodified base script) | **PASS** (all 8 sub-checks) |"
+  },
+  {
+   "line": 151,
+   "source_file": "docs/m17-11-results/README.md",
+   "text": "| `build_robot_top.py` headless run | exit 0; all FIT checks pass (board/connector bottoms on the plate top plane, footprints inside the plate outline under the full containment test); interference screen shows only the two whitelisted axle–motor penetrations |"
+  }
+ ],
+ "model_scripts": [
+  {
+   "bytes": 17085,
+   "path": "scripts/m17_model/build_mount_example.py",
+   "sha256": "95c665baa12b145b1c99b2cd16ffcf135a395b914f8dc522d610abeb507774d4"
+  },
+  {
+   "bytes": 17766,
+   "path": "scripts/m17_model/build_robot_base.py",
+   "sha256": "6db27b39774300fd08cfffcf1325c6ac60dec277d585a640c1aa2d965bdf9a13"
+  },
+  {
+   "bytes": 23642,
+   "path": "scripts/m17_model/build_robot_base_v2.py",
+   "sha256": "3fe1921fef83913adad0f1eb406ed42cb81c243a09edc7945bdf65f66a926e80"
+  },
+  {
+   "bytes": 21272,
+   "path": "scripts/m17_model/build_robot_top.py",
+   "sha256": "61434e95a473597da76a5bba2b197ffd90e2c9be65880aca76ea58784db8cbb9"
+  }
+ ],
+ "schema": "m17-asset-index/1",
+ "structured_gate_records": {
+  "docs/m17-repro-222-results/comparison.json": {
+   "gate_a": {
+    "1_rerun_clean": true,
+    "2_perturbation": true,
+    "3_critical_dims": true,
+    "4_valid_geometry": true,
+    "5_axle_coaxial": true,
+    "5_no_interpenetration": true,
+    "5_parts_present": true,
+    "6_obj_export": true,
+    "pass": true
+   },
+   "gate_b": {
+    "1_rerun_clean": true,
+    "2_perturbation": true,
+    "3_critical_dims": true,
+    "4_valid_geometry": true,
+    "5_axle_coaxial": true,
+    "5_no_interpenetration": true,
+    "5_parts_present": true,
+    "6_obj_export": true,
+    "pass": true
+   }
+  }
+ }
+}
