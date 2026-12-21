@@ -533,6 +533,12 @@
    "title": "M17-67 build_robot_base_v2.py のオーバーライド経路Macスモーク（2026-12-22）"
   },
   {
+   "bytes": 3303,
+   "path": "docs/m17-68-results/README.md",
+   "sha256": "34efe6e696a7116fa6e07f76ae59c2e982b8345641826013658a0d552b4efa0c",
+   "title": "M17-68 render_views PNG バイト差の画素内訳確認（full）（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
