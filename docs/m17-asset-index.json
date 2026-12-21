@@ -287,6 +287,12 @@
    "title": "M17-26 build_robot_base_v2.py のMac Blenderスモーク（2026-12-21）"
   },
   {
+   "bytes": 3019,
+   "path": "docs/m17-27-results/README.md",
+   "sha256": "7a29c0eb3efbeb9afb0f902e87c1c639454c680728767db70632175d60572e10",
+   "title": "M17-27 m17_poc/build_model.py のMac Blenderスモーク（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
