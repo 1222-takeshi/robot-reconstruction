@@ -467,6 +467,18 @@
    "title": "M17-56 Mac実走単位群の統合整理（R57〜R64）（2026-12-22）"
   },
   {
+   "bytes": 4299,
+   "path": "docs/m17-57-results/README.md",
+   "sha256": "c5d46bd9ea55e81b05fbd70f949c7060cccbe91e057f1d7da23984bc77e6fe74",
+   "title": "M17-57 top・mount スクリプトの再生成バイト一致の記録取り直し（2026-12-22）"
+  },
+  {
+   "bytes": 2504,
+   "path": "docs/m17-58-results/README.md",
+   "sha256": "68f8c77a8380c29ec987c87d88c768208df1e3a9d3e7be1d7afc313a286de381",
+   "title": "M17-58 base_v2 スクリプトの再生成バイト一致の記録取り直し（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
@@ -756,6 +768,91 @@
    "line": 27,
    "source_file": "docs/m17-54-results/README.md",
    "text": "| view_side.png | 165,311 | `667ed7581723b2f98ca8c70486368c65753497b8c66b45021bb085b0d339d261` | 同左 | ✓ |"
+  },
+  {
+   "line": 23,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| model_top.stl | 309,984／309,984 | `cb3d66aaab04ecfe1149b38b3a0222b54b06c428e70c319670896c8eaba8804e` | ✗（形状は一致） |"
+  },
+  {
+   "line": 24,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| model_top.obj | 241,707／241,706 | `e4b21eb4aca1e12c45d63955c3a2ab461454a60e42682c87e44f0bfbd0a12e48` | ✗（並び順の差） |"
+  },
+  {
+   "line": 25,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| model_top.mtl | 2,093／2,093 | `75a1084278740bba4fb0eb85e2acd457ceda421d961df06809111d677dadcad2` | ✓ |"
+  },
+  {
+   "line": 26,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| view_iso.png | 220,089／220,089 | `fae889cad02f80e72599fbedc99a536462307d8e0ed81d7302539af04db40e85` | ✗ |"
+  },
+  {
+   "line": 27,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| view_top.png | 220,385／220,385 | `abe0dc508c8d7ffa432595539672740272c5fda2210418f8a90116c7fe52beee` | ✗ |"
+  },
+  {
+   "line": 28,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| view_side.png | 176,908／176,908 | `fe00cfcfbba48e7d90422211dde8a9222f38ca21132f9931628e574c1fe9c224` | ✗ |"
+  },
+  {
+   "line": 38,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| mount.stl | 9,284 | `34fdf340f888f814703ffb14f0240681e341621dd11f2b73a83b8ec6bc772bf8` | ✓ |"
+  },
+  {
+   "line": 39,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| mount.obj | 4,985 | `4aea4d916325cf9872263489bcaf49608185f605b863bc2461bd9f379ec626fc` | ✓ |"
+  },
+  {
+   "line": 40,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| mount.mtl | 240 | `2af819f57215f9bdcf06597892b4a615822aeb35be1cd29f9506c71b49503631` | ✓ |"
+  },
+  {
+   "line": 41,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| view_iso.png | 205,103 | （run1）`fece1ea4c258c06a8dc3a1922247bee8b753819b8c39a0f34334ce4e7a6bd973` | ✗ |"
+  },
+  {
+   "line": 42,
+   "source_file": "docs/m17-57-results/README.md",
+   "text": "| view_top.png | 190,923 | （run1）`fbf5406bd1ec61ac50ab2072e9a02c99af31ee53bd7b027704e17e061f897228` | ✗ |"
+  },
+  {
+   "line": 20,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| model.stl | 296,984 | `6bff215423e940fff00c8bcc44ae96764a1dfc589608998a93a6cc38fb54406d` | ✓ |"
+  },
+  {
+   "line": 21,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| model.obj | 222,337 | `fd93d93288b9965bbdf8540ebe89a86e54affdb47c5f218749d3ed8649503420` | ✓ |"
+  },
+  {
+   "line": 22,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| model.mtl | 789 | `96d2369507ba73b4e1f4eb18892e46714e507172e0a5d37cb8afd88144d92d74` | ✓ |"
+  },
+  {
+   "line": 23,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| view_iso.png | 211,593 | `8d401e3c64e08b4c34f9331251f068162bd39c1044d49e69b2a6a4d8a9df7c6b` | ✓ |"
+  },
+  {
+   "line": 24,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| view_top.png | 221,123 | `e4740948cc9f165b8c1bcd8b9d8b4bd53595d39841cd5a6da290ea9f9e73ba70` | ✓ |"
+  },
+  {
+   "line": 25,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| view_side.png | 165,311 | `eb5094b986cf813218c1d2da4aecb952985527201b517b0743c88c49c05262cf` | ✓ |"
   }
  ],
  "model_scripts": [
