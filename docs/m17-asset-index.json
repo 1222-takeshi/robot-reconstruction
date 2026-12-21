@@ -281,6 +281,12 @@
    "title": "M17-25 selection JSON のMac実生成確認（2026-12-21）"
   },
   {
+   "bytes": 3127,
+   "path": "docs/m17-26-results/README.md",
+   "sha256": "79c487a89a95da250d24beb5c8257e871329de49ca4b2b7102288d9d5e11f8fa",
+   "title": "M17-26 build_robot_base_v2.py のMac Blenderスモーク（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
