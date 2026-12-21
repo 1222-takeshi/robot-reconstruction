@@ -581,6 +581,12 @@
    "title": "M17-75 資産索引 documents の対象範囲の読み取り棚卸し更新（2026-12-22）"
   },
   {
+   "bytes": 3037,
+   "path": "docs/m17-76-results/README.md",
+   "sha256": "89264b58c42f0e4c412b4be87d12b67f40d45f7799b9556b274ccab57a03a65a",
+   "title": "M17-76 top・mount PNG の tEXt Date を除いた残りバイト列の一致確認（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
