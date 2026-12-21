@@ -452,8 +452,8 @@ def main():
                 "Motor_Left", "Motor_Right", "Caster"}
     assert parts == expected, parts
     print(f"OBJ_CHECK: parts={sorted(parts)}")
-    bpy.ops.export_mesh.stl(filepath=os.path.join(out, "model_top.stl"),
-                            axis_forward="Y", axis_up="Z", global_scale=1.0)
+    bpy.ops.wm.stl_export(filepath=os.path.join(out, "model_top.stl"),
+                            forward_axis="Y", up_axis="Z", global_scale=1.0)
     B["render"](out, objects)
     print("EQUIPMENT_JSON: " + json.dumps(info))
     print("FIT_JSON: " + json.dumps(fit))
