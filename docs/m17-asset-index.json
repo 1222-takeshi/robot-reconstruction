@@ -215,6 +215,12 @@
    "title": "M17-14 Unlinked measurement checklist entries — inventory (Issue #240)"
   },
   {
+   "bytes": 8962,
+   "path": "docs/m17-15-results/README.md",
+   "sha256": "681e66526e5a61ec315754d69cbaf0ee22785a5707d1ada84b025314c1c97377",
+   "title": "M17-15 Render-vs-photo comparison — cross-variant results (Issue #244)"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
