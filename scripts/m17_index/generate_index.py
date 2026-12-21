@@ -14,6 +14,7 @@ DOCUMENT_PATTERNS = (
     "docs/m17-repro-222-results",
     "docs/m18-00-design",
     "docs/m18-01-b0-audit",
+    "docs/m18-02-so101-identity",
 )
 DIMENSION_LEDGERS = (
     "docs/m16-02-results/reference-sketch.json",

@@ -274,6 +274,12 @@
    "path": "docs/m18-01-b0-audit/README.md",
    "sha256": "2cd686984da08533ee52c446c17fa967cf91861e9bd2d2dc8ec848799904401b",
    "title": "M18-01 B0 監査記録: 候補ロボットの既存データ"
+  },
+  {
+   "bytes": 5643,
+   "path": "docs/m18-02-so101-identity/README.md",
+   "sha256": "31d34905a83daadc2c55cf2e68b94b8bd6a812134b36981e2965c101245957ac",
+   "title": "M18-02 SO-101 上流同一性確認（ハッシュ照合）"
   }
  ],
  "gate_records": [
