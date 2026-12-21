@@ -335,6 +335,12 @@
    "title": "M17-34 資産索引 structured_gate_records の対象範囲の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 3871,
+   "path": "docs/m17-35-results/README.md",
+   "sha256": "7ce8da70111e77db57b41a47a3cf8822f4d2ed269dd386cb934950b4e41c304e",
+   "title": "M17-35 photo_mask.py のパッケージ読み取り範囲の実物確認（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
