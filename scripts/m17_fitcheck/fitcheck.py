@@ -6,6 +6,7 @@ Usage:
     python3 scripts/m17_fitcheck/fitcheck.py --check          # report only
     python3 scripts/m17_fitcheck/fitcheck.py --retry-skipped  # re-ask skipped items
     python3 scripts/m17_fitcheck/fitcheck.py --redo STEP_ID   # re-ask one step
+    python3 scripts/m17_fitcheck/fitcheck.py --checklist CHECKLIST.json  # also show checklist link summary
 
 Answers are saved after every step, so an interrupted session resumes where it
 stopped. The tool only records what the user enters: model values are shown as
@@ -223,7 +224,24 @@ def report(session, out):
     return not rows
 
 
-def run(path, input_fn=input, out=print, retry_skipped=False, redo=None):
+def checklist_summary(path, out):
+    """Print a checklist link summary, separate from the missing-data check.
+
+    Unlinked checklist entries are informational only: they are never counted
+    as missing data and never affect exit codes. Returns the link report.
+    """
+    import checklist_link
+
+    report = checklist_link.build_link_report(checklist_link.load_checklist(path))
+    out("\n=== Checklist link (separate from missing-data check) ===")
+    out(f"checklist: total {report['total']}, linked {report['linked_count']}, "
+        f"unlinked {report['unlinked_count']}")
+    if report["unlinked"]:
+        out("unlinked: " + ", ".join(e["name"] for e in report["unlinked"]))
+    return report
+
+
+def run(path, input_fn=input, out=print, retry_skipped=False, redo=None, checklist=None):
     session = Session(path)
     folder = os.path.dirname(os.path.abspath(path))
     if not (os.path.isdir(folder) and os.access(folder, os.W_OK)):
@@ -236,6 +254,8 @@ def run(path, input_fn=input, out=print, retry_skipped=False, redo=None):
     todo = [s for s in STEPS if s.id not in session.records
             or (retry_skipped and session.records[s.id]["status"] == "skipped")]
     out(INTRO)
+    if checklist:
+        checklist_summary(checklist, out)
     if len(todo) < len(STEPS):
         out(f"\n既存の記録を読み込みました (残り {len(todo)}/{len(STEPS)} ステップ)。")
     part = None
@@ -258,11 +278,16 @@ def main(argv=None, input_fn=input, out=print):
     ap.add_argument("--check", action="store_true", help="report missing data only; exit 1 if any")
     ap.add_argument("--retry-skipped", action="store_true", help="ask skipped steps again")
     ap.add_argument("--redo", metavar="STEP_ID", help="discard and re-ask one step")
+    ap.add_argument("--checklist", metavar="PATH",
+                    help="m17-checklist/1 JSON; show which entries link to fit-check steps (informational)")
     args = ap.parse_args(argv)
     try:
         if args.check:
-            return 0 if report(Session(args.file), out) else 1
-        return run(args.file, input_fn, out, args.retry_skipped, args.redo)
+            complete = report(Session(args.file), out)
+            if args.checklist:
+                checklist_summary(args.checklist, out)
+            return 0 if complete else 1
+        return run(args.file, input_fn, out, args.retry_skipped, args.redo, checklist=args.checklist)
     except (ValueError, OSError) as exc:  # includes JSON decode errors
         out(f"エラー: {exc}")
         return 2
