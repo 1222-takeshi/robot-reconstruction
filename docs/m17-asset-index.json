@@ -569,6 +569,12 @@
    "title": "M17-73 Mac実走単位群の統合整理（R78〜R80）（2026-12-22）"
   },
   {
+   "bytes": 3514,
+   "path": "docs/m17-74-results/README.md",
+   "sha256": "65249f706d5a3d4d0d0392db8907bfd617cb913d8b8e5dfeea08264c229c5372",
+   "title": "M17-74 Mac実走単位群の統合整理（R81〜R83）（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
