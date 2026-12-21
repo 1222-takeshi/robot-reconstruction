@@ -389,6 +389,12 @@
    "title": "M17-43 比較サイクルのMac実走に向けた段別充足状況の統合整理（2026-12-21）"
   },
   {
+   "bytes": 6414,
+   "path": "docs/m17-44-results/README.md",
+   "sha256": "31d19ce7eee566fa204c7aa6f42d2d6b12116af8272df391117acc69801dbd91",
+   "title": "M17-44 photo_mask／compare のMac実走のための numpy 環境の用意手順の読み取り設計（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
