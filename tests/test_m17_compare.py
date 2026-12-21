@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -309,6 +311,48 @@ class CheckRenderLogTests(unittest.TestCase):
 
     def test_missing_log(self):
         self.assertIn("Re-render the cycle", check_render_log(self.dir_path, "base"))
+
+
+
+@unittest.skipUnless(shutil.which("bash"), "requires bash")
+class RunAllVariantsDryRunTests(unittest.TestCase):
+    SCRIPT = ROOT / "scripts" / "m17_compare" / "run_all_variants.sh"
+
+    def run_dry(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        out_dir = Path(directory.name) / "all-variants"
+        result = subprocess.run(
+            ["bash", str(self.SCRIPT), "--dry-run",
+             "dummy.rrcapture", str(ROOT), str(out_dir)],
+            capture_output=True, text=True)
+        return result, out_dir
+
+    def test_dry_run_lists_both_variant_commands(self):
+        result, out_dir = self.run_dry()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for variant in ("base", "full"):
+            self.assertIn(f"{out_dir}/{variant}", result.stdout)
+            # The command for each variant must end with that variant
+            # as its final argument, matching its out-dir suffix.
+            lines = [ln for ln in result.stdout.splitlines()
+                     if f"{out_dir}/{variant}" in ln and "run_cycle" in ln]
+            self.assertEqual(len(lines), 1, result.stdout)
+            self.assertTrue(lines[0].rstrip().endswith(f" {variant}"),
+                            lines[0])
+        self.assertIn("run_cycle.sh", result.stdout)
+        self.assertIn("dummy.rrcapture", result.stdout)
+
+    def test_dry_run_creates_nothing_and_needs_no_package(self):
+        result, out_dir = self.run_dry()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(out_dir.exists())
+
+    def test_missing_arguments_fail(self):
+        result = subprocess.run(
+            ["bash", str(self.SCRIPT), "--dry-run"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
 
 
 if __name__ == "__main__":
