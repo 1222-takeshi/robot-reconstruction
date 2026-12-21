@@ -671,6 +671,12 @@
    "title": "M17-90 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行104ファイル）（2026-12-22）"
   },
   {
+   "bytes": 3240,
+   "path": "docs/m17-91-results/README.md",
+   "sha256": "3caf235f7e2fd214a854bee6117111e97d4f72181466bf19326fc50b3c32ab17",
+   "title": "M17-91 索引対象外の m17-fitcheck・design 文書の内訳棚卸し（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
