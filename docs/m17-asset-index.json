@@ -539,6 +539,12 @@
    "title": "M17-68 render_views PNG バイト差の画素内訳確認（full）（2026-12-22）"
   },
   {
+   "bytes": 3653,
+   "path": "docs/m17-69-results/README.md",
+   "sha256": "ff77a3438fae11adcb8f1e1b7213b0d7a6a7cccf1e12d1a9c90fee7a64e2f8aa",
+   "title": "M17-69 Mac実走単位群の統合整理（R75〜R77）（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
