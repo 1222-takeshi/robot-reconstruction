@@ -557,6 +557,12 @@
    "title": "M17-71 build_robot_top.py の STL・OBJ 集合レベル一致確認（2026-12-22）"
   },
   {
+   "bytes": 3378,
+   "path": "docs/m17-72-results/README.md",
+   "sha256": "882c383f7cbdf2cd50a48b2a051d4441eee8a887373ea1692095638e23e04587",
+   "title": "M17-72 top・mount の PNG 画素内訳確認（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
