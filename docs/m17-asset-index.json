@@ -230,6 +230,38 @@
    "bytes": 7862,
    "path": "docs/m17-repro-222-results/comparison.json",
    "sha256": "a7811112b64e48f9e89c700ff59836aa308217a622e13bcea33c0277f6d3a3d9"
+  },
+  {
+   "bytes": 23822,
+   "path": "docs/m18-00-design/README.md",
+   "sha256": "190a0db28822a286e29be694ec2e06bb3827da4c9e19af2e2a9709b7b66c0154",
+   "title": "M18 設計: AI CAD Modeling の他ロボットへの展開"
+  },
+  {
+   "bytes": 3255,
+   "path": "docs/m18-00-design/issue-child-b0-draft.md",
+   "sha256": "e8535384b5646d196063db74ce2b3aa3c2e6f0d88be997d0b03c5b7a638cba40"
+  },
+  {
+   "bytes": 3123,
+   "path": "docs/m18-00-design/issue-child-session-draft.md",
+   "sha256": "e3005ae16daa16e8416e9207527028470a9d7a638bf593751c66ac84f061b898"
+  },
+  {
+   "bytes": 4179,
+   "path": "docs/m18-00-design/issue-child-t0-draft.md",
+   "sha256": "733d7a048dc809efd2eccf73c19e65204875a44e812042ca963b9df0438493da"
+  },
+  {
+   "bytes": 5246,
+   "path": "docs/m18-00-design/issue-parent-draft.md",
+   "sha256": "699671e4a256786c9663db54141f79241d851f361d0a8523eab5deb43d6f685f"
+  },
+  {
+   "bytes": 18641,
+   "path": "docs/m18-01-b0-audit/README.md",
+   "sha256": "2cd686984da08533ee52c446c17fa967cf91861e9bd2d2dc8ec848799904401b",
+   "title": "M18-01 B0 監査記録: 候補ロボットの既存データ"
   }
  ],
  "gate_records": [

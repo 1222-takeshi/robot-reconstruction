@@ -1,6 +1,7 @@
 # M17 asset index
 
-Builds a deterministic, machine-readable index over existing M17 records only.
+Builds a deterministic, machine-readable index over the existing M17 records plus the M18 documents in
+`docs/m18-00-design/` and `docs/m18-01-b0-audit/`.
 It does not add values or make new judgements about the records.
 
 ```bash
@@ -15,7 +16,8 @@ given file instead of stdout.
 The output has these sections:
 
 - `schema` — index format identifier.
-- `documents` — files from the indexed M17 document directories, with paths,
+- `documents` — files from the indexed M17 document directories (plus the M18
+  directories `docs/m18-00-design/` and `docs/m18-01-b0-audit/`), with paths,
   byte counts, SHA-256 hashes, and Markdown titles where available.
 - `captures` — capture records from the input-pack README table.
 - `dimensions` — existing dimension ledger contents.

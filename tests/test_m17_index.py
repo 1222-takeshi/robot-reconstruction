@@ -54,6 +54,20 @@ class IndexTest(unittest.TestCase):
             {**self.metadata(titled, markdown), "title": " 寸法 `raw`  "},
         ])
 
+    def test_documents_m18(self):
+        design = "docs/m18-00-design/README.md"
+        audit = "docs/m18-01-b0-audit/notes.txt"
+        out_of_scope = "docs/m18-02-so101-identity/README.md"
+        markdown = "# M18 設計\n本文\n"
+        raw = "audit note\n"
+        self.write(design, markdown)
+        self.write(audit, raw)
+        self.write(out_of_scope, "# Out of scope\n")
+        self.assertEqual(gi.build_index(self.root)["documents"], [
+            {**self.metadata(design, markdown), "title": "M18 設計"},
+            self.metadata(audit, raw),
+        ])
+
     def test_dimensions(self):
         ledger = "docs/m16-02-results/reference-sketch.json"
         raw = '{"length": 1.2345678901234567, "observations": [null, "unknown", -0.25]}'
