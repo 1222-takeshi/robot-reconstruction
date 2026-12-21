@@ -677,6 +677,12 @@
    "title": "M17-91 索引対象外の m17-fitcheck・design 文書の内訳棚卸し（2026-12-22）"
   },
   {
+   "bytes": 3227,
+   "path": "docs/m17-92-results/README.md",
+   "sha256": "7fb91e76b2295c9c2f9959e0f7c23e726635e96b6e75ff662af2dbf83e91daba",
+   "title": "M17-92 Mac実走単位群の統合整理（R99〜R101）（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
