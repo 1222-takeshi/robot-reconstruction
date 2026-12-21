@@ -449,6 +449,12 @@
    "title": "M17-53 移行後コードでの比較サイクル再確認（2026-12-22）"
   },
   {
+   "bytes": 2961,
+   "path": "docs/m17-54-results/README.md",
+   "sha256": "2b2092d7c0579cadddaf6fb3f73940d98477b46d31433acb311136d4f67c4d51",
+   "title": "M17-54 Mac 4.2.9＋現行オペレーターでの再生成バイト一致の記録取り直し（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
@@ -708,6 +714,36 @@
    "line": 22,
    "source_file": "docs/m17-31-results/README.md",
    "text": "| 表行でない形のゲート判定 | `docs/m17-10-results/README.md` の「Gate: PASS.」のような本文中の判定文は、表行でないため抽出されない。対象範囲の文書でも、判定が本文に書かれたものは `gate_records` に載らない |"
+  },
+  {
+   "line": 22,
+   "source_file": "docs/m17-54-results/README.md",
+   "text": "| model.stl | 272,284 | `5ec8bac81e92fe10f05ee9a6ca236fed06d744ffcfea368490c49335de67a277` | 同左 | ✓ |"
+  },
+  {
+   "line": 23,
+   "source_file": "docs/m17-54-results/README.md",
+   "text": "| model.obj | 204,441 | `c33ebe8a4f21317fea3e4a7370583fe7f7bf97e12c92d2647dd7afbc8780e537` | 同左 | ✓ |"
+  },
+  {
+   "line": 24,
+   "source_file": "docs/m17-54-results/README.md",
+   "text": "| model.mtl | 789 | `96d2369507ba73b4e1f4eb18892e46714e507172e0a5d37cb8afd88144d92d74` | 同左 | ✓ |"
+  },
+  {
+   "line": 25,
+   "source_file": "docs/m17-54-results/README.md",
+   "text": "| view_iso.png | 210,807 | `eb7c644889b570b27763c0d3bef57775fdaf6bbc8076737297d755f5df9b0d8e` | 同左 | ✓ |"
+  },
+  {
+   "line": 26,
+   "source_file": "docs/m17-54-results/README.md",
+   "text": "| view_top.png | 220,370 | `69b483a4b8a9668d213cfeb8c2349402f45c4da961b53fcb474a8c6a80f40df3` | 同左 | ✓ |"
+  },
+  {
+   "line": 27,
+   "source_file": "docs/m17-54-results/README.md",
+   "text": "| view_side.png | 165,311 | `667ed7581723b2f98ca8c70486368c65753497b8c66b45021bb085b0d339d261` | 同左 | ✓ |"
   }
  ],
  "model_scripts": [
