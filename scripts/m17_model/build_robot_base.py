@@ -386,8 +386,8 @@ def main():
     bpy.ops.wm.obj_export(filepath=obj_path, forward_axis="Y", up_axis="Z",
                           global_scale=1.0)
     verify_obj(obj_path)
-    bpy.ops.export_mesh.stl(filepath=os.path.join(out, "model.stl"),
-                            axis_forward="Y", axis_up="Z", global_scale=1.0)  # metres
+    bpy.ops.wm.stl_export(filepath=os.path.join(out, "model.stl"),
+                            forward_axis="Y", up_axis="Z", global_scale=1.0)  # metres
     render(out, objects)
     print("EXTRACTED_JSON: " + json.dumps(extract(*objects)))
 
