@@ -317,6 +317,12 @@
    "title": "M17-31 資産索引 gate_records の対象範囲の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 3822,
+   "path": "docs/m17-32-results/README.md",
+   "sha256": "8381f9e835c2551183c07342702d923e4cf3c54b1f8715586ac43452c1fda6cf",
+   "title": "M17-32 render_views.py のMac実走（full、2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
