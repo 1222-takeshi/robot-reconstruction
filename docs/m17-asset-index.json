@@ -443,6 +443,12 @@
    "title": "M17-52 Mac実走値と横断比較表の照合追補（2026-12-22）"
   },
   {
+   "bytes": 2328,
+   "path": "docs/m17-53-results/README.md",
+   "sha256": "e0a80ab33405232fa70a532aff082e43d068a39d59ce211821038dce77774432",
+   "title": "M17-53 移行後コードでの比較サイクル再確認（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
