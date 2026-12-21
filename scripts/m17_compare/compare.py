@@ -13,8 +13,11 @@ Per view (all on the 256x192 depth grid):
   diagnostics only (they do not bound registration error).
 - per-part indicators from the visible-part ID pass: coverage =
   |photo n visible_part| / |visible_part| (silhouette overlap; it
-  does not establish part identity in the photo), and photo-excess px
-  inside the part's dilated visible bbox that no rendered part covers.
+  does not establish part identity in the photo), render_only_px =
+  |visible_part| - |photo n visible_part|, render_only_share =
+  that count divided by the frame's total render-only pixels across
+  all parts (0.0 when the total is 0), and photo-excess px inside
+  the part's dilated visible bbox that no rendered part covers.
 - defect list: the largest mismatch regions from an 8x6 grid summary.
   A model_excess cell is attributed to the part whose visible ID
   dominates its render-only pixels; a model_missing cell is left
@@ -125,6 +128,7 @@ def compare_view(view_dir, frame_index, variant):
         rh = rs["bbox"][3] - rs["bbox"][1] + 1
         bbox_ratio = [round(pw / rw, 3), round(ph / rh, 3)]
     parts = {}
+    part_counts = {}
     for name, m in part_masks.items():
         ys, xs = np.nonzero(m)
         excess = 0
@@ -136,11 +140,17 @@ def compare_view(view_dir, frame_index, variant):
             y0 = max(0, ys.min() - pad_y)
             y1 = min(m.shape[0], ys.max() + pad_y + 1)
             excess = int((photo_only[y0:y1, x0:x1]).sum())
+        visible_px = int(m.sum())
+        overlap_px = int((photo & m).sum())
+        part_counts[name] = (visible_px, overlap_px)
         parts[name] = {
-            "visible_render_px": int(m.sum()),
-            "coverage": round(float((photo & m).sum() / m.sum()), 4) if m.sum() else None,
+            "visible_render_px": visible_px,
+            "coverage": round(float(overlap_px / visible_px), 4) if visible_px else None,
             "photo_excess_near_part_px": excess,
         }
+    render_only_parts = cl.render_only_stats(part_counts)
+    for name, stats in render_only_parts.items():
+        parts[name].update(stats)
     # Defect ranking uses judged pixels only: render-only pixels with
     # no valid photo depth are reported per cell, never counted as
     # model excess.
