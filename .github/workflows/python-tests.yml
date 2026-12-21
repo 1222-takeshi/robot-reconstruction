@@ -21,6 +21,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Check M17 asset index is up to date
+        run: |
+          python3 scripts/m17_index/generate_index.py --out "$RUNNER_TEMP/m17-asset-index.json"
+          if ! diff -u docs/m17-asset-index.json "$RUNNER_TEMP/m17-asset-index.json"; then
+            echo "::error file=docs/m17-asset-index.json::M17 asset index is out of date."
+            echo "Regenerate it with: python3 scripts/m17_index/generate_index.py --out docs/m17-asset-index.json"
+            exit 1
+          fi
       - name: Install test dependencies
         run: >-
           python3 -m pip install --only-binary=:all:
