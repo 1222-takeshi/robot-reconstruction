@@ -461,6 +461,12 @@
    "title": "M17-55 m17_blender_plate.py のフォールバック分岐の扱い整理（2026-12-22）"
   },
   {
+   "bytes": 2504,
+   "path": "docs/m17-58-results/README.md",
+   "sha256": "68f8c77a8380c29ec987c87d88c768208df1e3a9d3e7be1d7afc313a286de381",
+   "title": "M17-58 base_v2 スクリプトの再生成バイト一致の記録取り直し（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
@@ -750,6 +756,36 @@
    "line": 27,
    "source_file": "docs/m17-54-results/README.md",
    "text": "| view_side.png | 165,311 | `667ed7581723b2f98ca8c70486368c65753497b8c66b45021bb085b0d339d261` | 同左 | ✓ |"
+  },
+  {
+   "line": 20,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| model.stl | 296,984 | `6bff215423e940fff00c8bcc44ae96764a1dfc589608998a93a6cc38fb54406d` | ✓ |"
+  },
+  {
+   "line": 21,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| model.obj | 222,337 | `fd93d93288b9965bbdf8540ebe89a86e54affdb47c5f218749d3ed8649503420` | ✓ |"
+  },
+  {
+   "line": 22,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| model.mtl | 789 | `96d2369507ba73b4e1f4eb18892e46714e507172e0a5d37cb8afd88144d92d74` | ✓ |"
+  },
+  {
+   "line": 23,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| view_iso.png | 211,593 | `8d401e3c64e08b4c34f9331251f068162bd39c1044d49e69b2a6a4d8a9df7c6b` | ✓ |"
+  },
+  {
+   "line": 24,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| view_top.png | 221,123 | `e4740948cc9f165b8c1bcd8b9d8b4bd53595d39841cd5a6da290ea9f9e73ba70` | ✓ |"
+  },
+  {
+   "line": 25,
+   "source_file": "docs/m17-58-results/README.md",
+   "text": "| view_side.png | 165,311 | `eb5094b986cf813218c1d2da4aecb952985527201b517b0743c88c49c05262cf` | ✓ |"
   }
  ],
  "model_scripts": [
