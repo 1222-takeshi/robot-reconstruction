@@ -479,6 +479,12 @@
    "title": "M17-58 base_v2 スクリプトの再生成バイト一致の記録取り直し（2026-12-22）"
   },
   {
+   "bytes": 3618,
+   "path": "docs/m17-59-results/README.md",
+   "sha256": "774abbc9a9f8f36862432c66c0ab7d7101f8f4a0313fb5b24be14d65f239ac5c",
+   "title": "M17-59 m17_poc/build_model.py の一時読み替えでの main() 実走確認（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
