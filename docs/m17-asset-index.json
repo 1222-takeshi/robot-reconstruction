@@ -551,6 +551,12 @@
    "title": "M17-70 m17_poc/build_model.py の再生成バイト一致の記録取り直し（2026-12-22）"
   },
   {
+   "bytes": 3996,
+   "path": "docs/m17-71-results/README.md",
+   "sha256": "29b8f3c971cc176a39756b7d633925343bef2815ee7411fc5875f2cb10d11a3f",
+   "title": "M17-71 build_robot_top.py の STL・OBJ 集合レベル一致確認（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
