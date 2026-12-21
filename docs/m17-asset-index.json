@@ -491,6 +491,12 @@
    "title": "M17-60 build_robot_base.py の寸法オーバーライド経路のMacスモーク（2026-12-22）"
   },
   {
+   "bytes": 3624,
+   "path": "docs/m17-61-results/README.md",
+   "sha256": "9a40b5599455d54259e09f05a62a31b80f4f7c293b4920f240add7b75a737077",
+   "title": "M17-61 render_views full の bbox 自己再現確認（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
