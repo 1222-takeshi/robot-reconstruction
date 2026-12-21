@@ -233,6 +233,12 @@
    "title": "M17-17 report_tables.py end-to-end generation and reconciliation — full variant (Issue #258)"
   },
   {
+   "bytes": 3355,
+   "path": "docs/m17-18-results/README.md",
+   "sha256": "ab8c98fc96257744e824b77f3fa2180ce0aca3c9ad13444c209c253f4c03b174",
+   "title": "M17-18 Mac側Blender実行可能性の読み取り調査（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
