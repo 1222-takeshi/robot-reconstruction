@@ -329,6 +329,12 @@
    "title": "M17-33 photo_mask.py・compare.py のMac実行前提の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 4105,
+   "path": "docs/m17-34-results/README.md",
+   "sha256": "6a37bf275c701f973d079b7dee8029aa15fdd6c716b90ec914cf43efbfe5a281",
+   "title": "M17-34 資産索引 structured_gate_records の対象範囲の読み取り棚卸し（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
