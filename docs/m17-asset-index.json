@@ -353,6 +353,12 @@
    "title": "M17-37 資産索引 captures の対象範囲の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 5553,
+   "path": "docs/m17-40-results/README.md",
+   "sha256": "16659cb85428b1e00c7257abce73616df118b5e3068492db60c3eb92f23bc8d4",
+   "title": "M17-40 photo_mask.py のMac実走に向けた最小構成の読み取り設計（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
