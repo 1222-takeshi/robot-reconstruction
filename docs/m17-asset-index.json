@@ -425,6 +425,12 @@
    "title": "M17-49 run_all_variants.sh のMac実走（サイクル全体の通し確認）（2026-12-21）"
   },
   {
+   "bytes": 2047,
+   "path": "docs/m17-50-results/README.md",
+   "sha256": "c6ffd05870861496cfa53771d9f6c4078957b9a5db3af79757a1320cf9dd927d",
+   "title": "M17-50 Macサイクルの再現確認（2回目実走）（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
