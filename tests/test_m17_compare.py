@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -336,12 +337,24 @@ class RunAllVariantsDryRunTests(unittest.TestCase):
             # The command for each variant must end with that variant
             # as its final argument, matching its out-dir suffix.
             lines = [ln for ln in result.stdout.splitlines()
-                     if f"{out_dir}/{variant}" in ln and "run_cycle" in ln]
+                     if ln.startswith("DRY_RUN: bash")
+                     and f"{out_dir}/{variant}" in ln and "run_cycle" in ln]
             self.assertEqual(len(lines), 1, result.stdout)
             self.assertTrue(lines[0].rstrip().endswith(f" {variant}"),
                             lines[0])
         self.assertIn("run_cycle.sh", result.stdout)
         self.assertIn("dummy.rrcapture", result.stdout)
+
+    def test_dry_run_shows_surfaceless_fallback_for_both_variants(self):
+        result, out_dir = self.run_dry()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        fallback = [ln for ln in result.stdout.splitlines()
+                    if "fallback" in ln and "EGL_PLATFORM=surfaceless" in ln]
+        self.assertEqual(len(fallback), 2, result.stdout)
+        for variant in ("base", "full"):
+            self.assertTrue(
+                any(f"{out_dir}/{variant}" in ln and "run_cycle" in ln
+                    for ln in fallback), result.stdout)
 
     def test_dry_run_creates_nothing_and_needs_no_package(self):
         result, out_dir = self.run_dry()
@@ -353,6 +366,89 @@ class RunAllVariantsDryRunTests(unittest.TestCase):
             ["bash", str(self.SCRIPT), "--dry-run"],
             capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
+
+
+@unittest.skipUnless(shutil.which("bash"), "requires bash")
+class RunAllVariantsFallbackTests(unittest.TestCase):
+    """Functional tests with a stub run_cycle.sh in a fake repo."""
+
+    SCRIPT = ROOT / "scripts" / "m17_compare" / "run_all_variants.sh"
+
+    STUB_OK_ON_SURFACELESS = """#!/bin/bash
+echo "${EGL_PLATFORM:-default} $4" >> "$STUB_LOG"
+if [ "${EGL_PLATFORM:-}" != "surfaceless" ]; then
+    exit 1
+fi
+mkdir -p "$3"
+printf '{"views": [{"iou": 0.5, "iou_judged": 0.5}]}' > "$3/comparison.json"
+exit 0
+"""
+
+    STUB_OK_ALWAYS = """#!/bin/bash
+echo "${EGL_PLATFORM:-default} $4" >> "$STUB_LOG"
+mkdir -p "$3"
+printf '{"views": [{"iou": 0.5, "iou_judged": 0.5}]}' > "$3/comparison.json"
+exit 0
+"""
+
+    STUB_FAIL_ALWAYS = """#!/bin/bash
+echo "${EGL_PLATFORM:-default} $4" >> "$STUB_LOG"
+exit 1
+"""
+
+    def run_with_stub(self, stub_text):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        base = Path(directory.name)
+        fake_repo = base / "repo"
+        cycle_dir = fake_repo / "scripts" / "m17_compare"
+        cycle_dir.mkdir(parents=True)
+        shutil.copy(self.SCRIPT, cycle_dir / "run_all_variants.sh")
+        stub = cycle_dir / "run_cycle.sh"
+        stub.write_text(stub_text)
+        stub.chmod(0o755)
+        log = base / "attempts.log"
+        out_dir = base / "out"
+        env = dict(os.environ)
+        env["STUB_LOG"] = str(log)
+        env["M17COMPARE_PY"] = sys.executable
+        result = subprocess.run(
+            ["bash", str(cycle_dir / "run_all_variants.sh"),
+             "dummy.rrcapture", str(fake_repo), str(out_dir)],
+            capture_output=True, text=True, env=env)
+        attempts = (log.read_text().splitlines()
+                    if log.exists() else [])
+        return result, attempts
+
+    def test_fallback_retries_with_surfaceless_and_reports_path(self):
+        result, attempts = self.run_with_stub(self.STUB_OK_ON_SURFACELESS)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(attempts, ["default base", "surfaceless base",
+                                     "default full", "surfaceless full"])
+        self.assertIn("ALL_VARIANTS_DONE", result.stdout)
+        for variant in ("base", "full"):
+            line = [ln for ln in result.stdout.splitlines()
+                    if ln.startswith(variant)]
+            self.assertEqual(len(line), 1, result.stdout)
+            self.assertTrue(line[0].rstrip().endswith("surfaceless"),
+                            line[0])
+
+    def test_no_retry_when_default_attempt_succeeds(self):
+        result, attempts = self.run_with_stub(self.STUB_OK_ALWAYS)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(attempts, ["default base", "default full"])
+        self.assertIn("ALL_VARIANTS_DONE", result.stdout)
+        for variant in ("base", "full"):
+            line = [ln for ln in result.stdout.splitlines()
+                    if ln.startswith(variant)]
+            self.assertEqual(len(line), 1, result.stdout)
+            self.assertTrue(line[0].rstrip().endswith("default"), line[0])
+
+    def test_both_attempts_failing_stops_before_next_variant(self):
+        result, attempts = self.run_with_stub(self.STUB_FAIL_ALWAYS)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(attempts, ["default base", "surfaceless base"])
+        self.assertIn("surfaceless", result.stderr)
 
 
 if __name__ == "__main__":

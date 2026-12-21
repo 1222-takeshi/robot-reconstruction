@@ -15,6 +15,14 @@
 # occupied by another process: under GPU contention Blender has been
 # known to segfault (R10), so check GPU occupancy before re-running.
 #
+# Surfaceless fallback: if a variant's cycle fails on the first
+# (default EGL) attempt, that variant is retried exactly once with
+# EGL_PLATFORM=surfaceless, a path that has completed successfully
+# under GPU contention where the default EGL path segfaulted.  The
+# summary shows, per variant, which path succeeded ("default" or
+# "surfaceless" in the "egl" column).  If the retry also fails, the
+# run stops with an error.
+#
 # With --dry-run nothing is executed and no package is needed: the
 # commands that would run are printed and the script exits 0.
 set -uo pipefail
@@ -45,6 +53,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
     echo "DRY_RUN: would check free GPU memory with: nvidia-smi --query-gpu=index,memory.free --format=csv,noheader,nounits"
     printf 'DRY_RUN: bash %q %q %q %q base\n' "$CYCLE" "$PKG" "$REPO" "$OUT/base"
     printf 'DRY_RUN: bash %q %q %q %q full\n' "$CYCLE" "$PKG" "$REPO" "$OUT/full"
+    printf 'DRY_RUN: fallback on failure: EGL_PLATFORM=surfaceless bash %q %q %q %q base\n' "$CYCLE" "$PKG" "$REPO" "$OUT/base"
+    printf 'DRY_RUN: fallback on failure: EGL_PLATFORM=surfaceless bash %q %q %q %q full\n' "$CYCLE" "$PKG" "$REPO" "$OUT/full"
     printf 'DRY_RUN: would summarise overall IoU from %q and %q\n' "$OUT/base/comparison.json" "$OUT/full/comparison.json"
     exit 0
 fi
@@ -84,10 +94,17 @@ else
 fi
 
 
+BASE_EGL=default
+FULL_EGL=default
 for VARIANT in base full; do
     echo "=== variant: $VARIANT -> $OUT/$VARIANT ==="
-    if ! bash "$CYCLE" "$PKG" "$REPO" "$OUT/$VARIANT" "$VARIANT"; then
-        echo "ERROR: run_cycle.sh failed for variant '$VARIANT'." >&2
+    if bash "$CYCLE" "$PKG" "$REPO" "$OUT/$VARIANT" "$VARIANT"; then
+        if [ "$VARIANT" = "base" ]; then BASE_EGL=default; else FULL_EGL=default; fi
+    elif EGL_PLATFORM=surfaceless bash "$CYCLE" "$PKG" "$REPO" "$OUT/$VARIANT" "$VARIANT"; then
+        echo "NOTE: variant '$VARIANT' succeeded on the surfaceless fallback (EGL_PLATFORM=surfaceless) after the default EGL attempt failed."
+        if [ "$VARIANT" = "base" ]; then BASE_EGL=surfaceless; else FULL_EGL=surfaceless; fi
+    else
+        echo "ERROR: run_cycle.sh failed for variant '$VARIANT', including the surfaceless fallback (EGL_PLATFORM=surfaceless)." >&2
         echo "Hint: this may be caused by GPU occupancy - under GPU contention Blender has been known to segfault (R10). Check 'nvidia-smi' for other processes using the GPU, free the GPU if needed, and re-run." >&2
         exit 1
     fi
@@ -98,7 +115,7 @@ PY=${M17COMPARE_PY:-python3}
 if ! command -v "$PY" >/dev/null 2>&1; then
     PY=python3
 fi
-"$PY" - "$OUT/base/comparison.json" "$OUT/full/comparison.json" <<'PYEOF'
+"$PY" - "$OUT/base/comparison.json" "$OUT/full/comparison.json" "$BASE_EGL" "$FULL_EGL" <<'PYEOF'
 import json
 import sys
 
@@ -117,15 +134,16 @@ def overall(path):
 
 failures = 0
 print("=== Summary: overall IoU (mean over views) ===")
-print(f"{'variant':<8} {'IoU':>8} {'IoU_judged':>12} {'views':>6}")
-for label, path in (("base", sys.argv[1]), ("full", sys.argv[2])):
+print(f"{'variant':<8} {'IoU':>8} {'IoU_judged':>12} {'views':>6} {'egl':>12}")
+for label, path, egl in (("base", sys.argv[1], sys.argv[3]),
+                         ("full", sys.argv[2], sys.argv[4])):
     mean, mean_j, n, err = overall(path)
     if err is not None:
         failures += 1
-        print(f"{label:<8} {'n/a':>8} {'n/a':>12} {0:>6}  (comparison.json unreadable: {err})")
+        print(f"{label:<8} {'n/a':>8} {'n/a':>12} {0:>6} {egl:>12}  (comparison.json unreadable: {err})")
     else:
         fmt = lambda v: f"{v:.4f}" if v is not None else "n/a"
-        print(f"{label:<8} {fmt(mean):>8} {fmt(mean_j):>12} {n:>6}")
+        print(f"{label:<8} {fmt(mean):>8} {fmt(mean_j):>12} {n:>6} {egl:>12}")
 sys.exit(1 if failures else 0)
 PYEOF
 SUMMARY_RC=$?
