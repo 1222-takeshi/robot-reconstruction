@@ -455,6 +455,12 @@
    "title": "M17-54 Mac 4.2.9＋現行オペレーターでの再生成バイト一致の記録取り直し（2026-12-22）"
   },
   {
+   "bytes": 3985,
+   "path": "docs/m17-55-results/README.md",
+   "sha256": "ee45e59cfc88bc2de2cda373acfd855fb7768a8260959002c79c5155a04081ab",
+   "title": "M17-55 m17_blender_plate.py のフォールバック分岐の扱い整理（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
