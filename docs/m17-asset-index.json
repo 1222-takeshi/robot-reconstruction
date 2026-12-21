@@ -203,6 +203,18 @@
    "title": "M17-12 Render-vs-photo comparison cycle — results (Issue #233)"
   },
   {
+   "bytes": 6724,
+   "path": "docs/m17-13-results/README.md",
+   "sha256": "b945cea0d684ceba286d22e08b5b8445c4da98a416dc765c63c14fcee20ee4bf",
+   "title": "M17-13 Render-vs-photo comparison cycle — full variant results (Issue #239)"
+  },
+  {
+   "bytes": 7469,
+   "path": "docs/m17-14-results/README.md",
+   "sha256": "caa4b8ae6420fecf5267218fddf2969a8d0b566874d737c35c5e7d9dac65ecda",
+   "title": "M17-14 Unlinked measurement checklist entries — inventory (Issue #240)"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
