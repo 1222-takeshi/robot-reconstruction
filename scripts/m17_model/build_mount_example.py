@@ -387,8 +387,8 @@ def main():
                 parts.add(line[2:].strip())
     assert parts == {"SensorMount"}, parts
     print(f"OBJ_CHECK: parts={sorted(parts)}")
-    bpy.ops.export_mesh.stl(filepath=os.path.join(out, "mount.stl"),
-                            axis_forward="Y", axis_up="Z", global_scale=1.0)
+    bpy.ops.wm.stl_export(filepath=os.path.join(out, "mount.stl"),
+                            forward_axis="Y", up_axis="Z", global_scale=1.0)
     render_mount(out, [mount])
     print("EXTRACTED_JSON: " + json.dumps(info))
     print("FIT_JSON: " + json.dumps(fit))

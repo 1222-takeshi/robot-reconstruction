@@ -431,6 +431,12 @@
    "title": "M17-50 Macサイクルの再現確認（2回目実走）（2026-12-22）"
   },
   {
+   "bytes": 3453,
+   "path": "docs/m17-51-results/README.md",
+   "sha256": "579864c917497d12ea5f365e338bfac4232a424978520128058bc1488f4b5594",
+   "title": "M17-51 STL旧オペレーター移行の実施（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
@@ -694,24 +700,24 @@
  ],
  "model_scripts": [
   {
-   "bytes": 17085,
+   "bytes": 17083,
    "path": "scripts/m17_model/build_mount_example.py",
-   "sha256": "95c665baa12b145b1c99b2cd16ffcf135a395b914f8dc522d610abeb507774d4"
+   "sha256": "4d8c62f8bfb64b0beda0e0daa1bd8e98924a0f50c426054bbd88b7f4ed9efae0"
   },
   {
-   "bytes": 17766,
+   "bytes": 17764,
    "path": "scripts/m17_model/build_robot_base.py",
-   "sha256": "6db27b39774300fd08cfffcf1325c6ac60dec277d585a640c1aa2d965bdf9a13"
+   "sha256": "d26500f90a3be0a2256c8495a03e8fd1bf45c38577ad5981a18b671e1af32948"
   },
   {
-   "bytes": 23642,
+   "bytes": 23640,
    "path": "scripts/m17_model/build_robot_base_v2.py",
-   "sha256": "3fe1921fef83913adad0f1eb406ed42cb81c243a09edc7945bdf65f66a926e80"
+   "sha256": "4b037f1576f191a160f1b449e2293dd349a6874eb90a84b9f1c93aa3bf448b48"
   },
   {
-   "bytes": 21272,
+   "bytes": 21270,
    "path": "scripts/m17_model/build_robot_top.py",
-   "sha256": "61434e95a473597da76a5bba2b197ffd90e2c9be65880aca76ea58784db8cbb9"
+   "sha256": "6046ac9393f6c4f586c5668daeadfa6bec2d734f146576f40bea184432e45c1f"
   }
  ],
  "schema": "m17-asset-index/1",
