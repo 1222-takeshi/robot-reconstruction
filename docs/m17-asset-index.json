@@ -563,6 +563,12 @@
    "title": "M17-72 top・mount の PNG 画素内訳確認（2026-12-22）"
   },
   {
+   "bytes": 4051,
+   "path": "docs/m17-73-results/README.md",
+   "sha256": "a8942bcab49d187dd4012d9fae1930a244a977c883ca176d515e559ee8a4d5b3",
+   "title": "M17-73 Mac実走単位群の統合整理（R78〜R80）（2026-12-22）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
