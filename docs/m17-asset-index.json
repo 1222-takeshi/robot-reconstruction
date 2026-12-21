@@ -227,6 +227,12 @@
    "title": "M17-16 Combined base+full comparison cycle via run_all_variants.sh — results (Issue #250)"
   },
   {
+   "bytes": 6002,
+   "path": "docs/m17-17-results/README.md",
+   "sha256": "95d3cf2a0357ab11f29cfa2a1fa086b8cf8b5ead161a64b84f42b95811a01b59",
+   "title": "M17-17 report_tables.py end-to-end generation and reconciliation — full variant (Issue #258)"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
