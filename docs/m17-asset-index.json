@@ -341,6 +341,12 @@
    "title": "M17-35 photo_mask.py のパッケージ読み取り範囲の実物確認（2026-12-21）"
   },
   {
+   "bytes": 4055,
+   "path": "docs/m17-36-results/README.md",
+   "sha256": "9149464f72f783afb3ad12d6ad5c29e07a09e0c1a96514c9141acda874bba238",
+   "title": "M17-36 run_all_variants.sh のMac実行前提の読み取り棚卸し（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
