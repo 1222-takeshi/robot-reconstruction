@@ -353,6 +353,12 @@
    "title": "M17-37 資産索引 captures の対象範囲の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 3966,
+   "path": "docs/m17-38-results/README.md",
+   "sha256": "6d1fadeb36b4bdbd41ae8490835913d58c6ec21fbbf2af3c68a56af5cc8c1ea1",
+   "title": "M17-38 資産索引 dimensions の対象範囲の読み取り棚卸し（2026-12-21）"
+  },
+  {
    "bytes": 3267,
    "path": "docs/m17-39-results/README.md",
    "sha256": "3beae0f72280174284b0f5d72d2d40815175937a72e1164ec0fd4aafb4bfa7c1",
