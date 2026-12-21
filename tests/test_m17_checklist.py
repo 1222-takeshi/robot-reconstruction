@@ -25,6 +25,17 @@ EXPRESSION_MM = PROVISIONAL_MM + 1.0  # [provisional] computed expression
 NO_TAG_MM = 6.0
 """
 
+CONTINUATION_FIXTURE = """\
+FIRST_MM = 1.0  # [estimated] first note
+                # continuation of first note
+# Standalone paragraph for the next parameter.
+SECOND_MM = 2.0  # [estimated] second note
+                # continuation of second note
+
+# Paragraph after a blank line.
+THIRD_MM = 3.0  # [estimated] third note
+"""
+
 
 class ExtractTest(unittest.TestCase):
     def test_extracts_only_provisional_and_estimated(self):
@@ -55,6 +66,21 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(by_name["BLOCK_TAGGED_MM"]["value"], 4.0)
         self.assertEqual(by_name["BLOCK_TAGGED_MM"]["provenance"], "provisional")
         self.assertEqual(by_name["BLOCK_TAGGED_MM"]["note"], "tag in a comment block directly above")
+
+    def test_trailing_continuation_stops_at_new_paragraph_block(self):
+        entries = gc.extract_entries_from_source(CONTINUATION_FIXTURE, "fixture.py")
+        by_name = {entry["name"]: entry for entry in entries}
+        self.assertEqual(
+            by_name["FIRST_MM"]["note"],
+            "first note continuation of first note",
+        )
+        self.assertEqual(
+            by_name["SECOND_MM"]["note"],
+            "second note continuation of second note",
+        )
+        self.assertEqual(by_name["THIRD_MM"]["note"], "third note")
+        self.assertNotIn("Standalone paragraph", by_name["FIRST_MM"]["note"])
+        self.assertNotIn("Paragraph after a blank line", by_name["SECOND_MM"]["note"])
 
 
 class CliTest(unittest.TestCase):
@@ -134,11 +160,48 @@ class CliTest(unittest.TestCase):
         self.assertNotIn("TIRE_DIAMETER_MM", by_name)
         self.assertNotIn("TIRE_CENTRE_SPACING_MM", by_name)
 
+    def test_real_top_script_does_not_attach_next_paragraph_to_previous_note(self):
+        top_script = ROOT / "scripts" / "m17_model" / "build_robot_top.py"
+        entries = gc.collect_entries([str(top_script)])
+        by_name = {entry["name"]: entry for entry in entries}
+        self.assertEqual(
+            by_name["BOARD_COMPONENT_Y_MM"]["note"],
+            "component block width across the board",
+        )
+        self.assertNotIn(
+            "Placement corrected under Issue #210",
+            by_name["BOARD_COMPONENT_Y_MM"]["note"],
+        )
+        self.assertIn(
+            "front section of the plate top",
+            by_name["BOARD_CENTRE_X_MM"]["note"],
+        )
+
     def test_default_scripts_are_scanned(self):
+        expected_scripts = [
+            "scripts/m17_model/build_mount_example.py",
+            "scripts/m17_model/build_robot_base.py",
+            "scripts/m17_model/build_robot_base_v2.py",
+            "scripts/m17_model/build_robot_top.py",
+        ]
+        self.assertEqual(
+            [rel for rel, _ in gc.default_script_paths()],
+            expected_scripts,
+        )
         entries = gc.collect_entries(None)
         names = {entry["name"] for entry in entries}
+        source_files = {entry["source_file"] for entry in entries}
+        self.assertEqual(
+            source_files,
+            set(expected_scripts) - {"scripts/m17_model/build_mount_example.py"},
+        )
         self.assertIn("PLATE_THICKNESS_MM", names)
         self.assertIn("BATTERY_BOX_X_MM", names)
+        self.assertIn("REAR_SLOT_FORWARD_MM", names)
+        self.assertEqual(
+            {e["name"]: e for e in entries}["REAR_SLOT_FORWARD_MM"]["source_file"],
+            "scripts/m17_model/build_robot_base_v2.py",
+        )
         self.assertTrue(any(e["source_file"].endswith("build_robot_top.py") for e in entries))
         self.assertNotIn("TIRE_DIAMETER_MM", names)
         self.assertNotIn("FOOT_X_MM", names)  # [design], not on the checklist

@@ -24,9 +24,10 @@ TAG_RE = re.compile(r"\[(measured|derived|provisional|estimated)\]")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL_SCRIPTS = (
-    "scripts/m17_model/build_robot_base.py",
-    "scripts/m17_model/build_robot_top.py",
     "scripts/m17_model/build_mount_example.py",
+    "scripts/m17_model/build_robot_base.py",
+    "scripts/m17_model/build_robot_base_v2.py",
+    "scripts/m17_model/build_robot_top.py",
 )
 
 
@@ -92,6 +93,10 @@ def _starts_tagged_comment_block(start_line, lines, comment_texts):
     return has_tag and bool(next_stripped) and not next_stripped.startswith("#")
 
 
+def _indent_width(line):
+    return len(line) - len(line.lstrip())
+
+
 def _note_from_trailing(lineno, lines, comment_texts):
     """Return (provenance, note) from an assignment's trailing comment block."""
     text = comment_texts.get(lineno, "")
@@ -100,10 +105,17 @@ def _note_from_trailing(lineno, lines, comment_texts):
         return None, ""
 
     parts = [first_note] if first_note else []
+    assignment_indent = _indent_width(lines[lineno - 1])
     next_line = lineno + 1
     while next_line <= len(lines):
-        stripped = lines[next_line - 1].strip()
+        raw_line = lines[next_line - 1]
+        stripped = raw_line.strip()
         if not stripped.startswith("#"):
+            break
+        # A comment block at the assignment's own indentation starts a new
+        # top-level paragraph (possibly for a later assignment), not a
+        # continuation of this assignment's trailing comment.
+        if _indent_width(raw_line) <= assignment_indent:
             break
         if _starts_tagged_comment_block(next_line, lines, comment_texts):
             break
@@ -259,7 +271,7 @@ def build_parser():
         action="append",
         dest="model_scripts",
         metavar="PATH",
-        help="model script to scan (repeatable; defaults to the three M17 model scripts)",
+        help="model script to scan (repeatable; defaults to the four M17 model scripts)",
     )
     parser.add_argument(
         "--format",
