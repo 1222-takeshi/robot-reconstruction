@@ -29,6 +29,8 @@ jobs:
             echo "Regenerate it with: python3 scripts/m17_index/generate_index.py --out docs/m17-asset-index.json"
             exit 1
           fi
+      - name: Check document links and asset index consistency
+        run: python3 scripts/m17_index/check_links.py
       - name: Install test dependencies
         run: >-
           python3 -m pip install --only-binary=:all:
