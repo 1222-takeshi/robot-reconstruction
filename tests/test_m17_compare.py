@@ -131,6 +131,41 @@ class SelectionTests(unittest.TestCase):
                 self.assertGreaterEqual(min(d, 360.0 - d), 60.0)
 
 
+class PartRenderOnlyTests(unittest.TestCase):
+    def test_render_only_px_is_visible_minus_overlap(self):
+        stats = cl.render_only_stats({"A": (10, 4), "B": (5, 5)})
+        self.assertEqual(stats["A"]["render_only_px"], 6)
+        self.assertEqual(stats["B"]["render_only_px"], 0)
+
+    def test_share_sums_to_one_when_total_positive(self):
+        stats = cl.render_only_stats({"A": (10, 7), "B": (6, 5)})
+        self.assertEqual(stats["A"]["render_only_share"], 0.75)
+        self.assertEqual(stats["B"]["render_only_share"], 0.25)
+        self.assertEqual(
+            sum(s["render_only_share"] for s in stats.values()), 1.0)
+
+    def test_share_is_zero_and_none_safe_when_total_zero(self):
+        stats = cl.render_only_stats({"A": (4, 4), "B": (0, 0)})
+        self.assertEqual(stats["A"]["render_only_px"], 0)
+        self.assertEqual(stats["B"]["render_only_px"], 0)
+        self.assertEqual(stats["A"]["render_only_share"], 0.0)
+        self.assertEqual(stats["B"]["render_only_share"], 0.0)
+        self.assertEqual(cl.render_only_stats({}), {})
+
+    def test_part_fully_inside_photo_contributes_zero(self):
+        stats = cl.render_only_stats({"Inside": (8, 8), "Partial": (4, 1)})
+        self.assertEqual(stats["Inside"]["render_only_px"], 0)
+        self.assertEqual(stats["Inside"]["render_only_share"], 0.0)
+        self.assertEqual(stats["Partial"]["render_only_px"], 3)
+        self.assertEqual(stats["Partial"]["render_only_share"], 1.0)
+
+    def test_share_rounds_to_four_decimals(self):
+        stats = cl.render_only_stats({"A": (3, 2), "B": (3, 2), "C": (3, 2)})
+        for name in ("A", "B", "C"):
+            self.assertEqual(stats[name]["render_only_px"], 1)
+            self.assertEqual(stats[name]["render_only_share"], 0.3333)
+
+
 class GridTests(unittest.TestCase):
     def test_grid_defects_and_stats(self):
         photo = [[False] * 8 for _ in range(6)]
@@ -199,6 +234,57 @@ class DecodeIdPassTests(unittest.TestCase):
     def test_base_variant_excludes_connector_block(self):
         masks = compare.decode_id_pass(self.path, "base")
         self.assertNotIn("ConnectorBlock", masks)
+
+
+@unittest.skipUnless(HAS_IMAGE_DEPS, "requires numpy and Pillow")
+class CompareViewPartFieldsTests(unittest.TestCase):
+    def test_compare_view_reports_render_only_fields(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        view_dir = Path(directory.name)
+        stem = "frame_000000"
+        photo = np.zeros((6, 8), dtype=bool)
+        photo[0:2, 0:4] = True
+        render = np.zeros((6, 8), dtype=bool)
+        render[0:3, 0:4] = True
+        np.save(view_dir / f"{stem}_photo_mask.npy", photo)
+        np.save(view_dir / f"{stem}_valid_mask.npy",
+                np.ones((6, 8), dtype=bool))
+        Image.fromarray(render.astype(np.uint8) * 255).save(
+            view_dir / f"{stem}_render_all.png")
+        id_rgb = np.zeros((6, 8, 3), dtype=np.uint8)
+        id_rgb[0:2, 0:2] = (255, 0, 0)
+        id_rgb[0:3, 2:4] = (0, 255, 0)
+        Image.fromarray(id_rgb).save(view_dir / f"{stem}_render_id.png")
+        Image.new("RGB", (8, 6), (64, 64, 64)).save(
+            view_dir / f"{stem}_photo.png")
+
+        result = compare.compare_view(str(view_dir), 0, "base")
+
+        self.assertEqual(result["iou"], 0.6667)
+        self.assertEqual(result["iou_judged"], 0.6667)
+        parts = result["parts"]
+        self.assertEqual(parts["BasePlate"], {
+            "visible_render_px": 4,
+            "coverage": 1.0,
+            "photo_excess_near_part_px": 0,
+            "render_only_px": 0,
+            "render_only_share": 0.0,
+        })
+        self.assertEqual(parts["Tire_Left"], {
+            "visible_render_px": 6,
+            "coverage": 0.6667,
+            "photo_excess_near_part_px": 0,
+            "render_only_px": 2,
+            "render_only_share": 1.0,
+        })
+        self.assertEqual(parts["Tire_Right"], {
+            "visible_render_px": 0,
+            "coverage": None,
+            "photo_excess_near_part_px": 0,
+            "render_only_px": 0,
+            "render_only_share": 0.0,
+        })
 
 
 class CheckRenderLogTests(unittest.TestCase):

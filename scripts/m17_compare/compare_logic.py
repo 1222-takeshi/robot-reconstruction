@@ -139,6 +139,27 @@ def grid_defects(photo_only, render_only, cols=8, rows=6):
     return cells
 
 
+def render_only_stats(part_counts):
+    """Per-part render-only pixel counts and their frame-total share.
+
+    part_counts maps part name to (visible_px, overlap_px), where
+    overlap_px = |photo & visible_part|.  Returns a dict with
+    render_only_px = visible_px - overlap_px and render_only_share =
+    render_only_px / sum(render_only_px), rounded to 4 decimals (0.0
+    for every part when the frame total is 0).
+    """
+    render_only = {name: int(visible) - int(overlap)
+                   for name, (visible, overlap) in part_counts.items()}
+    total = sum(render_only.values())
+    return {
+        name: {
+            "render_only_px": n,
+            "render_only_share": round(n / total, 4) if total else 0.0,
+        }
+        for name, n in render_only.items()
+    }
+
+
 def mask_stats(mask):
     """Pixel count, centroid (x, y) and bbox of a boolean grid."""
     h = len(mask)
