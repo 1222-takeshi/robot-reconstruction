@@ -269,6 +269,12 @@
    "title": "M17-23 STL旧オペレーター移行の影響棚卸し（2026-12-21）"
   },
   {
+   "bytes": 3127,
+   "path": "docs/m17-24-results/README.md",
+   "sha256": "c8b52aadeba12cabb8489084d794414d8ac5b7cb40caa1d1f8220b4f27072e98",
+   "title": "M17-24 build_mount_example.py のMac Blenderスモーク（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
