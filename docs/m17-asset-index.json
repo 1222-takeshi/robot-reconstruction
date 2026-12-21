@@ -293,6 +293,12 @@
    "title": "M17-27 m17_poc/build_model.py のMac Blenderスモーク（2026-12-21）"
   },
   {
+   "bytes": 4796,
+   "path": "docs/m17-28-results/README.md",
+   "sha256": "40d71a098447c97102629190e85bcc85dafffe5ae5e883487a33ae563378b574",
+   "title": "M17-28 render_views.py のMac実走に向けた最小構成の読み取り設計（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
