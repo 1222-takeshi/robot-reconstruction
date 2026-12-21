@@ -371,6 +371,12 @@
    "title": "M17-40 photo_mask.py のMac実走に向けた最小構成の読み取り設計（2026-12-21）"
   },
   {
+   "bytes": 6393,
+   "path": "docs/m17-41-results/README.md",
+   "sha256": "daf388b7bc0373d2a3593dbb07448d9468e0d722b0434be8a0550a8b1db2876f",
+   "title": "M17-41 compare.py のMac実走に向けた最小構成の読み取り設計（2026-12-21）"
+  },
+  {
    "bytes": 7671,
    "path": "docs/m17-repro-222-results/README.md",
    "sha256": "50b0b8b97600e47a2c7b37d1ae95c86bb2ba5ca596c6e8e68fded71d3c9b4205",
