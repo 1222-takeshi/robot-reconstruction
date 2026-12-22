@@ -1115,6 +1115,12 @@
    "title": "M17-24 build_mount_example.py のMac Blenderスモーク（2026-12-21）"
   },
   {
+   "bytes": 5986,
+   "path": "docs/m17-240-results/README.md",
+   "sha256": "facdae71c75349c9bb8e9ba047625922af391041afb15631638e2b4be7bf66bc",
+   "title": "M17-240 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行254ファイル）（2026-12-23）"
+  },
+  {
    "bytes": 3128,
    "path": "docs/m17-25-results/README.md",
    "sha256": "a926bedeb2526289ea0239b478d45dbb130a973b8f93c1dcf1eccecc1a468067",
