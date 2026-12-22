@@ -389,6 +389,12 @@
    "title": "M17-13 Render-vs-photo comparison cycle — full variant results (Issue #239)"
   },
   {
+   "bytes": 5042,
+   "path": "docs/m17-130-results/README.md",
+   "sha256": "d042e71dd7ba6fc9498e234be2730f7b98b16f20109f141b4b89e5a133db1b2a",
+   "title": "M17-130 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-22）"
+  },
+  {
    "bytes": 7469,
    "path": "docs/m17-14-results/README.md",
    "sha256": "caa4b8ae6420fecf5267218fddf2969a8d0b566874d737c35c5e7d9dac65ecda",
