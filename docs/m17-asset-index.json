@@ -1049,6 +1049,12 @@
    "title": "M17-23 STL旧オペレーター移行の影響棚卸し（2026-12-21）"
   },
   {
+   "bytes": 3603,
+   "path": "docs/m17-230-results/README.md",
+   "sha256": "69206fecf833ce2b6cd75c8dbda224a198845ff583bb905ce1323afa95b41bc6",
+   "title": "M17-230 Mac実走単位群の統合整理（R237〜R239）（2026-12-23）"
+  },
+  {
    "bytes": 3127,
    "path": "docs/m17-24-results/README.md",
    "sha256": "c8b52aadeba12cabb8489084d794414d8ac5b7cb40caa1d1f8220b4f27072e98",
