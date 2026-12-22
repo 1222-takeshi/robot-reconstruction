@@ -719,6 +719,12 @@
    "title": "M17-18 Mac側Blender実行可能性の読み取り調査（2026-12-21）"
   },
   {
+   "bytes": 5846,
+   "path": "docs/m17-180-results/README.md",
+   "sha256": "cbec44dfb1f5fb152aeff46e8c6e2bb3ce4e99b5d0b9c4d8fbac7d12d0640c29",
+   "title": "M17-180 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行194ファイル）（2026-12-22）"
+  },
+  {
    "bytes": 3820,
    "path": "docs/m17-19-results/README.md",
    "sha256": "1d63387bf46ffb981d0200294414f9932ab523e094e045d4c3f8a802ac07be08",
