@@ -653,6 +653,12 @@
    "title": "M17-17 report_tables.py end-to-end generation and reconciliation — full variant (Issue #258)"
   },
   {
+   "bytes": 3834,
+   "path": "docs/m17-170-results/README.md",
+   "sha256": "c67ef7a3e5d19cbbe0a2bd83458fddf51237cfdd729c3abf0e7dd03d2da69cce",
+   "title": "M17-170 Mac実走単位群の統合整理（R177〜R179）（2026-12-22）"
+  },
+  {
    "bytes": 3355,
    "path": "docs/m17-18-results/README.md",
    "sha256": "ab8c98fc96257744e824b77f3fa2180ce0aca3c9ad13444c209c253f4c03b174",
