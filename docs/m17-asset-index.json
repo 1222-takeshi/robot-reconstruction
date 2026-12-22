@@ -443,6 +443,12 @@
    "title": "M17-138 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行152ファイル）（2026-12-22）"
   },
   {
+   "bytes": 6303,
+   "path": "docs/m17-139-results/README.md",
+   "sha256": "1849e3df849d2fc5ddf9a6ae0bad849d96600a566b5b0a1fbc4f7a15ddb3fa82",
+   "title": "M17-139 資産索引の全セクション棚卸しの統合現行化（2026-12-22）"
+  },
+  {
    "bytes": 7469,
    "path": "docs/m17-14-results/README.md",
    "sha256": "caa4b8ae6420fecf5267218fddf2969a8d0b566874d737c35c5e7d9dac65ecda",
