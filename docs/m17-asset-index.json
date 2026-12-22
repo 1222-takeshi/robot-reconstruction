@@ -587,6 +587,12 @@
    "title": "M17-16 Combined base+full comparison cycle via run_all_variants.sh — results (Issue #250)"
   },
   {
+   "bytes": 5077,
+   "path": "docs/m17-160-results/README.md",
+   "sha256": "e2c5b26dd7216edd195bc2898d13b68e06fbf609f0c02f3ec5e082cb912f492d",
+   "title": "M17-160 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-22）"
+  },
+  {
    "bytes": 6002,
    "path": "docs/m17-17-results/README.md",
    "sha256": "95d3cf2a0357ab11f29cfa2a1fa086b8cf8b5ead161a64b84f42b95811a01b59",
