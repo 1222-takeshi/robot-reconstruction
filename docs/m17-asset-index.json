@@ -917,6 +917,12 @@
    "title": "M17-21 build_robot_top.py のMac Blenderスモーク（2026-12-21）"
   },
   {
+   "bytes": 5916,
+   "path": "docs/m17-210-results/README.md",
+   "sha256": "c1b1479fb7cfc5f9016438abebf594b6c1bd37de0365e144d3831453036cbb45",
+   "title": "M17-210 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行224ファイル）（2026-12-23）"
+  },
+  {
    "bytes": 3622,
    "path": "docs/m17-22-results/README.md",
    "sha256": "f8987010797646bf2a0a9ddf97ab8409965df7a749323ae2c9afcb4304419943",
