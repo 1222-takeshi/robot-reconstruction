@@ -983,6 +983,12 @@
    "title": "M17-22 selection JSON生成経路の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 5192,
+   "path": "docs/m17-220-results/README.md",
+   "sha256": "b06f4228f515ceeb5df9a1a71198b54ce94086110656272df4d3d082ce018ad8",
+   "title": "M17-220 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-23）"
+  },
+  {
    "bytes": 5999,
    "path": "docs/m17-23-results/README.md",
    "sha256": "a4279dced6731899885e8ca022531def85d1a5c136062c76303e81c0d9193939",
