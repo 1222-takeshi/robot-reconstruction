@@ -599,6 +599,12 @@
    "title": "M17-161 Mac実走単位群の統合整理（R168〜R170）（2026-12-22）"
   },
   {
+   "bytes": 5804,
+   "path": "docs/m17-162-results/README.md",
+   "sha256": "b6ecf2fa1a6119ef0278668d0c98ed4c4a7e54ae0a9638a5aea4d96a302f4646",
+   "title": "M17-162 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行176ファイル）（2026-12-22）"
+  },
+  {
    "bytes": 6002,
    "path": "docs/m17-17-results/README.md",
    "sha256": "95d3cf2a0357ab11f29cfa2a1fa086b8cf8b5ead161a64b84f42b95811a01b59",
