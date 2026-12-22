@@ -521,6 +521,12 @@
    "title": "M17-15 Render-vs-photo comparison — cross-variant results (Issue #244)"
   },
   {
+   "bytes": 5776,
+   "path": "docs/m17-150-results/README.md",
+   "sha256": "854ccfd4e8b3a711522ac043afade267b58f8bbad8185e751b0e0bed621b6e6a",
+   "title": "M17-150 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行164ファイル）（2026-12-22）"
+  },
+  {
    "bytes": 4651,
    "path": "docs/m17-16-results/README.md",
    "sha256": "e4a87a5db80141f561890fe37155921cf6aba0afe19563df9bf288ea6d10cee8",
