@@ -785,6 +785,12 @@
    "title": "M17-19 Mac Blenderでのモデル生成スモーク（2026-12-21）"
   },
   {
+   "bytes": 5112,
+   "path": "docs/m17-190-results/README.md",
+   "sha256": "97aa352b8ecc521ef029b9a4b8655eba9a0507f24dd9d94ce4615b6eb2e84b61",
+   "title": "M17-190 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-22）"
+  },
+  {
    "bytes": 4315,
    "path": "docs/m17-20-results/README.md",
    "sha256": "c709e7507d1ea1eb3c3513bc46fb5a55790b5b1aee955745f68947c09701ccee",
