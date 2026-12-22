@@ -959,6 +959,12 @@
    "title": "M17-216 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行230ファイル）（2026-12-23）"
   },
   {
+   "bytes": 6394,
+   "path": "docs/m17-217-results/README.md",
+   "sha256": "c7a804b4e275667975072a2039440e1e939ebb492128be7d4902fbf71fc8bd49",
+   "title": "M17-217 資産索引の全セクション棚卸しの統合現行化（2026-12-23）"
+  },
+  {
    "bytes": 3622,
    "path": "docs/m17-22-results/README.md",
    "sha256": "f8987010797646bf2a0a9ddf97ab8409965df7a749323ae2c9afcb4304419943",
