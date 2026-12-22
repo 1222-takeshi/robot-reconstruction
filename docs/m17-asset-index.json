@@ -323,6 +323,12 @@
    "title": "M17-12 Render-vs-photo comparison cycle — results (Issue #233)"
   },
   {
+   "bytes": 5665,
+   "path": "docs/m17-120-results/README.md",
+   "sha256": "e38583446bfe6055a473ce87fecd474638e9f3fdd56265c775ca96f5cfaa76f6",
+   "title": "M17-120 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行134ファイル）（2026-12-22）"
+  },
+  {
    "bytes": 6724,
    "path": "docs/m17-13-results/README.md",
    "sha256": "b945cea0d684ceba286d22e08b5b8445c4da98a416dc765c63c14fcee20ee4bf",
