@@ -1139,6 +1139,12 @@
    "title": "M17-243 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行257ファイル）（2026-12-23）"
   },
   {
+   "bytes": 5220,
+   "path": "docs/m17-244-results/README.md",
+   "sha256": "2443df79c7e094543ab96c2dfc4735ac05a7e53e348767c5c4bf0cda091a6681",
+   "title": "M17-244 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-23）"
+  },
+  {
    "bytes": 3128,
    "path": "docs/m17-25-results/README.md",
    "sha256": "a926bedeb2526289ea0239b478d45dbb130a973b8f93c1dcf1eccecc1a468067",
