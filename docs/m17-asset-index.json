@@ -1181,6 +1181,12 @@
    "title": "M17-25 selection JSON のMac実生成確認（2026-12-21）"
   },
   {
+   "bytes": 5227,
+   "path": "docs/m17-250-results/README.md",
+   "sha256": "594251bb569ebed788340a7adca1ea76adbddcab67481aec75047354a0fb031d",
+   "title": "M17-250 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-23）"
+  },
+  {
    "bytes": 3127,
    "path": "docs/m17-26-results/README.md",
    "sha256": "79c487a89a95da250d24beb5c8257e871329de49ca4b2b7102288d9d5e11f8fa",
