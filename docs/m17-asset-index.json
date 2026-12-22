@@ -1205,6 +1205,12 @@
    "title": "M17-253 資産索引の全セクション棚卸しの統合現行化（2026-12-23）"
   },
   {
+   "bytes": 4086,
+   "path": "docs/m17-254-results/README.md",
+   "sha256": "f548d9d76c36548448efcc376bce53ecda4909c05b59951cd775cdf1b4879293",
+   "title": "M17-254 Mac実走単位群の統合整理（R261〜R263）（2026-12-23）"
+  },
+  {
    "bytes": 3127,
    "path": "docs/m17-26-results/README.md",
    "sha256": "79c487a89a95da250d24beb5c8257e871329de49ca4b2b7102288d9d5e11f8fa",
