@@ -1379,6 +1379,12 @@
    "title": "M17-28 render_views.py のMac実走に向けた最小構成の読み取り設計（2026-12-21）"
   },
   {
+   "bytes": 6659,
+   "path": "docs/m17-280-results/README.md",
+   "sha256": "551bde79419a58d45e54162f939c210cbe298b25089eb1d4715d6d8b49361ff8",
+   "title": "M17-280 資産索引の全セクション棚卸しの統合現行化（2026-12-23）"
+  },
+  {
    "bytes": 3718,
    "path": "docs/m17-29-results/README.md",
    "sha256": "f3b192e43df922ac12256d192c072ff53215087e7680c36bb792bd8e0523b135",
