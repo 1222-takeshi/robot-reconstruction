@@ -1313,6 +1313,12 @@
    "title": "M17-27 m17_poc/build_model.py のMac Blenderスモーク（2026-12-21）"
   },
   {
+   "bytes": 6247,
+   "path": "docs/m17-270-results/README.md",
+   "sha256": "73bba30782ff576bb17aa88735716110b4213778245df1beb0dc3fd9d0a91835",
+   "title": "M17-270 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行284ファイル）（2026-12-23）"
+  },
+  {
    "bytes": 4796,
    "path": "docs/m17-28-results/README.md",
    "sha256": "40d71a098447c97102629190e85bcc85dafffe5ae5e883487a33ae563378b574",
