@@ -56,7 +56,11 @@ M17-309 と同じ代理入力（維持モデルの部品別 STL）を使った�
 - `Combined` を指定した場合（中身は BasePlate 1ファイル）: 抽出は全項目 null、レンダリングは理由を示して停止した。
 - `--unit m` の誤指定と、左右タイヤの入れ替え: どちらも理由を示して停止した。
 - レンダリング: 3視点の render_all／render_id の画素と bbox.json、render_log.json は、M17-309 の代理入力の出力と一致した。
-- `photo_mask.py` と `compare.py`（IoU の再計算）: **未実施**。この Mac に `numpy` の入った Python が無かった。両スクリプトは変更しておらず、入力となる画素と bbox は前回と一致している。
+- `photo_mask.py` と `compare.py`（IoU の再計算）: 受入側の一次照合として実施し、現行記録（`docs/m17-12-results/README.md`）と全視点で一致した。
+  - 実行環境: Homebrew python3.11（numpy 2.4.2、Pillow あり）。
+  - 入力: 修正後の `render_candidate.py` が出力した3視点の render_all／render_id、bbox.json、render_log.json（`~/m17compare/candidate_cycle_858/` から `~/m17compare/candidate_cycle_858_iou/` へコピー）、Capture A パッケージ、`docs/m16-01-results/result.json` の位置合わせ、M17-309 と同じ selection.json。
+  - overall IoU: #120 = 0.6910、#65 = 0.7242、#93 = 0.6606。judged only: 0.8008／0.9327／0.9070。
+  - `comparison.json` の SHA-256 は `cb3d84ba5a0257b94a063b69586e9bc0562bc98afc5a876f558c392865816114` で、記録済みの base サイクルの値とバイト一致した。
 
 ## 5. 残る論点
 
