@@ -115,6 +115,15 @@ material names.
 
 Rules that apply before any value is used:
 
+- **Part mapping.** Files are accepted only if they correspond to the
+  four parts BasePlate, Tire_Left, Tire_Right and Axle, or to a single
+  `Combined` mesh. Beyond matching names, do not assign extra parts to
+  one of the four and do not join files. An output split any other way
+  (hub disc in its own file, axle joined to the plate or a tire, and so
+  on) is not accepted by this procedure; write
+  「部品分割が手順の前提と異なる」 (the part split differs from what the
+  procedure assumes) in the run record. Giving the same `--part` name
+  twice is an error.
 - **Missing parts.** Leave out the `--part` for a part the candidate
   does not have. It is not rendered, and every item that depends on it
   is null with the reason in `notes` (never 0.0).

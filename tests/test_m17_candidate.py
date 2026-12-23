@@ -123,6 +123,22 @@ class BoreEdgeTests(unittest.TestCase):
         self.assertIsNone(self.measure(tire(None, 0.0) + ring(26.0, -10.3)))
 
 
+class PartSpecTests(unittest.TestCase):
+    def test_names_and_paths(self):
+        self.assertEqual(
+            cg.parse_part_specs(["BasePlate=a.stl", "Axle=d=1/b.stl"]),
+            {"BasePlate": "a.stl", "Axle": "d=1/b.stl"})
+
+    def test_duplicate_name(self):
+        for second in ("Tire_Left=b.stl", "Tire_Left=a.stl"):
+            with self.assertRaisesRegex(ValueError, "more than once"):
+                cg.parse_part_specs(["Tire_Left=a.stl", second])
+
+    def test_missing_separator(self):
+        with self.assertRaisesRegex(ValueError, "NAME=PATH"):
+            cg.parse_part_specs(["BasePlate"])
+
+
 class WidthTests(unittest.TestCase):
     def test_inside_and_outside_plate(self):
         self.assertAlmostEqual(cg.width_at_x(PLATE, PLATE_EDGES, 0.0), 100.0)

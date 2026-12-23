@@ -33,10 +33,15 @@ shoulder chamfer or a remeshed sidewall that puts two or more radii
 within the limit on an outer plane; a chamfered or domed disc edge
 (diameter too small); a disc larger than the upper limit with a smaller
 recessed feature (the feature is measured); a disc smaller than the
-bore and flush with the sidewall (the bore radius is reported).  A flush
-disc with nothing but its rim on the face plane is skipped: a recessed
-feature behind it is measured if there is one, else the result is None.  The chosen face of each side
-is written to the notes so it can be compared with the shape.
+bore and flush with the sidewall (the bore radius is reported); a
+protrusion of radius 15 mm or more standing out from the disc face, such
+as bolt heads or a raised ring (the face of the protrusion is measured);
+the tip of a centre boss or similar on the sidewall plane (the bore edge
+then has something inside it and is taken as the hub face, and the value
+can coincide with the reference).  A flush disc with nothing but its rim
+on the face plane is skipped: a recessed feature behind it is measured if
+there is one, else the result is None.  The chosen face of each side is
+written to the notes so it can be compared with the shape.
 
 If no plane qualifies the hub is "not extractable" (None, never 0.0).
 
@@ -68,6 +73,23 @@ HUB_BARE_RING_TOL_MM = 0.5
 FRAME_TOL_MM = 1.0
 MIN_EXTENT_MM = 10.0
 MAX_EXTENT_MM = 5000.0
+
+
+def parse_part_specs(items):
+    """{part name: path} from the repeated --part NAME=PATH values.
+
+    A repeated name is an error: letting the last one win would turn a
+    typing mistake into a candidate with a missing part.
+    """
+    specs = {}
+    for item in items:
+        name, sep, path = item.partition("=")
+        if not sep:
+            raise ValueError(f"--part expects NAME=PATH, got {item!r}")
+        if name in specs:
+            raise ValueError(f"--part {name} is given more than once")
+        specs[name] = path
+    return specs
 
 
 def bounds(pts):

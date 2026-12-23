@@ -45,13 +45,10 @@ def parse_args():
     p.add_argument("--part", action="append", required=True,
                    metavar="NAME=PATH")
     args = p.parse_args(argv)
-    specs = {}
-    for item in args.part:
-        name, sep, path = item.partition("=")
-        if not sep:
-            p.error(f"--part expects NAME=PATH, got {item!r}")
-        specs[name] = path
-    args.part_specs = specs
+    try:
+        args.part_specs = cg.parse_part_specs(args.part)
+    except ValueError as e:
+        p.error(str(e))
     return args
 
 

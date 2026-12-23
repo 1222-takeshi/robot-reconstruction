@@ -19,7 +19,8 @@ candidate that is not in the robot frame is rejected before rendering.
 
 Run inside Blender (background mode):
 
-    blender --background --python render_candidate.py -- \
+    blender --background --python-exit-code 1 \
+        --python render_candidate.py -- \
         --selection <selection.json> --out-dir <dir> --unit mm \
         --part BasePlate=<file.stl> --part Tire_Left=<file.stl> \
         --part Tire_Right=<file.stl> --part Axle=<file.stl>
@@ -63,13 +64,10 @@ def parse_args():
                         "each of BasePlate, Tire_Left, Tire_Right and "
                         "Axle that exists")
     args = p.parse_args(argv)
-    specs = {}
-    for item in args.part:
-        name, sep, path = item.partition("=")
-        if not sep:
-            p.error(f"--part expects NAME=PATH, got {item!r}")
-        specs[name] = path
-    args.part_specs = specs
+    try:
+        args.part_specs = cg.parse_part_specs(args.part)
+    except ValueError as e:
+        p.error(str(e))
     return args
 
 
