@@ -1211,6 +1211,12 @@
    "title": "M17-254 Mac実走単位群の統合整理（R261〜R263）（2026-12-23）"
   },
   {
+   "bytes": 6212,
+   "path": "docs/m17-255-results/README.md",
+   "sha256": "bc0230815adfdd8322be603557bc37208650b09657a3226a5c8866634dced7f2",
+   "title": "M17-255 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行269ファイル）（2026-12-23）"
+  },
+  {
    "bytes": 3127,
    "path": "docs/m17-26-results/README.md",
    "sha256": "79c487a89a95da250d24beb5c8257e871329de49ca4b2b7102288d9d5e11f8fa",
