@@ -72,6 +72,42 @@ fixtures runs in the test suite:
 python3 -m pytest tests/test_m17_report_tables.py -q
 ```
 
+## Mounting an external candidate model
+
+For the Claude 3D Builds comparison (Issue #728), a candidate model
+is mounted into the same cycle instead of the maintained model. The
+conversion is the one pre-registered in
+`docs/m17-3dbuilds-01-preregistration/README.md` (section 2.2): unit
+conversion and the axis convention only, never dimension-fitting
+deformation. The full procedure and its proxy-input verification are
+recorded in `docs/m17-309-results/README.md`.
+
+The candidate arrives as one mesh file (STL or OBJ) per base part
+(BasePlate, Tire_Left, Tire_Right, Axle). `candidate_import.py` reads
+them with forward_axis="Y" / up_axis="Z" (the convention
+`build_robot_base.py` writes its model.stl with) and bakes the unit
+scale into the vertices (mm inputs are multiplied by 0.001):
+
+```bash
+BLENDER --background --python scripts/m17_compare/render_candidate.py -- \
+    --selection <selection.json> --out-dir <dir> --unit mm \
+    --part BasePlate=<file.stl> --part Tire_Left=<file.stl> \
+    --part Tire_Right=<file.stl> --part Axle=<file.stl>
+BLENDER --background --python scripts/m17_compare/extract_candidate.py -- \
+    --unit mm --out <extracted.json> \
+    --part BasePlate=<file.stl> --part Tire_Left=<file.stl> \
+    --part Tire_Right=<file.stl> --part Axle=<file.stl>
+```
+
+`render_candidate.py` reuses render_views.py's scene, camera and
+ID-colour pass and writes the usual cycle artefacts plus
+candidate_log.json (source file names and SHA-256). From there the
+cycle continues with photo_mask.py and
+`compare.py --model-variant base` as usual.
+`extract_candidate.py` measures the 11 registered dimensions from the
+imported geometry; the two hub items use the geometric definition in
+its module docstring because mesh files carry no material names.
+
 ## Running the cycle on a Mac
 
 `run_cycle.sh` takes both of its tool paths from environment
