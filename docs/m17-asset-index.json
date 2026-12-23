@@ -1445,6 +1445,12 @@
    "title": "M17-29 render_views.py のMac実走（base、2026-12-21）"
   },
   {
+   "bytes": 4052,
+   "path": "docs/m17-290-results/README.md",
+   "sha256": "07734317b6a280f9d1cac46c5a77ff3229bb102ce587d108bee41101d9161466",
+   "title": "M17-290 Mac実走単位群の統合整理（R297〜R299）（2026-12-23）"
+  },
+  {
    "bytes": 3719,
    "path": "docs/m17-30-results/README.md",
    "sha256": "4448a381e422de10646c60ae4a246547d5ad6386061dac9d5f53bd5b0786cf70",
