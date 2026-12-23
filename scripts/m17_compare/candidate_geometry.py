@@ -1,0 +1,296 @@
+"""Pure geometry for the 3D Builds candidate conversion (no bpy).
+
+Used by candidate_import.py, render_candidate.py and
+extract_candidate.py.  Points are (x, y, z) sequences in millimetres in
+the robot frame (origin at the axle-centre midpoint, X: plate length
+with the front at +X, Y: axle direction, Z: up).
+
+Hub definition (geometric).  Mesh files carry no material names, so the
+hub disc is found by shape alone.  For each tire, with the axle axis
+running along Y through the tire's bounding-box centre and the tire
+radius being half the tire's X extent:
+
+- the hub disc radius is assumed to be at least HUB_DISC_MARGIN_MM
+  smaller than the tire radius.  Vertices further out than that belong
+  to the tire body and are used neither to find the hub face nor to
+  measure the diameter;
+- vertices are grouped into planes by Y rounded to 0.1 mm.  A plane
+  qualifies if at least HUB_PLANE_MIN_VERTS of its vertices lie between
+  HUB_PLANE_MIN_RADIAL_MM and the upper limit, and the largest of those
+  radii is at least HUB_MIN_RADIAL_MM.  Only planes on the outer side
+  of the tire centre count;
+- a plane that also holds vertices beyond the upper limit, and whose
+  vertices within the limit all have the same radius (within 0.5 mm,
+  with nothing inside), is the edge of the tire's bore on the sidewall
+  and never qualifies;
+- the hub face is the outermost qualifying plane (largest Y on the left,
+  smallest Y on the right), and the hub diameter is twice the largest
+  radius within the limit among that plane's vertices.
+
+Vertex positions alone cannot tell every shape apart, and these give a
+wrong number rather than None: a chamfered or filleted bore edge; a
+shoulder chamfer or a remeshed sidewall that puts two or more radii
+within the limit on an outer plane; a chamfered or domed disc edge
+(diameter too small); a disc larger than the upper limit with a smaller
+recessed feature (the feature is measured); a disc smaller than the
+bore and flush with the sidewall (the bore radius is reported).  A flush
+disc with nothing but its rim on the face plane is skipped: a recessed
+feature behind it is measured if there is one, else the result is None.  The chosen face of each side
+is written to the notes so it can be compared with the shape.
+
+If no plane qualifies the hub is "not extractable" (None, never 0.0).
+
+Frame check.  A candidate must already be authored in the robot frame.
+No translation or rotation is ever applied to make it fit.  A candidate
+that fails the check stops the conversion with an error; this is not
+the same as an item being "not extractable", because in a wrong frame
+none of the values mean anything.
+"""
+import math
+
+PART_NAMES = ("BasePlate", "Tire_Left", "Tire_Right", "Axle")
+COMBINED_NAME = "Combined"
+TIRE_NAMES = ("Tire_Left", "Tire_Right")
+
+ITEM_NAMES = ("tire_diameter", "tire_width", "overall_width",
+              "plate_width", "plate_length", "plate_end_to_tire_rear",
+              "plate_end_to_tire_front", "hub_face_spacing",
+              "hub_diameter", "plate_top_above_axle",
+              "tire_centre_spacing")
+
+HUB_DISC_MARGIN_MM = 5.0
+HUB_PLANE_MIN_RADIAL_MM = 12.0
+HUB_MIN_RADIAL_MM = 15.0
+HUB_PLANE_MIN_VERTS = 4
+HUB_PLANES_PER_MM = 10
+HUB_BARE_RING_TOL_MM = 0.5
+
+FRAME_TOL_MM = 1.0
+MIN_EXTENT_MM = 10.0
+MAX_EXTENT_MM = 5000.0
+
+
+def bounds(pts):
+    return ([min(p[i] for p in pts) for i in range(3)],
+            [max(p[i] for p in pts) for i in range(3)])
+
+
+def bbox_centre(pts):
+    lo, hi = bounds(pts)
+    return [(a + b) / 2 for a, b in zip(lo, hi)]
+
+
+def width_at_x(plate_pts, plate_edges, x):
+    """Y extent of the cross-section at X = x, or None if nothing
+    crosses that plane."""
+    ys = []
+    for i, j in plate_edges:
+        a, b = plate_pts[i], plate_pts[j]
+        if (a[0] - x) * (b[0] - x) <= 0 and a[0] != b[0]:
+            ys.append(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
+    if not ys:
+        return None
+    return max(ys) - min(ys)
+
+
+def hub_measure(tire_pts, centre, side, tire_radius):
+    """(face_y, diameter) for one tire, or None (see module docstring).
+
+    side is +1 for the left tire and -1 for the right tire.
+    """
+    limit = tire_radius - HUB_DISC_MARGIN_MM
+    planes, shared = {}, set()
+    for p in tire_pts:
+        r = math.hypot(p[0] - centre[0], p[2] - centre[2])
+        key = round(p[1] * HUB_PLANES_PER_MM)
+        if r > limit:
+            shared.add(key)
+        else:
+            planes.setdefault(key, []).append((r, p[1]))
+    faces = {}
+    for key, verts in planes.items():
+        if side * (key / HUB_PLANES_PER_MM - centre[1]) <= 0:
+            continue
+        radii = [r for r, _ in verts]
+        ring = [r for r in radii if r >= HUB_PLANE_MIN_RADIAL_MM]
+        if len(ring) < HUB_PLANE_MIN_VERTS or max(ring) < HUB_MIN_RADIAL_MM:
+            continue
+        if key in shared and max(radii) - min(radii) <= HUB_BARE_RING_TOL_MM:
+            continue
+        faces[key] = verts
+    if not faces:
+        return None
+    verts = faces[max(faces) if side > 0 else min(faces)]
+    face_y = sum(y for _, y in verts) / len(verts)
+    return face_y, 2.0 * max(r for r, _ in verts)
+
+
+def part_centres(pts):
+    """Bounding-box centres of the parts the frame check looks at."""
+    return {name: bbox_centre(pts[name])
+            for name in TIRE_NAMES + ("Axle",) if name in pts}
+
+
+def validate_frame(centres, tol_mm=FRAME_TOL_MM):
+    """Reasons why the candidate is not in the robot frame (empty: ok).
+
+    centres is {part name: bbox centre} for whichever of Tire_Left,
+    Tire_Right and Axle exist.  The axle centre (the Axle's, else the
+    midpoint of both tires) must be at the origin within tol_mm on each
+    axis; the left tire must be at +Y and the right tire at -Y.  With a
+    single tire and no axle only the side can be checked.
+    """
+    failures = []
+    axle = centres.get("Axle")
+    source = "Axle centre"
+    if axle is None and all(name in centres for name in TIRE_NAMES):
+        axle = [(a + b) / 2 for a, b in zip(centres["Tire_Left"],
+                                            centres["Tire_Right"])]
+        source = "midpoint of the tire centres"
+    if axle is not None and any(abs(v) > tol_mm for v in axle):
+        failures.append(f"{source} is at ({axle[0]:.3f}, {axle[1]:.3f}, "
+                        f"{axle[2]:.3f}) mm, not at the origin within "
+                        f"{tol_mm} mm")
+    if "Tire_Left" in centres and not centres["Tire_Left"][1] > 0:
+        failures.append(f"Tire_Left centre Y is "
+                        f"{centres['Tire_Left'][1]:.3f} mm, expected > 0")
+    if "Tire_Right" in centres and not centres["Tire_Right"][1] < 0:
+        failures.append(f"Tire_Right centre Y is "
+                        f"{centres['Tire_Right'][1]:.3f} mm, expected < 0")
+    return failures
+
+
+def check_frame(pts):
+    """Run validate_frame on the parts in pts.
+
+    Returns True if a check was made and passed, False if there is no
+    tire or axle to check.  Raises ValueError if the check fails.
+    """
+    centres = part_centres(pts)
+    if not centres:
+        return False
+    failures = validate_frame(centres)
+    if failures:
+        raise ValueError("candidate is not in the robot frame: "
+                         + "; ".join(failures))
+    return True
+
+
+def validate_dimensions(lo, hi):
+    """Reject a model whose overall size points to a wrong --unit."""
+    largest = max(b - a for a, b in zip(lo, hi))
+    if not MIN_EXTENT_MM <= largest <= MAX_EXTENT_MM:
+        raise ValueError(
+            f"largest model extent is {largest:.3f} mm (expected "
+            f"{MIN_EXTENT_MM:g}-{MAX_EXTENT_MM:g} mm); --unit probably "
+            "does not match the unit of the input files")
+
+
+def missing_parts(pts):
+    return [name for name in PART_NAMES if name not in pts]
+
+
+def extract_dimensions(pts, plate_edges):
+    """Measure the 11 registered items from whatever parts exist.
+
+    pts is {part name: points}; plate_edges are the BasePlate edges as
+    index pairs into its points (ignored without a BasePlate).  Returns
+    (values, notes).  An item whose parts are missing is None with the
+    reason in notes.  Raises ValueError if the frame check fails.
+    """
+    values = dict.fromkeys(ITEM_NAMES)
+    notes = []
+    if COMBINED_NAME in pts:
+        if len(pts) != 1:
+            raise ValueError("Combined cannot be mixed with other parts")
+        notes.append("all items not extractable: a single combined mesh "
+                     "cannot be measured part by part")
+        return values, notes
+    unknown = sorted(set(pts) - set(PART_NAMES))
+    if unknown:
+        raise ValueError(f"unknown parts: {unknown}")
+    check_frame(pts)
+    centres = part_centres(pts)
+    tires = [name for name in TIRE_NAMES if name in pts]
+    plate = pts.get("BasePlate")
+    missing = ", ".join(missing_parts(pts))
+    if missing:
+        notes.append(f"missing parts: {missing}")
+
+    def unavailable(items, reason):
+        notes.append(f"{', '.join(items)} not extractable: {reason}")
+
+    if tires:
+        lo, hi = bounds(pts[tires[0]])
+        values["tire_diameter"] = hi[0] - lo[0]
+        values["tire_width"] = hi[1] - lo[1]
+        if tires[0] != "Tire_Left":
+            notes.append("tire_diameter, tire_width measured on "
+                         "Tire_Right because Tire_Left is missing")
+    else:
+        unavailable(("tire_diameter", "tire_width"), "no tire")
+
+    pair_items = ("overall_width", "tire_centre_spacing",
+                  "hub_face_spacing", "hub_diameter")
+    if len(tires) == 2:
+        lo, hi = bounds([p for ps in pts.values() for p in ps])
+        values["overall_width"] = hi[1] - lo[1]
+        values["tire_centre_spacing"] = abs(centres["Tire_Left"][1]
+                                            - centres["Tire_Right"][1])
+        hubs = []
+        for name, side in zip(TIRE_NAMES, (+1, -1)):
+            lo, hi = bounds(pts[name])
+            hubs.append(hub_measure(pts[name], centres[name], side,
+                                    (hi[0] - lo[0]) / 2))
+        for name, hub in zip(TIRE_NAMES, hubs):
+            if hub is not None:
+                notes.append(f"{name} hub face plane at Y = {hub[0]:.3f} mm, "
+                             f"diameter {hub[1]:.3f} mm")
+        if None in hubs:
+            unavailable(("hub_face_spacing", "hub_diameter"),
+                        "no hub face plane found on at least one tire")
+        else:
+            left, right = hubs
+            values["hub_face_spacing"] = left[0] - right[0]
+            values["hub_diameter"] = (left[1] + right[1]) / 2
+    else:
+        unavailable(pair_items, "both tires are required")
+
+    plate_items = ("plate_width", "plate_length", "plate_end_to_tire_rear",
+                   "plate_end_to_tire_front", "plate_top_above_axle")
+    if plate is None:
+        unavailable(plate_items, "no BasePlate")
+        return values, notes
+    plo, phi = bounds(plate)
+    values["plate_length"] = phi[0] - plo[0]
+
+    refs = ([centres["Axle"]] if "Axle" in centres
+            else [centres[name] for name in tires])
+    if refs:
+        ref_x = sum(c[0] for c in refs) / len(refs)
+        ref_z = sum(c[2] for c in refs) / len(refs)
+        values["plate_top_above_axle"] = phi[2] - ref_z
+        values["plate_width"] = width_at_x(plate, plate_edges, ref_x)
+        if "Axle" not in centres:
+            notes.append("plate_width, plate_top_above_axle use the tire "
+                         "centres because Axle is missing")
+        if values["plate_width"] is None:
+            unavailable(("plate_width",),
+                        f"the plate does not cross X = {ref_x:.3f} mm")
+    else:
+        unavailable(("plate_width", "plate_top_above_axle"),
+                    "no Axle or tire to locate the axle")
+
+    if tires:
+        boxes = [bounds(pts[name]) for name in tires]
+        values["plate_end_to_tire_rear"] = (
+            min(lo[0] for lo, _ in boxes) - plo[0])
+        values["plate_end_to_tire_front"] = (
+            phi[0] - max(hi[0] for _, hi in boxes))
+        if len(tires) == 1:
+            notes.append(f"plate_end_to_tire_rear, plate_end_to_tire_front "
+                         f"use {tires[0]} only")
+    else:
+        unavailable(("plate_end_to_tire_rear", "plate_end_to_tire_front"),
+                    "no tire")
+    return values, notes

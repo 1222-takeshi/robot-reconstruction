@@ -2,7 +2,9 @@
 
 Used by render_candidate.py and extract_candidate.py.  A candidate is a
 set of mesh files, one per base part (BasePlate, Tire_Left, Tire_Right,
-Axle), in STL or OBJ form.  The conversion defined here is the one
+Axle), in STL or OBJ form.  Parts may be missing, or the whole model may
+be a single mesh given under the name "Combined".  3MF and STEP are not
+supported.  The conversion defined here is the one
 pre-registered in docs/m17-3dbuilds-01-preregistration/README.md
 (section 2.2): the only geometric operations are the unit conversion
 (mm -> m, baked into the vertices) and the axis convention below.
@@ -13,32 +15,49 @@ up_axis="Z", the same convention build_robot_base.py writes its
 model.stl with, so an imported candidate lands in the robot frame
 (X: plate length, front +X; Y: axle direction; Z: up) with the origin
 at the axle-centre midpoint, as long as the candidate was authored in
-that frame.  Any other placement a real candidate needs must come from
-the existing alignment records, not from fitting to dimensions.
+that frame.  Only such candidates are accepted: no translation or
+rotation is applied, and render_candidate.py and extract_candidate.py
+stop on a candidate that fails candidate_geometry.validate_frame().
 """
 import os
+import sys
 
 import bpy
 
-PART_NAMES = ("BasePlate", "Tire_Left", "Tire_Right", "Axle")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import candidate_geometry as cg
+
 UNIT_SCALE = {"mm": 0.001, "m": 1.0}
+
+
+def points_mm(ob):
+    """World-space vertices of an imported object as (x, y, z) in mm."""
+    return [tuple((ob.matrix_world @ v.co) * 1000.0)
+            for v in ob.data.vertices]
 
 
 def import_parts(part_specs, unit):
     """Import {part name: path} and return {part name: object}.
 
     The unit scale is baked into the vertex coordinates so the
-    returned objects carry no object-level scale.
+    returned objects carry no object-level scale.  The keys are a
+    non-empty subset of the base part names, or "Combined" alone; only
+    the given parts are returned.
     """
     if unit not in UNIT_SCALE:
         raise ValueError(f"unknown unit: {unit!r} (expected mm or m)")
-    if set(part_specs) != set(PART_NAMES):
-        raise ValueError(f"part set {sorted(part_specs)} does not match "
-                         f"the base parts {sorted(PART_NAMES)}")
+    names = set(part_specs)
+    if names != {cg.COMBINED_NAME} and not (
+            names and names <= set(cg.PART_NAMES)):
+        raise ValueError(f"part set {sorted(names)} must be a subset of "
+                         f"{sorted(cg.PART_NAMES)}, or "
+                         f"{cg.COMBINED_NAME} alone")
     scale = UNIT_SCALE[unit]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     objects = {}
-    for name in PART_NAMES:
+    for name in cg.PART_NAMES + (cg.COMBINED_NAME,):
+        if name not in part_specs:
+            continue
         path = os.path.abspath(part_specs[name])
         before = set(bpy.data.objects)
         ext = os.path.splitext(path)[1].lower()
@@ -55,6 +74,8 @@ def import_parts(part_specs, unit):
             raise RuntimeError(f"{path}: expected exactly one imported "
                                f"object, got {len(new)}")
         ob = new[0]
+        if not ob.data.vertices:
+            raise ValueError(f"{path}: the mesh has no vertices")
         ob.name = name
         if scale != 1.0:
             for v in ob.data.vertices:
@@ -62,4 +83,6 @@ def import_parts(part_specs, unit):
             ob.data.update()
         objects[name] = ob
     bpy.context.view_layer.update()
+    cg.validate_dimensions(*cg.bounds(
+        [p for ob in objects.values() for p in points_mm(ob)]))
     return objects
