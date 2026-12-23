@@ -1511,6 +1511,12 @@
    "title": "M17-30 build_robot_base.py の到達範囲境界（ライブラリ経路 vs main()、2026-12-21）"
   },
   {
+   "bytes": 5824,
+   "path": "docs/m17-300-results/README.md",
+   "sha256": "7c106f0e36ab0f40e0adef6e19ceae7bcdcc59b3c46d9b762f6c7a63769a6c9d",
+   "title": "M17-300 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行314ファイル）（2026-12-23）"
+  },
+  {
    "bytes": 3923,
    "path": "docs/m17-31-results/README.md",
    "sha256": "5306e37591ef34d58e51897a4bdbd6e29b48cc2af3037cc5f11609bef37cf894",
