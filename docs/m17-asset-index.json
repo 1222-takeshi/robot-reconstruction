@@ -1403,6 +1403,12 @@
    "title": "M17-283 資産索引 gate_records の対象範囲の読み取り棚卸し現行化（2026-12-23）"
   },
   {
+   "bytes": 3967,
+   "path": "docs/m17-284-results/README.md",
+   "sha256": "1402a2623231c0e3c41a65a7979f2a7ca3506a1b05a9499f92a4f73bf3cd2ec4",
+   "title": "M17-284 Mac実走単位群の統合整理（R291〜R293）（2026-12-23）"
+  },
+  {
    "bytes": 3718,
    "path": "docs/m17-29-results/README.md",
    "sha256": "f3b192e43df922ac12256d192c072ff53215087e7680c36bb792bd8e0523b135",
