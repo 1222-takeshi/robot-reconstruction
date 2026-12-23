@@ -1331,6 +1331,12 @@
    "title": "M17-272 Mac実走単位群の統合整理（R279〜R281）（2026-12-23）"
   },
   {
+   "bytes": 6254,
+   "path": "docs/m17-273-results/README.md",
+   "sha256": "8c015fbc9cf7c106b43d6ed9080becd367a4ff2ffd4ce2fc74cdc3aae59e7dcf",
+   "title": "M17-273 資産索引 documents の対象範囲の読み取り棚卸し現行化（現行287ファイル）（2026-12-23）"
+  },
+  {
    "bytes": 4796,
    "path": "docs/m17-28-results/README.md",
    "sha256": "40d71a098447c97102629190e85bcc85dafffe5ae5e883487a33ae563378b574",
