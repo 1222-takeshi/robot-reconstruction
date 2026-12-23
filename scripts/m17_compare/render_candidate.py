@@ -10,11 +10,17 @@ existing compare.py with --model-variant base.
 
 Writes the same artefacts as render_views.py (bbox.json,
 render_log.json, per-frame render_all/render_id PNGs) plus
-candidate_log.json recording the source files and their SHA-256.
+candidate_log.json recording the source files, their SHA-256, the
+missing parts and the frame check.
+
+Missing parts are left out of the renders.  A single "Combined" mesh is
+rejected, because the cycle's part-ID pass needs separate parts.  A
+candidate that is not in the robot frame is rejected before rendering.
 
 Run inside Blender (background mode):
 
-    blender --background --python render_candidate.py -- \
+    blender --background --python-exit-code 1 \
+        --python render_candidate.py -- \
         --selection <selection.json> --out-dir <dir> --unit mm \
         --part BasePlate=<file.stl> --part Tire_Left=<file.stl> \
         --part Tire_Right=<file.stl> --part Axle=<file.stl>
@@ -28,6 +34,7 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import candidate_geometry as cg
 import candidate_import as ci
 
 
@@ -54,15 +61,13 @@ def parse_args():
     p.add_argument("--part", action="append", required=True,
                    metavar="NAME=PATH",
                    help="candidate mesh file per base part; repeat for "
-                        "BasePlate, Tire_Left, Tire_Right and Axle")
+                        "each of BasePlate, Tire_Left, Tire_Right and "
+                        "Axle that exists")
     args = p.parse_args(argv)
-    specs = {}
-    for item in args.part:
-        name, sep, path = item.partition("=")
-        if not sep:
-            p.error(f"--part expects NAME=PATH, got {item!r}")
-        specs[name] = path
-    args.part_specs = specs
+    try:
+        args.part_specs = cg.parse_part_specs(args.part)
+    except ValueError as e:
+        p.error(str(e))
     return args
 
 
@@ -76,6 +81,9 @@ def sha256(path):
 
 def main():
     args = parse_args()
+    if cg.COMBINED_NAME in args.part_specs:
+        raise ValueError("a single Combined mesh cannot be rendered: the "
+                         "part-ID colour pass needs one mesh per part")
     out = os.path.abspath(args.out_dir)
     os.makedirs(out, exist_ok=True)
     with open(args.selection) as f:
@@ -83,6 +91,8 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     rv = load_library(os.path.join(here, "render_views.py"))
     objects = ci.import_parts(args.part_specs, args.unit)
+    checked = cg.check_frame({name: ci.points_mm(ob)
+                              for name, ob in objects.items()})
     scene = rv["setup_scene"]()
     with open(os.path.join(out, "bbox.json"), "w") as f:
         json.dump(rv["model_bbox"](objects), f, indent=1)
@@ -93,6 +103,8 @@ def main():
         json.dump(logs, f, indent=1)
     with open(os.path.join(out, "candidate_log.json"), "w") as f:
         json.dump({"unit": args.unit,
+                   "missing_parts": cg.missing_parts(objects),
+                   "frame_check": "passed" if checked else "not_checked",
                    "parts": {name: {"file": os.path.basename(path),
                                     "sha256": sha256(path)}
                              for name, path in

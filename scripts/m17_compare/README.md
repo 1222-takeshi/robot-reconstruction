@@ -83,17 +83,20 @@ deformation. The full procedure and its proxy-input verification are
 recorded in `docs/m17-309-results/README.md`.
 
 The candidate arrives as one mesh file (STL or OBJ) per base part
-(BasePlate, Tire_Left, Tire_Right, Axle). `candidate_import.py` reads
+(BasePlate, Tire_Left, Tire_Right, Axle). 3MF and STEP are not
+supported. `candidate_import.py` reads
 them with forward_axis="Y" / up_axis="Z" (the convention
 `build_robot_base.py` writes its model.stl with) and bakes the unit
 scale into the vertices (mm inputs are multiplied by 0.001):
 
 ```bash
-BLENDER --background --python scripts/m17_compare/render_candidate.py -- \
+BLENDER --background --python-exit-code 1 \
+    --python scripts/m17_compare/render_candidate.py -- \
     --selection <selection.json> --out-dir <dir> --unit mm \
     --part BasePlate=<file.stl> --part Tire_Left=<file.stl> \
     --part Tire_Right=<file.stl> --part Axle=<file.stl>
-BLENDER --background --python scripts/m17_compare/extract_candidate.py -- \
+BLENDER --background --python-exit-code 1 \
+    --python scripts/m17_compare/extract_candidate.py -- \
     --unit mm --out <extracted.json> \
     --part BasePlate=<file.stl> --part Tire_Left=<file.stl> \
     --part Tire_Right=<file.stl> --part Axle=<file.stl>
@@ -101,12 +104,53 @@ BLENDER --background --python scripts/m17_compare/extract_candidate.py -- \
 
 `render_candidate.py` reuses render_views.py's scene, camera and
 ID-colour pass and writes the usual cycle artefacts plus
-candidate_log.json (source file names and SHA-256). From there the
+candidate_log.json (source file names and SHA-256, missing parts, frame
+check). From there the
 cycle continues with photo_mask.py and
 `compare.py --model-variant base` as usual.
 `extract_candidate.py` measures the 11 registered dimensions from the
 imported geometry; the two hub items use the geometric definition in
-its module docstring because mesh files carry no material names.
+the `candidate_geometry.py` docstring because mesh files carry no
+material names.
+
+Rules that apply before any value is used:
+
+- **Part mapping.** Files are accepted only if they correspond to the
+  four parts BasePlate, Tire_Left, Tire_Right and Axle, or to a single
+  `Combined` mesh. Beyond matching names, do not assign extra parts to
+  one of the four and do not join files. An output split any other way
+  (hub disc in its own file, axle joined to the plate or a tire, and so
+  on) is not accepted by this procedure; write
+  「部品分割が手順の前提と異なる」 (the part split differs from what the
+  procedure assumes) in the run record. Giving the same `--part` name
+  twice is an error.
+- **Missing parts.** Leave out the `--part` for a part the candidate
+  does not have. It is not rendered, and every item that depends on it
+  is null with the reason in `notes` (never 0.0).
+- **Single merged mesh.** Pass it alone as `--part Combined=<file>`.
+  Extraction reports all 11 items as null and makes no frame check.
+  `render_candidate.py` rejects it, so no IoU is available. Do not
+  split the mesh by hand.
+- **Frame check.** The candidate must be authored in the robot frame:
+  axle centre (without an Axle, the midpoint of the tires) within
+  1.0 mm of the origin on each axis, `Tire_Left` at +Y, `Tire_Right` at
+  -Y. No translation or rotation is applied. A failure stops the run;
+  it is not a "not extractable" result. With a single tire and no
+  Axle only that tire's side can be checked, and with neither there is
+  no check.
+  The check does not detect a front/back plus up/down flip (180 degrees
+  about Y).
+- **Hub values.** Compare the hub face planes reported in `notes` with
+  the shape before using them; the limits of the definition are listed
+  in the `candidate_geometry.py` docstring.
+- **Unit check.** A largest overall extent under 10 mm or over 5000 mm
+  stops the run, as `--unit` probably does not match the files.
+
+The pure geometry is tested without Blender:
+
+```bash
+python3 -m pytest tests/test_m17_candidate.py -q
+```
 
 ## Running the cycle on a Mac
 
