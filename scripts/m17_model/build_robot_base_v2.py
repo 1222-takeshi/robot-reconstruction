@@ -408,7 +408,10 @@ def width_at_x(ob, x):
     ys = []
     for e in ob.data.edges:
         a, b = (pts[i] for i in e.vertices)
-        if (a.x - x) * (b.x - x) <= 0 and a.x != b.x:
+        if a.x == b.x:
+            if a.x == x:
+                ys.extend((a.y, b.y))
+        elif (a.x - x) * (b.x - x) <= 0:
             ys.append(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x))
     return max(ys) - min(ys)
 
@@ -418,7 +421,6 @@ def extract(plate, left, right, axle):
     plo, phi = bounds(world_verts(plate))
     tlo, thi = bounds(world_verts(left))
     rlo, rhi = bounds(world_verts(right))
-    alo, ahi = bounds([p for o in (plate, left, right, axle) for p in world_verts(o)])
     cl, cr, ca = centre(left), centre(right), centre(axle)
     hl, hr = hub_verts(left), hub_verts(right)
     hub_d = 2 * sum(max(math.hypot(p.x - c[0], p.z - c[2]) for p in h)
@@ -426,7 +428,7 @@ def extract(plate, left, right, axle):
     values = {
         "tire_diameter_mm": thi[0] - tlo[0],
         "tire_width_mm": thi[1] - tlo[1],
-        "overall_width_mm": ahi[1] - alo[1],
+        "overall_width_mm": max(thi[1], rhi[1]) - min(tlo[1], rlo[1]),
         "plate_width_mm": width_at_x(plate, ca[0]),
         "plate_length_mm": phi[0] - plo[0],
         "plate_end_to_tire_rear_mm": min(tlo[0], rlo[0]) - plo[0],

@@ -5,8 +5,9 @@ extract_candidate.py.  Points are (x, y, z) sequences in millimetres in
 the robot frame (origin at the axle-centre midpoint, X: plate length
 with the front at +X, Y: axle direction, Z: up).
 
-Hub definition (geometric).  Mesh files carry no material names, so the
-hub disc is found by shape alone.  For each tire, with the axle axis
+Hub definition (geometric).  Material names are not used (STL carries
+none, and OBJ material assignments are not read), so the hub disc is
+found by shape alone.  For each tire, with the axle axis
 running along Y through the tire's bounding-box centre and the tire
 radius being half the tire's X extent:
 
@@ -25,7 +26,13 @@ radius being half the tire's X extent:
   and never qualifies;
 - the hub face is the outermost qualifying plane (largest Y on the left,
   smallest Y on the right), and the hub diameter is twice the largest
-  radius within the limit among that plane's vertices.
+  radius within the limit among that plane's vertices;
+- the reported face Y is the arithmetic mean of the unrounded Y
+  coordinates of that plane's vertices within the radial limit.
+  Planes are identified and selected by Y rounded to 0.1 mm; the
+  reported face Y is computed from the unrounded coordinates.
+  hub_face_spacing is the difference between the two sides' reported
+  face Y values.
 
 Vertex positions alone cannot tell every shape apart, and these give a
 wrong number rather than None: a chamfered or filleted bore edge; a
@@ -104,11 +111,15 @@ def bbox_centre(pts):
 
 def width_at_x(plate_pts, plate_edges, x):
     """Y extent of the cross-section at X = x, or None if nothing
-    crosses that plane."""
+    crosses that plane.  Edges lying in the section plane contribute
+    both endpoints."""
     ys = []
     for i, j in plate_edges:
         a, b = plate_pts[i], plate_pts[j]
-        if (a[0] - x) * (b[0] - x) <= 0 and a[0] != b[0]:
+        if a[0] == b[0]:
+            if a[0] == x:
+                ys.extend((a[1], b[1]))
+        elif (a[0] - x) * (b[0] - x) <= 0:
             ys.append(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
     if not ys:
         return None
@@ -255,8 +266,9 @@ def extract_dimensions(pts, plate_edges):
     pair_items = ("overall_width", "tire_centre_spacing",
                   "hub_face_spacing", "hub_diameter")
     if len(tires) == 2:
-        lo, hi = bounds([p for ps in pts.values() for p in ps])
-        values["overall_width"] = hi[1] - lo[1]
+        boxes = [bounds(pts[name]) for name in TIRE_NAMES]
+        values["overall_width"] = (max(hi[1] for _, hi in boxes)
+                                   - min(lo[1] for lo, _ in boxes))
         values["tire_centre_spacing"] = abs(centres["Tire_Left"][1]
                                             - centres["Tire_Right"][1])
         hubs = []

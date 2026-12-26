@@ -92,6 +92,10 @@ class HubTests(unittest.TestCase):
     def test_right_side_mirror(self):
         self.check(tire(26.0, 11.9, side=-1), -1, 52.0, -11.9)
 
+    def test_face_y_is_mean_of_unrounded_vertices(self):
+        pts = ring(26.0, 75.50, count=4) + [(20.0, 75.54, 0.0)]
+        self.check(pts, 1, 52.0, 75.508)
+
 
 class BoreEdgeTests(unittest.TestCase):
     def measure(self, pts, side=1):
@@ -143,6 +147,11 @@ class WidthTests(unittest.TestCase):
     def test_inside_and_outside_plate(self):
         self.assertAlmostEqual(cg.width_at_x(PLATE, PLATE_EDGES, 0.0), 100.0)
         self.assertIsNone(cg.width_at_x(PLATE, PLATE_EDGES, 500.0))
+
+    def test_edge_in_section_plane_gives_section_end(self):
+        pts = [(-10, 0, 0), (10, 0, 0), (0, -2, 0), (0, 2, 0)]
+        edges = [(0, 1), (2, 3)]
+        self.assertEqual(cg.width_at_x(pts, edges, 0.0), 4.0)
 
 
 class FrameTests(unittest.TestCase):
@@ -205,6 +214,18 @@ class ExtractTests(unittest.TestCase):
         self.assertAlmostEqual(values["hub_diameter"], 52.0)
         self.assertAlmostEqual(values["hub_face_spacing"], 151.0)
         self.assertAlmostEqual(values["plate_width"], 100.0)
+
+    def test_overall_width_ignores_protruding_axle(self):
+        pts = robot()
+        pts["Axle"], _ = box((-3.0, -80.0, -3.0), (3.0, 80.0, 3.0))
+        values, _ = cg.extract_dimensions(pts, PLATE_EDGES)
+        self.assertAlmostEqual(values["overall_width"], 151.8)
+
+    def test_overall_width_ignores_protruding_plate(self):
+        pts = robot()
+        pts["BasePlate"], edges = box((-80.0, -80.0, 10.0), (120.0, 80.0, 13.0))
+        values, _ = cg.extract_dimensions(pts, edges)
+        self.assertAlmostEqual(values["overall_width"], 151.8)
 
     def test_no_axle(self):
         values, notes = self.extract("BasePlate", "Tire_Left", "Tire_Right")

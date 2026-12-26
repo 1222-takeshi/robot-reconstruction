@@ -8,8 +8,9 @@ by candidate_geometry.extract_dimensions().
 
 The items mean the same as in build_robot_base.extract(), but the two
 hub items are not measured the same way: extract() takes all vertices of
-the hub material, while a mesh file carries no material names, so the
-candidate side uses the geometric definition in candidate_geometry.py.
+the hub material.  The candidate side does not use material names
+(STL carries none, and OBJ material assignments are not read), so it
+uses the geometric definition in candidate_geometry.py.
 The two agreed on a proxy input equivalent to the maintained model; that
 does not show they agree on other shapes.
 
