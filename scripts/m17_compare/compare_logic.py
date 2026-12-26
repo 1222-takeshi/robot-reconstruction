@@ -1,5 +1,7 @@
 """Pure-stdlib logic shared by the M17-08 comparison tools and tests."""
+import json
 import math
+from pathlib import Path
 
 SECTOR_NAMES = ("front", "front-left", "left", "rear-left",
                 "rear", "rear-right", "right", "front-right")
@@ -25,6 +27,66 @@ BASE_PARTS = ("BasePlate", "Tire_Left", "Tire_Right", "Axle")
 FULL_PARTS = BASE_PARTS + ("BatteryBox", "ControlBoard", "ConnectorBlock",
                            "Motor_Left", "Motor_Right", "Caster")
 MODEL_VARIANTS = {"base": BASE_PARTS, "full": FULL_PARTS}
+
+
+def validate_bbox(bbox):
+    """Return the lower and upper bounds as lists of floats."""
+    if not isinstance(bbox, dict):
+        raise ValueError("bbox must be an object")
+    bounds = []
+    for key in ("min_m", "max_m"):
+        if key not in bbox:
+            raise ValueError(f"bbox is missing {key}")
+        values = bbox[key]
+        if not isinstance(values, list) or len(values) != 3:
+            raise ValueError(f"{key} must be a list of three numbers")
+        if any(type(value) not in (int, float) for value in values):
+            raise ValueError(f"{key} must contain only numbers")
+        try:
+            coordinates = [float(value) for value in values]
+        except OverflowError as exc:
+            raise ValueError(f"{key} must contain only finite numbers") from exc
+        if not all(math.isfinite(value) for value in coordinates):
+            raise ValueError(f"{key} must contain only finite numbers")
+        bounds.append(coordinates)
+    for axis, (lower, upper) in enumerate(zip(bbox["min_m"], bbox["max_m"])):
+        if lower > upper:
+            raise ValueError(f"min_m exceeds max_m on axis {axis}")
+    return bounds[0], bounds[1]
+
+
+def load_reference_bbox(path=None):
+    """Load and validate the recorded reference bbox, or the supplied file."""
+    if path is None:
+        path = Path(__file__).with_name("reference_bbox.json")
+    with open(path, encoding="utf-8") as f:
+        lower, upper = validate_bbox(json.load(f))
+    return {"min_m": lower, "max_m": upper}
+
+
+def check_reference_stats(stats, reference, mask_hashes=None, frame_index=None):
+    """Return the first reference-mask stats mismatch, or None."""
+    if not isinstance(stats, dict):
+        return "photo mask stats must be an object"
+    expected_fields = [
+        ("bbox_source", "reference"),
+        ("bbox_min_m", reference["min_m"]),
+        ("bbox_max_m", reference["max_m"]),
+        ("margin_mm", 20.0),
+    ]
+    if frame_index is not None:
+        expected_fields.append(("frame_index", frame_index))
+    if mask_hashes is not None:
+        for key in ("photo_mask_sha256", "valid_mask_sha256"):
+            if key not in mask_hashes:
+                return f"expected mask hashes are missing {key}"
+            expected_fields.append((key, mask_hashes[key]))
+    for key, expected in expected_fields:
+        if key not in stats:
+            return f"photo mask stats are missing {key}"
+        if stats[key] != expected:
+            return f"{key} must be {expected!r}, got {stats[key]!r}"
+    return None
 
 
 def quantize_level(v):

@@ -105,13 +105,25 @@ BLENDER --background --python-exit-code 1 \
 `render_candidate.py` reuses render_views.py's scene, camera and
 ID-colour pass and writes the usual cycle artefacts plus
 candidate_log.json (source file names and SHA-256, missing parts, frame
-check). From there the
-cycle continues with photo_mask.py and
-`compare.py --model-variant base` as usual.
+check).
 `extract_candidate.py` measures the 11 registered dimensions from the
 imported geometry; the two hub items use the geometric definition in
 the `candidate_geometry.py` docstring because mesh files carry no
 material names.
+
+`run_cycle.sh` は維持モデル用の従来経路。外部候補の比較前に
+[事前登録第7節](../../docs/m17-3dbuilds-01-preregistration/README.md) の
+base 記録値を再現できることを確認する。外部候補では、選択した全視点について
+`photo_mask.py` を視点ごとに実行し、
+`--reference-bbox scripts/m17_compare/reference_bbox.json` を指定する。
+margin は既定の 20 mm とする。その後
+`compare.py --model-variant base --require-reference-bbox` を個別に実行し、
+全視点の stats とマスクを検査してから IoU を計算する。
+
+候補自身の `bbox.json` は幾何の記録として保存し、写真マスクの生成には
+使用しない。候補自身の bbox で切り出すと、写真マスクが候補ごとに変わり、
+IoU を現行記録と同じ条件で比較できない。記録済みのレンダリングを使い、
+bbox だけを変えた実測では、IoU が最大約 0.01 変動した。
 
 Rules that apply before any value is used:
 
