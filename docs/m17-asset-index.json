@@ -1589,6 +1589,12 @@
    "title": "M17-311 写真マスクの切り出し bbox の固定（3DB-1）（2026-12-26）"
   },
   {
+   "bytes": 11964,
+   "path": "docs/m17-312-results/README.md",
+   "sha256": "c0258ab225494510ac0ea0ee6beb66125b16e3fa9f07d429ab25cc7877f28de3",
+   "title": "M17-312 3DB-1 手順の通しリハーサルと抽出定義の監査（2026-12-26）"
+  },
+  {
    "bytes": 3822,
    "path": "docs/m17-32-results/README.md",
    "sha256": "8381f9e835c2551183c07342702d923e4cf3c54b1f8715586ac43452c1fda6cf",
