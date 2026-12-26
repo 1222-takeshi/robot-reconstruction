@@ -1595,6 +1595,12 @@
    "title": "M17-312 3DB-1 手順の通しリハーサルと抽出定義の監査（2026-12-26）"
   },
   {
+   "bytes": 8232,
+   "path": "docs/m17-313-results/README.md",
+   "sha256": "32a9cce214157a45bdc802503ce654d4af50a3c6bfe920c4515908d2e00703ae",
+   "title": "M17-313 監査で見つかった定義との食い違いの修正（2026-12-26）"
+  },
+  {
    "bytes": 3822,
    "path": "docs/m17-32-results/README.md",
    "sha256": "8381f9e835c2551183c07342702d923e4cf3c54b1f8715586ac43452c1fda6cf",
@@ -2391,14 +2397,14 @@
    "sha256": "4d8c62f8bfb64b0beda0e0daa1bd8e98924a0f50c426054bbd88b7f4ed9efae0"
   },
   {
-   "bytes": 17764,
+   "bytes": 17776,
    "path": "scripts/m17_model/build_robot_base.py",
-   "sha256": "d26500f90a3be0a2256c8495a03e8fd1bf45c38577ad5981a18b671e1af32948"
+   "sha256": "dfbfc1cb59257353bb3cec89e7c2739c95ae7587559afd58ead2a2295a3ef7b4"
   },
   {
-   "bytes": 23640,
+   "bytes": 23652,
    "path": "scripts/m17_model/build_robot_base_v2.py",
-   "sha256": "4b037f1576f191a160f1b449e2293dd349a6874eb90a84b9f1c93aa3bf448b48"
+   "sha256": "141ee335b50b9ae95dcc1a76e04902f26dd699be6691ef1abe6ee51c06099a76"
   },
   {
    "bytes": 21270,
