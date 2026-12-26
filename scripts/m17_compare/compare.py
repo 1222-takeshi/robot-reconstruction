@@ -32,9 +32,11 @@ Outputs comparison.json and per-view overlay PNGs (photo darkened;
 overlap yellow, photo-only green, render-only red).
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compare_logic as cl
@@ -206,12 +208,40 @@ def main():
     ap.add_argument("--selection", required=True)
     ap.add_argument("--model-variant", choices=sorted(cl.MODEL_VARIANTS),
                     default="base")
+    ap.add_argument("--require-reference-bbox", action="store_true",
+                    help="require reference bbox photo masks with a 20 mm margin")
     args = ap.parse_args()
     error = check_render_log(args.dir, args.model_variant)
     if error:
         ap.error(error)
     with open(args.selection) as f:
         selection = json.load(f)
+    if args.require_reference_bbox:
+        try:
+            reference = cl.load_reference_bbox()
+        except (OSError, ValueError) as exc:
+            ap.error(f"cannot load reference_bbox.json: {exc}")
+        for view in selection["selected"]:
+            frame = view["frame_index"]
+            stem = f"frame_{frame:06d}"
+            path = Path(args.dir) / f"{stem}_photo_mask_stats.json"
+            try:
+                with open(path, encoding="utf-8") as f:
+                    stats = json.load(f)
+            except (OSError, ValueError) as exc:
+                ap.error(f"frame {frame}: {path}: {exc}")
+            mask_hashes = {}
+            for name in ("photo_mask", "valid_mask"):
+                mask_path = path.with_name(f"{stem}_{name}.npy")
+                try:
+                    mask_hashes[f"{name}_sha256"] = hashlib.sha256(
+                        mask_path.read_bytes()).hexdigest()
+                except OSError as exc:
+                    ap.error(f"frame {frame}: cannot read {mask_path}: {exc}")
+            error = cl.check_reference_stats(
+                stats, reference, mask_hashes=mask_hashes, frame_index=frame)
+            if error:
+                ap.error(f"frame {frame}: {path}: {error}")
     views = [compare_view(args.dir, v["frame_index"], args.model_variant)
              for v in selection["selected"]]
     result = {"model_variant": args.model_variant, "views": views}

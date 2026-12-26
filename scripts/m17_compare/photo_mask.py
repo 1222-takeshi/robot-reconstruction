@@ -7,9 +7,12 @@ repo convention (alignment.unproject_depth_pixel, scaled intrinsics),
 moved to the ARKit world with the recorded camera transform, and then
 into the robot frame with the recorded M16-01 alignment.  A pixel
 belongs to the photo silhouette when its 3D point falls inside the
-model bounding box (from render_views.py's bbox.json) dilated by
+selected bounding box dilated by
 --margin-mm (default 20 mm).  The mask therefore depends on the model
-only through its bounding box, never through its shape.
+only when its own bounding box (from render_views.py's bbox.json) is used.
+
+For candidate comparisons, use --reference-bbox with the recorded
+reference_bbox.json so each candidate uses the same photo mask crop.
 
 Known inclusions: support/floor points that lie inside the dilated box
 (e.g. the floor strip under the plate) count as robot.  Known
@@ -21,15 +24,19 @@ Outputs mask PNG (white = robot), mask .npy, a downscaled copy of the
 photo for overlays, and a stats JSON.
 """
 import argparse
+import hashlib
 import json
+import math
 import os
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import alignment as al
+import compare_logic as cl
 
 
 def frame_record(package, frame_index):
@@ -77,29 +84,46 @@ def main():
     ap.add_argument("--package", required=True)
     ap.add_argument("--frame", type=int, required=True)
     ap.add_argument("--alignment", required=True)
-    ap.add_argument("--bbox", required=True, help="bbox.json from render_views.py")
+    bbox_group = ap.add_mutually_exclusive_group(required=True)
+    bbox_group.add_argument("--bbox", help="bbox.json from render_views.py")
+    bbox_group.add_argument("--reference-bbox", help="recorded reference bbox JSON")
     ap.add_argument("--margin-mm", type=float, default=20.0)
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
+    stem = f"frame_{args.frame:06d}"
+    out_dir = Path(args.out_dir)
+    stats_path = out_dir / f"{stem}_photo_mask_stats.json"
+    stats_path.unlink(missing_ok=True)
+    if not math.isfinite(args.margin_mm):
+        ap.error("--margin-mm must be finite")
 
+    bbox_path = args.bbox if args.reference_bbox is None else args.reference_bbox
+    bbox_source = "model" if args.reference_bbox is None else "reference"
+    try:
+        bbox = cl.load_reference_bbox(bbox_path)
+    except (OSError, ValueError) as exc:
+        ap.error(f"{bbox_path}: {exc}")
     align = al.load_alignment(args.alignment)
-    with open(args.bbox) as f:
-        bbox = json.load(f)
     rec = frame_record(args.package, args.frame)
     mask, valid, stats = build_mask(args.package, rec, align, bbox,
                                     args.margin_mm)
     os.makedirs(args.out_dir, exist_ok=True)
-    stem = f"frame_{args.frame:06d}"
-    np.save(os.path.join(args.out_dir, f"{stem}_photo_mask.npy"), mask)
-    np.save(os.path.join(args.out_dir, f"{stem}_valid_mask.npy"), valid)
+    photo_mask_path = out_dir / f"{stem}_photo_mask.npy"
+    valid_mask_path = out_dir / f"{stem}_valid_mask.npy"
+    np.save(photo_mask_path, mask)
+    np.save(valid_mask_path, valid)
     Image.fromarray((mask * 255).astype(np.uint8)).save(
         os.path.join(args.out_dir, f"{stem}_photo_mask.png"))
     photo = Image.open(os.path.join(args.package, rec["rgb"]["path"]))
     photo.resize((mask.shape[1], mask.shape[0])).save(
         os.path.join(args.out_dir, f"{stem}_photo.png"))
     stats.update({"frame_index": args.frame, "margin_mm": args.margin_mm,
-                  "grid": [int(mask.shape[1]), int(mask.shape[0])]})
-    with open(os.path.join(args.out_dir, f"{stem}_photo_mask_stats.json"), "w") as f:
+                  "grid": [int(mask.shape[1]), int(mask.shape[0])],
+                  "bbox_source": bbox_source, "bbox_min_m": bbox["min_m"],
+                  "bbox_max_m": bbox["max_m"],
+                  "photo_mask_sha256": hashlib.sha256(photo_mask_path.read_bytes()).hexdigest(),
+                  "valid_mask_sha256": hashlib.sha256(valid_mask_path.read_bytes()).hexdigest()})
+    with stats_path.open("w") as f:
         json.dump(stats, f, indent=1)
     print(f"PHOTO_MASK_DONE frame={args.frame} robot_px={stats['robot_px']} "
           f"valid_px={stats['valid_depth_px']}")

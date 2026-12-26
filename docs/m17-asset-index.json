@@ -1583,6 +1583,12 @@
    "title": "M17-310 3D Builds 候補モデルの変換手順の欠陥修正（3DB-1）（2026-12-23）"
   },
   {
+   "bytes": 5462,
+   "path": "docs/m17-311-results/README.md",
+   "sha256": "d22b747f9e38a5ea145d06b0e5e92e793af3728ff9216d95b7a24e99f16c58ad",
+   "title": "M17-311 写真マスクの切り出し bbox の固定（3DB-1）（2026-12-26）"
+  },
+  {
    "bytes": 3822,
    "path": "docs/m17-32-results/README.md",
    "sha256": "8381f9e835c2551183c07342702d923e4cf3c54b1f8715586ac43452c1fda6cf",
