@@ -1601,6 +1601,12 @@
    "title": "M17-313 監査で見つかった定義との食い違いの修正（2026-12-26）"
   },
   {
+   "bytes": 9041,
+   "path": "docs/m17-314-results/README.md",
+   "sha256": "0a6a235661b76d855b0fcd079ca7fec49f7ee0d1d70f82818d015b9392656329",
+   "title": "M17-314 フレーム検査の反転検出（2026-12-28）"
+  },
+  {
    "bytes": 3822,
    "path": "docs/m17-32-results/README.md",
    "sha256": "8381f9e835c2551183c07342702d923e4cf3c54b1f8715586ac43452c1fda6cf",

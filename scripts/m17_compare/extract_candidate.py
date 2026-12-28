@@ -16,12 +16,16 @@ does not show they agree on other shapes.
 
 An item whose parts are missing is null ("not extractable", never 0.0)
 and the reason is recorded in "notes".  A "Combined" mesh gives null for
-all items.  A candidate that is not in the robot frame is different: the
-script stops with an error and writes nothing.
+all items.  A failed frame check stops the script with an error before
+it writes output.
 
 Output: a JSON file with "extracted_mm" (item name to mm or null),
-"notes", "missing_parts", "unit_input" and, when the frame check was
-made, "frame_check": "passed".  Run inside Blender:
+"notes", "missing_parts", and "unit_input".  If a tire or axle is present
+and the frame check succeeds, the output includes "frame_check": "passed".
+The check covers the prescribed origin, tire side and orientation tests
+for the available parts and can miss arbitrary-angle pose errors.
+
+Run inside Blender:
 
     blender --background --python-exit-code 1 \
         --python extract_candidate.py -- --unit mm --out <extracted.json> \

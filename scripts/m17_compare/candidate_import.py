@@ -15,9 +15,11 @@ up_axis="Z", the same convention build_robot_base.py writes its
 model.stl with, so an imported candidate lands in the robot frame
 (X: plate length, front +X; Y: axle direction; Z: up) with the origin
 at the axle-centre midpoint, as long as the candidate was authored in
-that frame.  Only such candidates are accepted: no translation or
-rotation is applied, and render_candidate.py and extract_candidate.py
-stop on a candidate that fails candidate_geometry.validate_frame().
+that frame.  No translation or rotation is applied.
+render_candidate.py and extract_candidate.py stop when a candidate
+fails the prescribed origin, tire side or orientation checks in
+candidate_geometry.check_frame().  Those checks can miss arbitrary-angle
+pose errors.
 """
 import os
 import sys
