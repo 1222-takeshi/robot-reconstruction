@@ -11,11 +11,14 @@ existing compare.py with --model-variant base.
 Writes the same artefacts as render_views.py (bbox.json,
 render_log.json, per-frame render_all/render_id PNGs) plus
 candidate_log.json recording the source files, their SHA-256, the
-missing parts and the frame check.
+missing parts and the frame check.  A "frame_check" of "passed" means all
+applicable checks succeeded.  Some directions may be unverifiable when
+parts listed in "missing_parts" are absent.
 
 Missing parts are left out of the renders.  A single "Combined" mesh is
 rejected, because the cycle's part-ID pass needs separate parts.  A
-candidate that is not in the robot frame is rejected before rendering.
+failure of the prescribed origin, tire side or orientation checks stops
+rendering.  These checks can miss arbitrary-angle pose errors.
 
 Run inside Blender (background mode):
 

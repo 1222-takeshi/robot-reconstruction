@@ -53,10 +53,17 @@ written to the notes so it can be compared with the shape.
 If no plane qualifies the hub is "not extractable" (None, never 0.0).
 
 Frame check.  A candidate must already be authored in the robot frame.
-No translation or rotation is ever applied to make it fit.  A candidate
-that fails the check stops the conversion with an error; this is not
-the same as an item being "not extractable", because in a wrong frame
-none of the values mean anything.
+Alongside the origin and tire side checks, BasePlate is checked for
+a larger front than rear tire gap (at least one tire required), a
+bbox centre above the axle reference (Axle or at least one tire
+required), and a greater X than Z extent (BasePlate alone is enough).
+Without BasePlate, orientation cannot be checked because the remaining
+parts are nearly symmetric front to rear and top to bottom.  The gap
+check relies on this robot's registered asymmetry (94.3 mm front,
+44.3 mm rear) and must be revisited for a model with symmetric gaps.
+The crescent notch's 3.0 mm drop is too fragile to detect reliably on
+arbitrary meshes.  No translation or rotation is applied.  A failed
+check stops the conversion with an error before any items are reported.
 """
 import math
 
@@ -193,20 +200,78 @@ def validate_frame(centres, tol_mm=FRAME_TOL_MM):
     return failures
 
 
-def check_frame(pts):
-    """Run validate_frame on the parts in pts.
+def validate_orientation(pts, tol_mm=FRAME_TOL_MM):
+    """Return orientation failure reasons for the available parts.
 
-    Returns True if a check was made and passed, False if there is no
-    tire or axle to check.  Raises ValueError if the check fails.
+    pts maps part names to points in mm.  Non-finite coordinates make
+    validation impossible and stop the orientation check.  The tolerance is
+    an uncertainty band for the gap difference and the relative plate centre Z.  It shares
+    the origin tolerance's numerical value but serves a different purpose:
+    a 1 mm gap difference corresponds to a 0.5 mm relative plate X shift.
+
+    The measured top is at +13.2 mm.  The +11.7 mm plate centre is derived
+    from the provisional 3.0 mm thickness.  Check only the sign outside
+    the uncertainty band.  For the axis check, the registered 206.3 mm
+    length and provisional 3.0 mm thickness motivate comparing extents
+    without requiring a match to either dimension.
+    """
+    for name, points in pts.items():
+        if any(not math.isfinite(coord) for point in points for coord in point):
+            return [f"non-finite coordinate in {name}"]
+
+    if "BasePlate" not in pts:
+        return []
+
+    failures = []
+    plate_lo, plate_hi = bounds(pts["BasePlate"])
+    tire_boxes = [bounds(pts[name]) for name in TIRE_NAMES if name in pts]
+    if tire_boxes:
+        front_gap = plate_hi[0] - max(hi[0] for _, hi in tire_boxes)
+        rear_gap = min(lo[0] for lo, _ in tire_boxes) - plate_lo[0]
+        difference = front_gap - rear_gap
+        gaps = f"front gap {front_gap:.3f} mm, rear gap {rear_gap:.3f} mm"
+        if difference < -tol_mm:
+            failures.append("inconsistent with the registered front/rear "
+                            f"relationship ({gaps})")
+        elif abs(difference) <= tol_mm:
+            failures.append("cannot verify front/rear orientation because "
+                            f"the gaps are nearly equal ({gaps})")
+
+    if "Axle" in pts or tire_boxes:
+        if "Axle" in pts:
+            ref_z = bbox_centre(pts["Axle"])[2]
+        else:
+            ref_z = sum((lo[2] + hi[2]) / 2 for lo, hi in tire_boxes) / len(tire_boxes)
+        plate_z = (plate_lo[2] + plate_hi[2]) / 2
+        height = plate_z - ref_z
+        centres = f"plate centre Z {plate_z:.3f} mm, reference Z {ref_z:.3f} mm"
+        if height < -tol_mm:
+            failures.append("inconsistent with the registered up/down "
+                            f"relationship ({centres})")
+        elif abs(height) <= tol_mm:
+            failures.append(f"cannot verify up/down orientation ({centres})")
+
+    x_extent = plate_hi[0] - plate_lo[0]
+    z_extent = plate_hi[2] - plate_lo[2]
+    if x_extent <= z_extent:
+        failures.append("BasePlate length is not aligned with X "
+                        f"(X extent {x_extent:.3f} mm, Z extent {z_extent:.3f} mm)")
+    return failures
+
+
+def check_frame(pts):
+    """Check the origin, tire sides and orientation on the available parts.
+
+    Returns True if there is a tire or axle and all applicable checks pass.
+    Returns False if there is no tire or axle and any plate passes the
+    extent check.  Raises ValueError on any failure.
     """
     centres = part_centres(pts)
-    if not centres:
-        return False
-    failures = validate_frame(centres)
+    failures = validate_frame(centres) + validate_orientation(pts)
     if failures:
         raise ValueError("candidate is not in the robot frame: "
                          + "; ".join(failures))
-    return True
+    return bool(centres)
 
 
 def validate_dimensions(lo, hi):

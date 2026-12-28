@@ -187,6 +187,146 @@ class FrameTests(unittest.TestCase):
             cg.extract_dimensions(pts, PLATE_EDGES)
 
 
+class OrientationTests(unittest.TestCase):
+    def transform(self, pts, transform_point):
+        return {name: [transform_point(x, y, z) for x, y, z in points]
+                for name, points in pts.items()}
+
+    def test_valid(self):
+        pts = robot()
+        self.assertEqual(cg.validate_orientation(pts), [])
+        self.assertIs(cg.check_frame(pts), True)
+
+    def test_x_reflection_stops_frame_check_and_extraction(self):
+        pts = self.transform(robot(), lambda x, y, z: (-x, y, z))
+        reason = r"registered front/rear.*front gap 46\.400 mm, rear gap 86\.400 mm"
+        with self.assertRaisesRegex(ValueError, reason):
+            cg.check_frame(pts)
+        with self.assertRaisesRegex(ValueError, reason):
+            cg.extract_dimensions(pts, PLATE_EDGES)
+
+    def test_z_reflection(self):
+        pts = self.transform(robot(), lambda x, y, z: (x, y, -z))
+        with self.assertRaisesRegex(
+                ValueError, r"registered up/down.*centre Z -11\.500 mm, "
+                            r"reference Z 0\.000 mm"):
+            cg.check_frame(pts)
+
+    def test_z_reflected_plate_with_nan(self):
+        pts = robot()
+        pts["BasePlate"] = [(x, y, -z) for x, y, z in pts["BasePlate"]]
+        x, y, _ = pts["BasePlate"][0]
+        pts["BasePlate"][0] = (x, y, math.nan)
+        with self.assertRaisesRegex(ValueError, "non-finite coordinate in BasePlate"):
+            cg.check_frame(pts)
+
+    def test_tire_with_nan_without_plate(self):
+        pts = robot("Tire_Left", "Tire_Right", "Axle")
+        x, y, _ = pts["Tire_Left"][0]
+        pts["Tire_Left"][0] = (x, y, math.nan)
+        with self.assertRaisesRegex(ValueError, "non-finite coordinate in Tire_Left"):
+            cg.check_frame(pts)
+
+    def test_half_turn_about_y_reports_both_reasons(self):
+        pts = self.transform(robot(), lambda x, y, z: (-x, y, -z))
+        with self.assertRaises(ValueError) as caught:
+            cg.check_frame(pts)
+        self.assertIn("registered front/rear", str(caught.exception))
+        self.assertIn("registered up/down", str(caught.exception))
+
+    def test_swap_x_and_z(self):
+        pts = self.transform(robot(), lambda x, y, z: (z, y, x))
+        with self.assertRaisesRegex(
+                ValueError, r"BasePlate length is not aligned with X.*"
+                            r"X extent 3\.000 mm, Z extent 200\.000 mm"):
+            cg.check_frame(pts)
+
+    def test_front_rear_tolerance_boundaries(self):
+        pts = robot()
+        for difference in (-1.0, 0.0, 1.0):
+            with self.subTest(difference=difference):
+                pts["BasePlate"], _ = box((-100.0, -50.0, 10.0),
+                                          (100.0 + difference, 50.0, 13.0))
+                with self.assertRaisesRegex(
+                        ValueError, r"cannot verify front/rear.*nearly equal.*"
+                                    r"front gap .* mm, rear gap 66\.400 mm"):
+                    cg.check_frame(pts)
+
+        pts["BasePlate"], _ = box((-100.0, -50.0, 10.0),
+                                  (101.001, 50.0, 13.0))
+        self.assertEqual(cg.validate_orientation(pts), [])
+
+    def test_plate_centre_at_reference_height(self):
+        pts = robot()
+        pts["BasePlate"], _ = box((-80.0, -50.0, -1.5), (120.0, 50.0, 1.5))
+        with self.assertRaisesRegex(ValueError, "cannot verify up/down"):
+            cg.check_frame(pts)
+
+    def test_up_down_tolerance_boundaries(self):
+        pts = robot()
+        for height, reason in ((-1.001, "registered up/down"),
+                               (-1.0, "cannot verify up/down"),
+                               (1.0, "cannot verify up/down")):
+            with self.subTest(height=height):
+                pts["BasePlate"], _ = box((-80.0, -50.0, height - 1.5),
+                                          (120.0, 50.0, height + 1.5))
+                with self.assertRaisesRegex(ValueError, reason):
+                    cg.check_frame(pts)
+
+        pts["BasePlate"], _ = box((-80.0, -50.0, 1.001 - 1.5),
+                                  (120.0, 50.0, 1.001 + 1.5))
+        self.assertEqual(cg.validate_orientation(pts), [])
+
+    def test_plate_with_equal_x_and_z_extents(self):
+        pts = robot("BasePlate")
+        pts["BasePlate"], _ = box((-80.0, -50.0, 10.0), (120.0, 50.0, 210.0))
+        with self.assertRaisesRegex(ValueError, "BasePlate length is not aligned with X"):
+            cg.check_frame(pts)
+
+    def test_tires_provide_height_reference_without_axle(self):
+        pts = robot("BasePlate", "Tire_Left", "Tire_Right")
+        # The tire-centre average is at Z = 0.5 mm.
+        pts["Tire_Left"] = [(x, y, z - 19.5) for x, y, z in pts["Tire_Left"]]
+        pts["Tire_Right"] = [(x, y, z + 20.5) for x, y, z in pts["Tire_Right"]]
+        pts["BasePlate"], _ = box((-80.0, -50.0, -0.25), (120.0, 50.0, 2.75))
+        with self.assertRaisesRegex(
+                ValueError, r"cannot verify up/down.*plate centre Z 1\.250 mm, "
+                            r"reference Z 0\.500 mm"):
+            cg.check_frame(pts)
+        pts["BasePlate"] = [(x, y, -z) for x, y, z in pts["BasePlate"]]
+        with self.assertRaisesRegex(ValueError, "registered up/down"):
+            cg.check_frame(pts)
+
+    def test_one_tire_is_enough_for_front_rear_check(self):
+        for name in cg.TIRE_NAMES:
+            with self.subTest(tire=name):
+                pts = self.transform(robot("BasePlate", name),
+                                     lambda x, y, z: (-x, y, z))
+                with self.assertRaisesRegex(ValueError, "registered front/rear"):
+                    cg.check_frame(pts)
+
+    def test_plate_and_axle(self):
+        pts = robot("BasePlate", "Axle")
+        self.assertEqual(cg.validate_orientation(pts), [])
+        self.assertIs(cg.check_frame(pts), True)
+        pts["BasePlate"] = [(x, y, -z) for x, y, z in pts["BasePlate"]]
+        with self.assertRaisesRegex(ValueError, "registered up/down"):
+            cg.check_frame(pts)
+
+    def test_plate_only(self):
+        pts = robot("BasePlate")
+        self.assertEqual(cg.validate_orientation(pts), [])
+        self.assertIs(cg.check_frame(pts), False)
+        swapped = self.transform(pts, lambda x, y, z: (z, y, x))
+        with self.assertRaisesRegex(ValueError, "length is not aligned with X"):
+            cg.check_frame(swapped)
+
+    def test_no_plate(self):
+        pts = robot("Tire_Left", "Tire_Right", "Axle")
+        self.assertEqual(cg.validate_orientation(pts), [])
+        self.assertIs(cg.check_frame(pts), True)
+
+
 class DimensionTests(unittest.TestCase):
     def test_range(self):
         cg.validate_dimensions((0, 0, 0), (206.3, 151.8, 67.2))
