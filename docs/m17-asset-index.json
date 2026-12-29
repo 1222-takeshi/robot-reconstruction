@@ -1655,6 +1655,12 @@
    "title": "M17-39 資産索引 model_scripts の対象範囲の読み取り棚卸し（2026-12-21）"
   },
   {
+   "bytes": 19382,
+   "path": "docs/m17-3dbuilds-03-sg90-comparison-results/README.md",
+   "sha256": "5ace79edde63ccf6706d608afc27dc1417a482fabd671687fca25030912004a4",
+   "title": "M17-3DB-C1 サーボゲージ SG90 版の比較測定（2026-12-29）"
+  },
+  {
    "bytes": 5553,
    "path": "docs/m17-40-results/README.md",
    "sha256": "16659cb85428b1e00c7257abce73616df118b5e3068492db60c3eb92f23bc8d4",
