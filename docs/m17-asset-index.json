@@ -1673,6 +1673,12 @@
    "title": "M17-3DB-C4 ESP32-CAM ケースの比較測定（2026-12-30）"
   },
   {
+   "bytes": 23779,
+   "path": "docs/m17-3dbuilds-06-servo-bracket-comparison-results/README.md",
+   "sha256": "28758c16dd3b77c274dc442ea14ee8cbf5dd15d8fe6d7d00b5c47e0490219950",
+   "title": "M17-3DB-C5 ミニ四脚 servo_bracket の比較測定（2026-12-31）"
+  },
+  {
    "bytes": 5553,
    "path": "docs/m17-40-results/README.md",
    "sha256": "16659cb85428b1e00c7257abce73616df118b5e3068492db60c3eb92f23bc8d4",
