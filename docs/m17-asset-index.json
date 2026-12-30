@@ -1661,9 +1661,9 @@
    "title": "M17-3DB-C1 サーボゲージ SG90 版の比較測定（2026-12-29）"
   },
   {
-   "bytes": 26068,
+   "bytes": 28525,
    "path": "docs/m17-3dbuilds-04-lightswitch-seta-comparison-results/README.md",
-   "sha256": "a9746cbdeaf771c981022b88bc0de058dc1f4cfc30f346e7b908d847c33203e1",
+   "sha256": "96a79b3a1cc5eea9b86bd99bc7dba14f37158ff0c4f266edea2c2648d86cf7e5",
    "title": "M17-3DB-C3 照明スイッチ セットA の比較測定（2026-12-30）"
   },
   {
