@@ -1667,6 +1667,12 @@
    "title": "M17-3DB-C3 照明スイッチ セットA の比較測定（2026-12-30）"
   },
   {
+   "bytes": 20631,
+   "path": "docs/m17-3dbuilds-05-esp32cam-case-comparison-results/README.md",
+   "sha256": "e54e271d6f780365015c4b4d1340cf2daebc692ec18d8e8ee5ffd5586f2d07db",
+   "title": "M17-3DB-C4 ESP32-CAM ケースの比較測定（2026-12-30）"
+  },
+  {
    "bytes": 5553,
    "path": "docs/m17-40-results/README.md",
    "sha256": "16659cb85428b1e00c7257abce73616df118b5e3068492db60c3eb92f23bc8d4",
