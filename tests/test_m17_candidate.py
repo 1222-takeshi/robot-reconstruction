@@ -18,6 +18,12 @@ def ring(radius, y, centre=(0.0, 0.0, 0.0), count=32):
             for i in range(count)]
 
 
+def cross(radius, y):
+    """Four vertices at exactly `radius` from the Y axis on the plane at y."""
+    return [(radius, y, 0.0), (-radius, y, 0.0),
+            (0.0, y, radius), (0.0, y, -radius)]
+
+
 def tire(disc_radius, disc_y, side=1, centre=(0.0, 0.0, 0.0)):
     """Tread and sidewall rings, plus a hub disc face on the outer side."""
     pts = []
@@ -96,6 +102,48 @@ class HubTests(unittest.TestCase):
         pts = ring(26.0, 75.50, count=4) + [(20.0, 75.54, 0.0)]
         self.check(pts, 1, 52.0, 75.508)
 
+    def measure(self, pts, side=1, tire_radius=TIRE_RADIUS):
+        return cg.hub_measure(pts, (0.0, 0.0, 0.0), side, tire_radius)
+
+    def test_min_plane_vertex_count_boundary(self):
+        self.assertIsNone(self.measure(cross(26.0, 11.9)[:3]))
+        self.check(cross(26.0, 11.9), 1, 52.0, 11.9)
+
+    def test_plane_min_radial_boundary(self):
+        base = cross(26.0, 11.9)[:3]
+        self.check(base + [(12.0, 11.9, 0.0)], 1, 52.0, 11.9)
+        self.assertIsNone(self.measure(base + [(11.999, 11.9, 0.0)]))
+
+    def test_hub_min_radial_boundary(self):
+        self.check(cross(15.0, 11.9), 1, 30.0, 11.9)
+        self.assertIsNone(self.measure(cross(14.999, 11.9)))
+
+    def test_disc_margin_limit_boundary(self):
+        # tire_radius 35.0 puts the limit at exactly 30.0 mm.
+        result = self.measure(cross(30.0, 11.9), tire_radius=35.0)
+        self.assertAlmostEqual(result[0], 11.9)
+        self.assertAlmostEqual(result[1], 60.0)
+        self.assertIsNone(self.measure(cross(30.001, 11.9), tire_radius=35.0))
+
+    def test_plane_at_tire_centre_is_not_outer(self):
+        pts = cross(26.0, 0.0) + cross(10.0, 0.0)
+        for side in (1, -1):
+            with self.subTest(side=side):
+                self.assertIsNone(self.measure(pts, side))
+        self.check(cross(26.0, 0.1) + cross(10.0, 0.1), 1, 52.0, 0.1)
+
+    def test_planes_split_by_rounded_y(self):
+        # 11.94 and 11.96 round to different 0.1 mm planes: the outer one
+        # (with its own vertices only) is the face.
+        self.check(cross(26.0, 11.94) + cross(22.0, 11.96), 1, 44.0, 11.96)
+        # 11.86 and 11.94 round to the same plane: one face, mean Y.
+        self.check(cross(26.0, 11.86) + cross(22.0, 11.94), 1, 52.0, 11.90)
+
+    def test_uniform_rim_without_outer_vertices_qualifies(self):
+        # The bare-ring rule needs vertices beyond the limit on the same
+        # plane; a recessed rim alone is a hub face.
+        self.check(tire(None, 0.0) + ring(26.0, 11.9), 1, 52.0, 11.9)
+
 
 class BoreEdgeTests(unittest.TestCase):
     def measure(self, pts, side=1):
@@ -126,6 +174,15 @@ class BoreEdgeTests(unittest.TestCase):
     def test_inner_side_is_ignored(self):
         self.assertIsNone(self.measure(tire(None, 0.0) + ring(26.0, -10.3)))
 
+    def test_bare_ring_tolerance_boundary(self):
+        outer = cross(TIRE_RADIUS, 12.3)
+        self.assertIsNone(self.measure(
+            outer + cross(26.0, 12.3) + cross(26.5, 12.3)))
+        face_y, diameter = self.measure(
+            outer + cross(26.0, 12.3) + cross(26.6, 12.3))
+        self.assertAlmostEqual(face_y, 12.3)
+        self.assertAlmostEqual(diameter, 53.2)
+
 
 class PartSpecTests(unittest.TestCase):
     def test_names_and_paths(self):
@@ -142,6 +199,9 @@ class PartSpecTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "NAME=PATH"):
             cg.parse_part_specs(["BasePlate"])
 
+    def test_empty(self):
+        self.assertEqual(cg.parse_part_specs([]), {})
+
 
 class WidthTests(unittest.TestCase):
     def test_inside_and_outside_plate(self):
@@ -151,6 +211,25 @@ class WidthTests(unittest.TestCase):
     def test_edge_in_section_plane_gives_section_end(self):
         pts = [(-10, 0, 0), (10, 0, 0), (0, -2, 0), (0, 2, 0)]
         edges = [(0, 1), (2, 3)]
+        self.assertEqual(cg.width_at_x(pts, edges, 0.0), 4.0)
+
+    def test_section_at_plate_ends(self):
+        for x in (-80.0, 120.0):
+            with self.subTest(x=x):
+                self.assertAlmostEqual(
+                    cg.width_at_x(PLATE, PLATE_EDGES, x), 100.0)
+        for x in (-80.001, 120.001):
+            with self.subTest(x=x):
+                self.assertIsNone(cg.width_at_x(PLATE, PLATE_EDGES, x))
+
+    def test_no_edges(self):
+        self.assertIsNone(cg.width_at_x(PLATE, [], 0.0))
+
+    def test_edge_endpoint_on_section_plane(self):
+        # No edge lies in X = 0; the section is found only because an
+        # edge that ends exactly on the plane counts.
+        pts = [(-10, 0, 0), (0, -2, 0), (10, 0, 0), (0, 2, 0)]
+        edges = [(0, 1), (1, 2), (2, 3), (3, 0)]
         self.assertEqual(cg.width_at_x(pts, edges, 0.0), 4.0)
 
 
@@ -168,6 +247,29 @@ class FrameTests(unittest.TestCase):
         centres = {"Axle": [0.0, 0.0, 1.5]}
         self.assertEqual(len(cg.validate_frame(centres)), 1)
         self.assertEqual(cg.validate_frame({"Axle": [1.0, -1.0, 1.0]}), [])
+
+    def test_origin_tolerance_per_axis(self):
+        for axis in range(3):
+            for value in (1.001, -1.001):
+                with self.subTest(axis=axis, value=value):
+                    centre = [0.0, 0.0, 0.0]
+                    centre[axis] = value
+                    self.assertEqual(
+                        len(cg.validate_frame({"Axle": centre})), 1)
+
+    def test_tire_on_the_axle_plane_fails_side_check(self):
+        for name, expected in (("Tire_Left", "expected > 0"),
+                               ("Tire_Right", "expected < 0")):
+            with self.subTest(tire=name):
+                failures = cg.validate_frame({name: [0.0, 0.0, 0.0]})
+                self.assertEqual(len(failures), 1)
+                self.assertIn(expected, failures[0])
+
+    def test_axle_takes_priority_over_tire_midpoint(self):
+        centres = {"Axle": [0.0, 0.0, 0.0],
+                   "Tire_Left": [5.0, 60.0, 0.0],
+                   "Tire_Right": [5.0, -60.0, 0.0]}
+        self.assertEqual(cg.validate_frame(centres), [])
 
     def test_midpoint_used_without_axle(self):
         centres = {"Tire_Left": [5.0, 60.0, 0.0],
@@ -283,6 +385,39 @@ class OrientationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "BasePlate length is not aligned with X"):
             cg.check_frame(pts)
 
+    def test_plate_x_extent_just_above_z_extent(self):
+        pts = robot("BasePlate")
+        pts["BasePlate"], _ = box((-80.0, -50.0, 10.0), (120.0, 50.0, 209.999))
+        self.assertEqual(cg.validate_orientation(pts), [])
+
+    def test_degenerate_plate(self):
+        pts = robot("BasePlate")
+        pts["BasePlate"] = [(0.0, 0.0, 12.0)]
+        with self.assertRaisesRegex(
+                ValueError, r"BasePlate length is not aligned with X.*"
+                            r"X extent 0\.000 mm, Z extent 0\.000 mm"):
+            cg.check_frame(pts)
+
+    def test_infinite_coordinates(self):
+        for name in ("BasePlate", "Axle"):
+            for value in (math.inf, -math.inf):
+                with self.subTest(part=name, value=value):
+                    pts = robot()
+                    x, y, _ = pts[name][0]
+                    pts[name][0] = (x, y, value)
+                    with self.assertRaisesRegex(
+                            ValueError, f"non-finite coordinate in {name}"):
+                        cg.check_frame(pts)
+
+    def test_axle_takes_priority_over_tires_for_height(self):
+        # With the tires raised to the plate centre, the tire average would
+        # leave up/down unverifiable; the Axle is the reference instead.
+        pts = robot()
+        for name in cg.TIRE_NAMES:
+            pts[name] = [(x, y, z + 11.5) for x, y, z in pts[name]]
+        self.assertEqual(cg.validate_orientation(pts), [])
+        self.assertIs(cg.check_frame(pts), True)
+
     def test_tires_provide_height_reference_without_axle(self):
         pts = robot("BasePlate", "Tire_Left", "Tire_Right")
         # The tire-centre average is at Z = 0.5 mm.
@@ -333,6 +468,15 @@ class DimensionTests(unittest.TestCase):
         for hi in ((0.2, 0.15, 0.07), (206300, 151800, 67200)):
             with self.assertRaisesRegex(ValueError, "--unit"):
                 cg.validate_dimensions((0, 0, 0), hi)
+
+    def test_range_boundaries(self):
+        for largest in (10.0, 5000.0):
+            with self.subTest(largest=largest):
+                cg.validate_dimensions((0, 0, 0), (largest, 0.0, 0.0))
+        for largest in (9.999, 5000.001):
+            with self.subTest(largest=largest):
+                with self.assertRaisesRegex(ValueError, "--unit"):
+                    cg.validate_dimensions((0, 0, 0), (largest, 0.0, 0.0))
 
 
 class ExtractTests(unittest.TestCase):
@@ -411,6 +555,82 @@ class ExtractTests(unittest.TestCase):
         values, notes = cg.extract_dimensions(pts, [])
         self.assertEqual(nulls(values), set(cg.ITEM_NAMES))
         self.assertTrue(any("combined" in n for n in notes))
+
+    def test_unknown_part_is_reported_before_frame_check(self):
+        pts = robot()
+        pts["Axle"] = [(x + 20.0, y, z) for x, y, z in pts["Axle"]]
+        pts["Wheel"] = list(PLATE)
+        with self.assertRaisesRegex(ValueError, r"unknown parts: \['Wheel'\]"):
+            cg.extract_dimensions(pts, PLATE_EDGES)
+
+    def test_combined_mixed_with_unknown_part(self):
+        with self.assertRaisesRegex(ValueError, "Combined cannot be mixed"):
+            cg.extract_dimensions({"Combined": PLATE, "Wheel": PLATE}, [])
+
+    def test_non_finite_coordinate_stops_extraction(self):
+        for value in (math.nan, math.inf, -math.inf):
+            with self.subTest(value=value):
+                pts = robot()
+                x, y, _ = pts["Axle"][0]
+                pts["Axle"][0] = (x, y, value)
+                with self.assertRaisesRegex(
+                        ValueError, "non-finite coordinate in Axle"):
+                    cg.extract_dimensions(pts, PLATE_EDGES)
+
+    def test_tire_size_comes_from_tire_left(self):
+        pts = robot()
+        pts["Tire_Right"] = [(1.1 * x, y, z) for x, y, z in pts["Tire_Right"]]
+        values, notes = cg.extract_dimensions(pts, PLATE_EDGES)
+        self.assertAlmostEqual(values["tire_diameter"], 67.2)
+        self.assertAlmostEqual(values["tire_width"], 24.6)
+        self.assertFalse(any("measured on Tire_Right" in n for n in notes))
+
+    def test_hub_values_combine_both_sides(self):
+        pts = robot()
+        pts["Tire_Right"] = tire(22.0, 11.9, -1, (0.0, -63.6, 0.0))
+        values, notes = cg.extract_dimensions(pts, PLATE_EDGES)
+        self.assertAlmostEqual(values["hub_diameter"], 48.0)
+        self.assertAlmostEqual(values["hub_face_spacing"], 151.0)
+        self.assertIn("Tire_Right hub face plane at Y = -75.500 mm, "
+                      "diameter 44.000 mm", notes)
+
+    def test_hub_note_kept_for_the_side_that_has_one(self):
+        pts = robot()
+        pts["Tire_Right"] = tire(None, 0.0, centre=(0.0, -63.6, 0.0))
+        _, notes = cg.extract_dimensions(pts, PLATE_EDGES)
+        self.assertIn("Tire_Left hub face plane at Y = 75.500 mm, "
+                      "diameter 52.000 mm", notes)
+        self.assertFalse(any(n.startswith("Tire_Right hub") for n in notes))
+
+    def test_axle_is_the_height_reference_for_plate_top(self):
+        pts = robot()
+        for name in cg.TIRE_NAMES:
+            pts[name] = [(x, y, z + 11.5) for x, y, z in pts[name]]
+        values, _ = cg.extract_dimensions(pts, PLATE_EDGES)
+        self.assertAlmostEqual(values["plate_top_above_axle"], 13.0)
+
+    def test_left_tire_only_without_axle(self):
+        values, notes = self.extract("BasePlate", "Tire_Left")
+        self.assertEqual(nulls(values), {
+            "overall_width", "tire_centre_spacing", "hub_face_spacing",
+            "hub_diameter"})
+        expected = {"tire_diameter": 67.2, "plate_end_to_tire_rear": 46.4,
+                    "plate_end_to_tire_front": 86.4,
+                    "plate_top_above_axle": 13.0, "plate_width": 100.0}
+        for name, value in expected.items():
+            self.assertAlmostEqual(values[name], value, msg=name)
+        self.assertIn("plate_end_to_tire_rear, plate_end_to_tire_front "
+                      "use Tire_Left only", notes)
+        self.assertIn("plate_width, plate_top_above_axle use the tire "
+                      "centres because Axle is missing", notes)
+        self.assertFalse(any("measured on Tire_Right" in n for n in notes))
+
+    def test_axle_only(self):
+        values, notes = self.extract("Axle")
+        self.assertEqual(nulls(values), set(cg.ITEM_NAMES))
+        self.assertIn("plate_width, plate_length, plate_end_to_tire_rear, "
+                      "plate_end_to_tire_front, plate_top_above_axle not "
+                      "extractable: no BasePlate", notes)
 
     def test_invalid_part_sets(self):
         with self.assertRaises(ValueError):
