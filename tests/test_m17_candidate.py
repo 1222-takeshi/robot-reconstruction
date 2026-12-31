@@ -1,3 +1,4 @@
+import itertools
 import math
 import sys
 import unittest
@@ -477,6 +478,35 @@ class DimensionTests(unittest.TestCase):
             with self.subTest(largest=largest):
                 with self.assertRaisesRegex(ValueError, "--unit"):
                     cg.validate_dimensions((0, 0, 0), (largest, 0.0, 0.0))
+
+    def test_non_finite_extent_is_rejected_on_any_axis(self):
+        for hi in ((math.nan, 0.0, 0.0), (math.nan, 206.0, 0.0),
+                   (206.0, math.nan, 0.0), (206.0, 0.0, math.nan),
+                   (206.0, math.inf, 0.0)):
+            with self.subTest(hi=hi):
+                with self.assertRaisesRegex(ValueError, "non-finite"):
+                    cg.validate_dimensions((0.0, 0.0, 0.0), hi)
+
+    def outcome(self, pts):
+        try:
+            cg.validate_dimensions(*cg.bounds(pts))
+        except ValueError as error:
+            return str(error)
+        return None
+
+    def test_non_finite_result_ignores_vertex_order(self):
+        finite = [(0.0, 0.0, 0.0), (206.0, 100.0, 50.0)]
+        cases = [[tuple(value if i == axis else 1.0 for i in range(3))]
+                 for axis in range(3)
+                 for value in (math.nan, math.inf, -math.inf)]
+        cases.append([(math.nan, 1.0, 1.0), (math.inf, 1.0, 1.0),
+                      (-math.inf, 1.0, 1.0)])
+        for extra in cases:
+            with self.subTest(extra=extra):
+                outcomes = {self.outcome(list(order)) for order in
+                            itertools.permutations(finite + extra)}
+                self.assertEqual(len(outcomes), 1, outcomes)
+                self.assertIn("non-finite", outcomes.pop() or "")
 
 
 class ExtractTests(unittest.TestCase):
