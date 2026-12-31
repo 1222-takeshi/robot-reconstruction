@@ -107,8 +107,18 @@ def parse_part_specs(items):
 
 
 def bounds(pts):
-    return ([min(p[i] for p in pts) for i in range(3)],
-            [max(p[i] for p in pts) for i in range(3)])
+    """(lo, hi) corners of the bounding box of pts.
+
+    An axis that holds a NaN is NaN in both lo and hi: min() and max()
+    alone would keep or drop a NaN depending on the vertex order.
+    """
+    lo, hi = [], []
+    for i in range(3):
+        values = [p[i] for p in pts]
+        has_nan = any(math.isnan(v) for v in values)
+        lo.append(math.nan if has_nan else min(values))
+        hi.append(math.nan if has_nan else max(values))
+    return lo, hi
 
 
 def bbox_centre(pts):
@@ -275,7 +285,13 @@ def check_frame(pts):
 
 
 def validate_dimensions(lo, hi):
-    """Reject a model whose overall size points to a wrong --unit."""
+    """Reject non-finite bounds, and a model whose overall size points
+    to a wrong --unit.
+    """
+    if not all(math.isfinite(v) for v in (*lo, *hi)):
+        raise ValueError(f"non-finite coordinate in the model (bounds "
+                         f"lo={tuple(lo)}, hi={tuple(hi)}); check the input "
+                         "files")
     largest = max(b - a for a, b in zip(lo, hi))
     if not MIN_EXTENT_MM <= largest <= MAX_EXTENT_MM:
         raise ValueError(
